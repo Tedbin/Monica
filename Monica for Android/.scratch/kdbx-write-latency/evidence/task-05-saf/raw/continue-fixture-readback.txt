@@ -1,0 +1,5 @@
+Timestamp: 2026-09-28T21:36:14+08:00
+The test-only control activity (provider UID, not Monica) opened the seeded fixture:
+Task05SafFixture: READ document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+Task05SafFixture: CONTROL_SUCCESS mode=read
+This is provider-UID readback only. No target-app URI grant, DocumentsUI selection, Room projection, or provider write was involved.

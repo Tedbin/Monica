@@ -1,0 +1,10 @@
+--------- beginning of main
+09-29 22:53:59.974 I/Task05SafProvider(11983): CONFIG mode=normal
+09-29 22:53:59.975 I/Task05SafProvider(11983): SOURCE_REPLACED bytes=1663
+09-29 22:53:59.985 I/Task05SafFixture(11983): SEEDED document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+09-29 22:53:59.985 I/Task05SafFixture(11983): CONTROL_SUCCESS mode=seed
+09-29 23:35:46.794 I/Task05SafFixture(11983): READ document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+09-29 23:35:46.794 I/Task05SafFixture(11983): CONTROL_SUCCESS mode=read
+09-30 00:01:00.045 I/Task05SafProvider(11983): OPEN_WRITE mode=normal attempt=1 pfdMode=rw
+09-30 00:16:40.828 I/Task05SafFixture(11983): READ document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+09-30 00:16:40.828 I/Task05SafFixture(11983): CONTROL_SUCCESS mode=read

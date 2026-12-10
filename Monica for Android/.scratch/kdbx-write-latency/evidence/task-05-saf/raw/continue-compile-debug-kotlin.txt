@@ -1,0 +1,57 @@
+> Task :kotpass:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :kotpass:compileKotlin UP-TO-DATE
+> Task :kotpass:compileJava NO-SOURCE
+> Task :kotpass:processResources NO-SOURCE
+> Task :kotpass:classes UP-TO-DATE
+> Task :kotpass:jar UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:buildRustJni UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:compileDebugAidl UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :mdbx-engine:preBuild UP-TO-DATE
+> Task :mdbx-engine:preDebugBuild UP-TO-DATE
+> Task :mdbx-engine:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :mdbx-engine:generateDebugResValues UP-TO-DATE
+> Task :mdbx-engine:generateDebugResources UP-TO-DATE
+> Task :mdbx-engine:packageDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :mdbx-engine:extractDeepLinksDebug UP-TO-DATE
+> Task :mdbx-engine:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :mdbx-engine:compileDebugLibraryResources UP-TO-DATE
+> Task :mdbx-engine:parseDebugLocalResources UP-TO-DATE
+> Task :mdbx-engine:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :mdbx-engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :mdbx-engine:compileDebugKotlin UP-TO-DATE
+> Task :mdbx-engine:javaPreCompileDebug UP-TO-DATE
+> Task :mdbx-engine:compileDebugJavaWithJavac NO-SOURCE
+> Task :mdbx-engine:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:kspDebugKotlin
+
+> Task :app:compileDebugKotlin
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/DeveloperSettingsScreen.kt:196:43 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:867:48 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:1993:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2008:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2023:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2038:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2053:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2484:48 'val Icons.Filled.Note: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Note.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2819:57 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:3011:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+
+BUILD SUCCESSFUL in 6s
+32 actionable tasks: 3 executed, 29 up-to-date

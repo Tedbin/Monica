@@ -1,0 +1,8 @@
+Continuation observation after the device returned to ADB
+Monica was launched with the package launcher and rendered its master-password lock screen.
+The screen capture /tmp/task05-live-screen.png was visually inspected; it was not copied into the repository.
+android layout --no-idle exposed the password field, Unlock action, and Forgot Password action.
+A previously documented synthetic credential was tried once and the UI displayed the existing invalid-master-password error.
+No AndroidRuntime FATAL EXCEPTION was present in the post-attempt filtered logcat output.
+The app never reached LocalKeePassScreen or DocumentsUI, so no picker grant or provider transaction was created.
+The Forgot Password action was not used because it permanently deletes application data.

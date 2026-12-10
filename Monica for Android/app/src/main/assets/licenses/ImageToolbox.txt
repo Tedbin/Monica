@@ -1,0 +1,35 @@
+ImageToolbox — slider adaptation
+Repository: https://github.com/T8RIN/ImageToolbox
+Revision: ab763ce76effd13ae3b8c7cfea37835eb9e0f8b9
+License: Apache License 2.0 (see ImageToolbox-Apache-2.0.txt)
+
+Copyright (c) 2026 T8RIN (Malik Mukhametzyanov) — FancySlider.kt
+Copyright (c) 2024 T8RIN (Malik Mukhametzyanov) — MaterialStarShape.kt
+
+Source paths:
+core/ui/src/main/kotlin/com/t8rin/imagetoolbox/core/ui/widget/sliders/FancySlider.kt
+core/resources/src/main/java/com/t8rin/imagetoolbox/core/resources/shapes/MaterialStarShape.kt
+
+Monica modifications, 2026-11-25:
+MonicaSlider.kt adapts FancySlider's filled rounded track, tick rendering and
+rotating thumb, using the existing Material3 input engine and 48dp touch target.
+Rotation follows physical travel and reverses for RTL. On 2026-11-26, Monica added
+short angle interpolation between discrete detents so repeated petals remain visibly rolling. Existing value ranges,
+commit callbacks, keyboard and accessibility actions remain with Material3.
+SliderWheelShape.kt retains the upstream shape path; package/symbol renamed.
+Haptics run only on user value changes and are throttled. Monica controls them
+with its own switch and strength setting. Reduced motion disables wheel rotation.
+EnhancedSlider and EnhancedHapticFeedback remain references only; no source from
+them was copied. On 2026-11-26 Monica adopted the same public View global-setting
+override and light/strong constants, so it no longer requires system touch feedback
+to be enabled. Device policy may still restrict output on some Android variants.
+
+The upstream checkout has no top-level NOTICE file. Original copyright/license
+headers are retained for the adapted source and copied shape. This notice and
+the complete Apache-2.0 license are distributed in the app assets. The combined
+Monica application continues under GPL-3.0; these parts retain Apache-2.0 notices.
+
+Interface/card size motion also references ImageToolbox ScreenPreferenceSelection
+and PreferenceItem transitions at the revision above. Monica independently animates
+its existing density provider and shared setting content sizes; no additional
+ImageToolbox source was copied for this behavior.

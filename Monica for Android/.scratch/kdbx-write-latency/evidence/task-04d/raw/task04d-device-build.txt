@@ -1,0 +1,6 @@
+serial=R52N80SAVVT
+model=SM-X810
+abi=arm64-v8a
+android=16
+api=36
+qemu=0

@@ -1,0 +1,2 @@
+4:09-29 08:51:38.526 13588 18536 I Task05SafFixture: READ document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1951 sha256=2add3b8b9638b85499d35ad5f99d686c2c1f754d3894f93d1a3b4264c51fe3b0
+5:09-29 08:51:38.526 13588 18536 I Task05SafFixture: CONTROL_SUCCESS mode=read

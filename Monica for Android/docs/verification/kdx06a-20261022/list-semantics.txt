@@ -1,0 +1,73 @@
+Printing with useUnmergedTree = 'true'
+Node #1 at (l=0.0, t=156.0, r=1280.0, b=2784.0)px
+ |-Node #2 at (l=0.0, t=156.0, r=1280.0, b=2784.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #3 at (l=0.0, t=156.0, r=1280.0, b=2784.0)px, Tag: 'kdx06a_active_root'
+       |-Node #7 at (l=48.0, t=186.0, r=710.0, b=270.0)px
+       | Text = '[KDX06A device fixture]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |-Node #8 at (l=48.0, t=270.0, r=209.0, b=318.0)px, Tag: 'kdx06a_read_only'
+       | Text = '[Read-only]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |-Node #9 at (l=1100.0, t=192.0, r=1220.0, b=312.0)px, Tag: 'kdx06a_active_lock'
+       | Focused = 'false'
+       | Role = 'Button'
+       | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+       | Actions = [OnClick, RequestFocus]
+       | MergeDescendants = 'true'
+       |  |-Node #10 at (l=1124.0, t=216.0, r=1196.0, b=288.0)px
+       |    ContentDescription = '[Lock vault]'
+       |    Role = 'Image'
+       |-Node #11 at (l=48.0, t=348.0, r=1232.0, b=516.0)px, Tag: 'kdx06a_active_search'
+       | ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+       | EditableText = ''
+       | FillableData = 'androidx.compose.ui.autofill.AndroidFillableData@e64178a'
+       | Focused = 'false'
+       | ImeAction = 'Default'
+       | InputText = ''
+       | IsEditable = 'true'
+       | TextSelectionRange = 'TextRange(0, 0)'
+       | Actions = [GetTextLayoutResult, InsertTextAtCursor, OnClick, OnFillData, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+       | MergeDescendants = 'true'
+       |  |-Node #19 at (l=96.0, t=396.0, r=1184.0, b=468.0)px
+       |  | Shape = 'RectangleShape'
+       |  |-Node #17 at (l=96.0, t=396.0, r=481.0, b=468.0)px
+       |    Text = '[Search metadata]'
+       |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+       |-Node #24 at (l=0.0, t=540.0, r=1280.0, b=2784.0)px, Tag: 'kdx06a_active_list'
+         CollectionInfo = 'CollectionInfo(rowCount=2, columnCount=1)'
+         IsTraversalGroup = 'true'
+         Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@e8641fb'
+         VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=0.0, reverseScrolling=false)'
+         Actions = [GetScrollViewportLength, IndexForKey, ScrollBy, ScrollByOffset, ScrollToIndex]
+          |-Node #26 at (l=48.0, t=564.0, r=1232.0, b=804.0)px, Tag: 'kdx06a_active_row_0'
+          |  |-Node #27 at (l=48.0, t=564.0, r=1232.0, b=804.0)px
+          |    IsContainer = 'true'
+          |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 12.0.dp), topEnd = CornerSize(size = 12.0.dp), bottomEnd = CornerSize(size = 12.0.dp), bottomStart = CornerSize(size = 12.0.dp))'
+          |     |-Node #30 at (l=48.0, t=564.0, r=1232.0, b=804.0)px
+          |       Focused = 'false'
+          |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 12.0.dp), topEnd = CornerSize(size = 12.0.dp), bottomEnd = CornerSize(size = 12.0.dp), bottomStart = CornerSize(size = 12.0.dp))'
+          |       Actions = [OnClick, OnLongClick, RequestFocus]
+          |       MergeDescendants = 'true'
+          |        |-Node #33 at (l=78.0, t=612.0, r=1094.0, b=684.0)px
+          |        | Text = '[KDX02_ACTIVE_ALPHA]'
+          |        | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |        |-Node #38 at (l=144.0, t=714.0, r=720.0, b=774.0)px
+          |          Text = '[KDX02_ACTIVE_USER_ALPHA]'
+          |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |-Node #40 at (l=48.0, t=828.0, r=1232.0, b=1068.0)px, Tag: 'kdx06a_active_row_1'
+             |-Node #41 at (l=48.0, t=828.0, r=1232.0, b=1068.0)px
+               IsContainer = 'true'
+               Shape = 'RoundedCornerShape(topStart = CornerSize(size = 12.0.dp), topEnd = CornerSize(size = 12.0.dp), bottomEnd = CornerSize(size = 12.0.dp), bottomStart = CornerSize(size = 12.0.dp))'
+                |-Node #44 at (l=48.0, t=828.0, r=1232.0, b=1068.0)px
+                  Focused = 'false'
+                  Shape = 'RoundedCornerShape(topStart = CornerSize(size = 12.0.dp), topEnd = CornerSize(size = 12.0.dp), bottomEnd = CornerSize(size = 12.0.dp), bottomStart = CornerSize(size = 12.0.dp))'
+                  Actions = [OnClick, OnLongClick, RequestFocus]
+                  MergeDescendants = 'true'
+                   |-Node #47 at (l=78.0, t=876.0, r=1094.0, b=948.0)px
+                   | Text = '[KDX02_ACTIVE_BETA]'
+                   | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+                   |-Node #52 at (l=144.0, t=978.0, r=686.0, b=1038.0)px
+                     Text = '[KDX02_ACTIVE_USER_BETA]'
+                     Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]

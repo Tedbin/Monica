@@ -1,0 +1,2 @@
+--------- beginning of main
+09-29 23:31:59.027 I/AndroidRuntime(13440): VM exiting with result code 0.

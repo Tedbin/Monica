@@ -1,0 +1,3 @@
+6579:  * UID 10345 holds:
+6580:    UriPermission{1e82480 content://takagi.ru.monica.test.saf-documents/document/task05-saf-root%2Facceptance.kdbx [user 0]}
+6612:    2026-09-28 23:38:36.537: +10345<1> content://takagi.ru.monica.test.saf-documents/document/task05-saf-root%2Facceptance.kdbx [user 0]<-takagi.ru.monica.test

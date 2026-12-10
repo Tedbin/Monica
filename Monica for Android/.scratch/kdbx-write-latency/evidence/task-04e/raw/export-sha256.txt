@@ -1,0 +1,7 @@
+15deaed3e7c4c34475f229762f49b60a31ebe443b1dc435643dcbf595f5d545d  .scratch/kdbx-write-latency/evidence/task-04e/raw/export/TASK-04E/task04e-aes-kdf-r600000.kdbx
+b280c642bde37fe88ef0e2bd32cee4c7307f2c38642f783e479d6498096bab33  .scratch/kdbx-write-latency/evidence/task-04e/raw/export/TASK-04E/task04e-argon2d-v10-64m-t3-p4.kdbx
+90a4315e90513bf0e12e0b072c35c56ace040c1e3c58bc111f289c7c9d9f5e26  .scratch/kdbx-write-latency/evidence/task-04e/raw/export/TASK-04E/task04e-argon2d-v13-64m-t3-p4.kdbx
+0ca49029f3bd95a4c2818101f99acac6ce8de3ee345f84486e22feb59548efdc  .scratch/kdbx-write-latency/evidence/task-04e/raw/export/TASK-04E/task04e-argon2d-v13-64m-t3-p4-secret-ad.kdbx
+42faf4a15988b393117a55bfcdd2641be1f662ff2875671cd53a45323518ae69  .scratch/kdbx-write-latency/evidence/task-04e/raw/export/TASK-04E/task04e-argon2id-v13-64m-t3-p4.kdbx
+c968afca26a2a745e90321d74ff4d3eb5b5190c2b9dcb67a68fc4c22a5f38f7f  .scratch/kdbx-write-latency/evidence/task-04e/raw/export/TASK-04E/task04e-argon2id-v13-password-keyfile.kdbx
+aa9f34366b6ebf6e07e67de3e046078a4b3ddc187fed748e0184fd452be3326c  .scratch/kdbx-write-latency/evidence/task-04e/raw/export/TASK-04E/task04e.key

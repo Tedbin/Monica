@@ -1,0 +1,37 @@
+--------- beginning of main
+09-29 22:53:59.974 I/Task05SafProvider(11983): CONFIG mode=normal
+09-29 22:53:59.975 I/Task05SafProvider(11983): SOURCE_REPLACED bytes=1663
+09-29 22:53:59.985 I/Task05SafFixture(11983): SEEDED document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+09-29 22:53:59.985 I/Task05SafFixture(11983): CONTROL_SUCCESS mode=seed
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): KDBX stream decode failed code=INVALID_CREDENTIAL. bytes=32, header[16]=03 D9 A2 9A 67 FB 4B B5 01 00 04 00 02 10 00 00
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): takagi.ru.monica.utils.KeePassOperationException: 数据库密码或密钥文件不正确
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassErrorKt.toKeePassOperationException$wrap(KeePassError.kt:37)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassErrorKt.toKeePassOperationException(KeePassError.kt:75)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassKdbxService.normalizeError(KeePassKdbxService.kt:10536)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassKdbxService.access$normalizeError(KeePassKdbxService.kt:541)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassKdbxService$decodeDatabase$4.invokeSuspend$lambda$1(KeePassKdbxService.kt:8506)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassKdbxService$decodeDatabase$4.$r8$lambda$29rLedsuj3qkcyQHF2YIn0YNnEE(KeePassKdbxService.kt:0)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassKdbxService$decodeDatabase$4$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassKdbxService$Companion.withGlobalDecodeLock(KeePassKdbxService.kt:697)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassKdbxService$decodeDatabase$4.invokeSuspend(KeePassKdbxService.kt:8495)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at java.lang.Thread.run(Thread.java:1571)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): Caused by: app.keemobile.kotpass.errors.CryptoError$InvalidKey: Wrong key used for decryption.
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at app.keemobile.kotpass.database.DecoderKt.decode(Decoder.kt:92)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at app.keemobile.kotpass.database.DecoderKt.decode$default(Decoder.kt:27)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	at takagi.ru.monica.utils.KeePassKdbxService$decodeDatabase$4.invokeSuspend$lambda$1(KeePassKdbxService.kt:8499)
+09-29 23:28:54.793 E/KeePassKdbxService( 5292): 	... 9 more
+09-29 23:35:46.794 I/Task05SafFixture(11983): READ document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+09-29 23:35:46.794 I/Task05SafFixture(11983): CONTROL_SUCCESS mode=read
+09-30 00:01:00.045 I/Task05SafProvider(11983): OPEN_WRITE mode=normal attempt=1 pfdMode=rw
+09-30 00:16:40.828 I/Task05SafFixture(11983): READ document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+09-30 00:16:40.828 I/Task05SafFixture(11983): CONTROL_SUCCESS mode=read
+09-30 00:25:53.567 I/Task05SafProvider(11983): OPEN_WRITE mode=normal attempt=2 pfdMode=rw
+09-30 00:25:53.765 I/Task05SafProvider(11983): OPEN_WRITE mode=normal attempt=3 pfdMode=rw
+09-30 00:54:18.245 D/KeePassKdbxService( 5292): KDBX encode complete: db=29 bytes=1775 elapsedMs=37 kdf=AES_KDF rounds=100 memoryBytes=33554432 parallelism=1
+09-30 00:54:18.321 I/Task05SafProvider(11983): OPEN_WRITE mode=normal attempt=4 pfdMode=wt
+09-30 00:58:00.616 I/Task05SafFixture(11983): READ document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1775 sha256=4dbd39476547414e23d64c77f3d55e1aa20d9b70c54cf65b7312f5713eb4c146
+09-30 00:58:00.616 I/Task05SafFixture(11983): CONTROL_SUCCESS mode=read

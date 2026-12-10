@@ -1,0 +1,15 @@
+  bash arg: -p
+  bash arg: takagi.ru.monica
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, takagi.ru.monica, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "takagi.ru.monica"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="takagi.ru.monica"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=47ms (0ms mobile, 0ms wifi, 47ms not connected)

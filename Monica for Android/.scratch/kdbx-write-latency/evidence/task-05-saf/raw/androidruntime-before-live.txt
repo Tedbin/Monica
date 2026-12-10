@@ -1,0 +1,26 @@
+--------- beginning of main
+09-28 00:37:59.642 12973 12973 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-28 00:37:59.646 12973 12973 I AndroidRuntime: Using default boot image
+09-28 00:37:59.646 12973 12973 I AndroidRuntime: Leaving lock profiling enabled
+09-28 00:37:59.646 12973 12973 D AndroidRuntime: addProductProperty not brand or 7
+09-28 00:37:59.745 12973 12973 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+09-28 00:38:00.867 12973 12973 D AndroidRuntime: Shutting down VM
+09-28 00:38:26.423 13017 13017 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-28 00:38:26.427 13017 13017 I AndroidRuntime: Using default boot image
+09-28 00:38:26.427 13017 13017 I AndroidRuntime: Leaving lock profiling enabled
+09-28 00:38:26.428 13017 13017 D AndroidRuntime: addProductProperty not brand or 7
+09-28 00:38:26.520 13017 13017 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+09-28 00:38:27.599 13017 13017 D AndroidRuntime: Shutting down VM
+09-28 00:40:05.576 13466 13466 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-28 00:40:05.580 13466 13466 I AndroidRuntime: Using default boot image
+09-28 00:40:05.580 13466 13466 I AndroidRuntime: Leaving lock profiling enabled
+09-28 00:40:05.580 13466 13466 D AndroidRuntime: addProductProperty not brand or 7
+09-28 00:40:05.678 13466 13466 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+09-28 00:40:17.730 13466 13466 I AndroidRuntime: VM exiting with result code 0.
+09-28 00:42:57.280 13943 13943 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-28 00:42:57.284 13943 13943 I AndroidRuntime: Using default boot image
+09-28 00:42:57.284 13943 13943 I AndroidRuntime: Leaving lock profiling enabled
+09-28 00:42:57.284 13943 13943 D AndroidRuntime: addProductProperty not brand or 7
+09-28 00:42:57.395 13943 13943 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+09-28 00:44:10.327 13943 13943 I AndroidRuntime: VM exiting with result code 0.
+09-28 01:22:27.697 10030 10030 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.

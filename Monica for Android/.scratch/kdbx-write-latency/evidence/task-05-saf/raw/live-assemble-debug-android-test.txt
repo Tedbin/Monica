@@ -1,0 +1,135 @@
+> Task :kotpass:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :kotpass:compileKotlin UP-TO-DATE
+> Task :kotpass:compileJava NO-SOURCE
+> Task :kotpass:processResources NO-SOURCE
+> Task :kotpass:classes UP-TO-DATE
+> Task :kotpass:jar UP-TO-DATE
+> Task :app:buildRustJni UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:compileDebugAidl UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig
+> Task :mdbx-engine:preBuild UP-TO-DATE
+> Task :mdbx-engine:preDebugBuild UP-TO-DATE
+> Task :mdbx-engine:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :mdbx-engine:generateDebugResValues UP-TO-DATE
+> Task :mdbx-engine:generateDebugResources UP-TO-DATE
+> Task :mdbx-engine:packageDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :mdbx-engine:extractDeepLinksDebug UP-TO-DATE
+> Task :mdbx-engine:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :mdbx-engine:compileDebugLibraryResources UP-TO-DATE
+> Task :mdbx-engine:parseDebugLocalResources UP-TO-DATE
+> Task :mdbx-engine:generateDebugRFile UP-TO-DATE
+> Task :mdbx-engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :mdbx-engine:compileDebugKotlin UP-TO-DATE
+> Task :mdbx-engine:javaPreCompileDebug UP-TO-DATE
+> Task :mdbx-engine:compileDebugJavaWithJavac NO-SOURCE
+> Task :mdbx-engine:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:processDebugManifestForPackage
+> Task :app:compileDebugAndroidTestAidl NO-SOURCE
+> Task :app:processDebugAndroidTestManifest
+> Task :app:generateDebugAndroidTestBuildConfig
+> Task :app:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugAndroidTestResources
+> Task :app:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :app:mergeDebugAndroidTestShaders UP-TO-DATE
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :mdbx-engine:mergeDebugShaders UP-TO-DATE
+> Task :mdbx-engine:compileDebugShaders NO-SOURCE
+> Task :mdbx-engine:generateDebugAssets UP-TO-DATE
+> Task :mdbx-engine:packageDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :app:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :mdbx-engine:processDebugJavaRes UP-TO-DATE
+> Task :app:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:mergeDebugJniLibFolders UP-TO-DATE
+> Task :mdbx-engine:mergeDebugNativeLibs UP-TO-DATE
+> Task :mdbx-engine:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :app:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :mdbx-engine:preDebugAndroidTestBuild UP-TO-DATE
+> Task :mdbx-engine:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :mdbx-engine:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :mdbx-engine:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :mdbx-engine:generateDebugAndroidTestResources UP-TO-DATE
+> Task :mdbx-engine:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :mdbx-engine:processDebugAndroidTestManifest UP-TO-DATE
+> Task :mdbx-engine:processDebugAndroidTestResources UP-TO-DATE
+> Task :mdbx-engine:compileDebugAndroidTestKotlin UP-TO-DATE
+> Task :mdbx-engine:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :mdbx-engine:mergeDebugAndroidTestShaders UP-TO-DATE
+> Task :mdbx-engine:compileDebugAndroidTestShaders NO-SOURCE
+> Task :mdbx-engine:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :mdbx-engine:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :mdbx-engine:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :mdbx-engine:processDebugAndroidTestJavaRes UP-TO-DATE
+> Task :mdbx-engine:mergeDebugAndroidTestJavaResource UP-TO-DATE
+> Task :mdbx-engine:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :mdbx-engine:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :mdbx-engine:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:dexBuilderDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:mergeProjectDexDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :mdbx-engine:mergeDebugAndroidTestNativeLibs UP-TO-DATE
+> Task :mdbx-engine:stripDebugAndroidTestDebugSymbols UP-TO-DATE
+> Task :mdbx-engine:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :mdbx-engine:packageDebugAndroidTest UP-TO-DATE
+> Task :mdbx-engine:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+> Task :mdbx-engine:assembleDebugAndroidTest UP-TO-DATE
+> Task :app:processDebugAndroidTestResources FAILED
+warn: removing resource takagi.ru.monica:string/storage_picker_edit_multi_append_hint without required default value.
+
+> Task :app:processDebugResources
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:processDebugAndroidTestResources'.
+> A failure occurred while executing com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask$TaskAction
+   > Android resource linking failed
+     takagi.ru.monica.test.app-androidTest-36:/xml/saf_acceptance_provider.xml:9: error: attribute android:rootId not found.
+     takagi.ru.monica.test.app-androidTest-36:/xml/saf_acceptance_provider.xml:9: error: attribute android:mimeTypes not found.
+     takagi.ru.monica.test.app-androidTest-36:/xml/saf_acceptance_provider.xml:9: error: attribute android:availableBytes not found.
+     takagi.ru.monica.test.app-androidTest-36:/xml/saf_acceptance_provider.xml:9: error: attribute android:flags not found.
+     takagi.ru.monica.test.app-androidTest-36:/xml/saf_acceptance_provider.xml:9: error: attribute android:documentId not found.
+     error: failed linking file resources.
+
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1s
+86 actionable tasks: 11 executed, 75 up-to-date

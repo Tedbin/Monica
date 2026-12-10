@@ -1,0 +1,26 @@
+KDX-11-B JVM verification (final working tree)
+
+Commands:
+flock /tmp/monica-gradle.lock ./gradlew compileDebugKotlin --console=plain
+  BUILD SUCCESSFUL
+
+flock /tmp/monica-gradle.lock ./gradlew testDebugUnitTest --tests "takagi.ru.monica.passkey.*" \
+  --tests "takagi.ru.monica.keepass.kdx06b.*" \
+  --tests "takagi.ru.monica.keepass.kdx08a.*" \
+  --tests "takagi.ru.monica.keepass.kdx08b.*" \
+  --tests "takagi.ru.monica.keepass.kdx10.*" \
+  --tests "takagi.ru.monica.autofill_ng.kdx09.*" --console=plain
+  BUILD SUCCESSFUL
+
+Result summary from app/build/test-results/testDebugUnitTest:
+  suites 32, tests 216, failures 0, errors 0, skipped 0
+
+KDX-11-B suite:
+  takagi.ru.monica.passkey.kdx11b.ActiveVaultPasskeySigningTest: 10 tests, 0 failures
+
+KDX-11-A regression:
+  takagi.ru.monica.passkey.kdx11a.ActiveVaultPasskeyActiveVaultTest: 10 tests, 0 failures
+
+Build:
+flock /tmp/monica-gradle.lock ./gradlew assembleDebug assembleDebugAndroidTest --console=plain
+  BUILD SUCCESSFUL

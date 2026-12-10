@@ -1,0 +1,13 @@
+Room rows after stale-source save attempt:
+database_count
+--------------
+29            
+id  name        filePath                                                                                  storage_location  source_type         entry_count
+--  ----------  ----------------------------------------------------------------------------------------  ----------------  ------------------  -----------
+29  acceptance  content://takagi.ru.monica.test.saf-documents/document/task05-saf-root%2Facceptance.kdbx  EXTERNAL          LOCAL_DOCUMENT_URI  1          
+latest intent (unchanged from prior process-death record):
+transaction_id                        database_id  base              base_revision_size  cand              candidate_revision_size  projection_state  commit_state  last_error                                                                                   created_at   
+------------------------------------  -----------  ----------------  ------------------  ----------------  -----------------------  ----------------  ------------  -------------------------------------------------------------------------------------------  -------------
+1c1d24f1-2186-42cf-95fc-25d0a5b60e15  29           c92f092bede837a4  1871                b78a36570608375d  1951                     NONE              ABORTED                                                                                                    1790640516795
+c2b62eec-dd0a-49a2-b8ba-3c80c4e5db42  29           c92f092bede837a4  1871                dea8ef35f8d36d73  1951                     NONE              CONFLICT      Unknown KDBX revision 823c16b1987a4635ea99055fe45c61eece4b3b6625d521f30c022c1531074bc3:1951  1790640164664
+37afd16f-e810-42d4-9e9d-451789c42c57  29           c92f092bede837a4  1871                b9174e4611dbe00d  1951                     NONE              ABORTED                                                                                                    1790639981138

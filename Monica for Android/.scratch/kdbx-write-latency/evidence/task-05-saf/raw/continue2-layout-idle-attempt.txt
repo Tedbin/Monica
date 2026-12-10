@@ -1,0 +1,19 @@
+Could not obtain idle state
+The following elements were producing layout events:
+    [
+      {
+        "class": "android.widget.TextView",
+        "resource-id": "com.android.systemui:id/clock",
+        "text": "21:29:57",
+        "content-desc": "21:29:57"
+      }
+    ]
+    [
+      {
+        "class": "android.widget.TextView",
+        "resource-id": "com.android.systemui:id/clock",
+        "text": "21:29:58",
+        "content-desc": "21:29:58"
+      }
+    ]
+Re-run layout with '--no-idle' to ignore layout events

@@ -1,0 +1,7 @@
+--------- beginning of main
+09-27 22:38:25.947 25513 25513 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-27 22:38:25.951 25513 25513 I AndroidRuntime: Using default boot image
+09-27 22:38:25.951 25513 25513 I AndroidRuntime: Leaving lock profiling enabled
+09-27 22:38:25.951 25513 25513 D AndroidRuntime: addProductProperty not brand or 7
+09-27 22:38:26.053 25513 25513 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+09-27 22:38:29.468 25513 25513 I AndroidRuntime: VM exiting with result code 0.

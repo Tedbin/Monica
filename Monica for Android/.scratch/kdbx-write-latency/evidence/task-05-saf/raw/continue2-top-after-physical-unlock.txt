@@ -1,0 +1,1 @@
+6:    topResumedActivity=ActivityRecord{216234116 u0 takagi.ru.monica/.ModernVisibleLauncherAlias t1677}

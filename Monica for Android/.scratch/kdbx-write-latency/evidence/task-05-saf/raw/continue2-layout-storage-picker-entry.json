@@ -1,0 +1,558 @@
+[
+  {
+    "class": "android.widget.FrameLayout",
+    "bounds": "[0,0][2800,1752]",
+    "center": "[1400,876]",
+    "children": [
+      {
+        "class": "android.widget.FrameLayout",
+        "bounds": "[0,0][2800,1752]",
+        "center": "[1400,876]",
+        "children": [
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "android:id/content",
+            "bounds": "[0,0][2800,1752]",
+            "center": "[1400,876]",
+            "children": [
+              {
+                "class": "android.view.ViewGroup",
+                "bounds": "[0,0][2800,1752]",
+                "center": "[1400,876]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][2800,1752]",
+                    "center": "[1400,876]",
+                    "children": [
+                      {
+                        "class": "android.view.View",
+                        "bounds": "[0,0][2800,1752]",
+                        "center": "[1400,876]",
+                        "children": [
+                          {
+                            "class": "android.view.View",
+                            "bounds": "[0,0][2800,1752]",
+                            "center": "[1400,876]",
+                            "children": [
+                              {
+                                "class": "android.view.View",
+                                "content-desc": "关闭工作表",
+                                "interactions": [
+                                  "CLICKABLE"
+                                ],
+                                "bounds": "[0,0][2800,1752]",
+                                "center": "[1400,876]"
+                              },
+                              {
+                                "class": "android.view.View",
+                                "bounds": "[760,269][2040,1752]",
+                                "center": "[1400,1010]",
+                                "children": [
+                                  {
+                                    "class": "android.view.View",
+                                    "bounds": "[760,269][2040,1752]",
+                                    "center": "[1400,1010]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "LONG_CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1352,269][1448,365]",
+                                        "center": "[1400,317]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "content-desc": "拖动手柄",
+                                            "bounds": "[1360,313][1440,321]",
+                                            "center": "[1400,317]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.widget.ScrollView",
+                                        "interactions": [
+                                          "SCROLLABLE"
+                                        ],
+                                        "bounds": "[760,365][2040,1752]",
+                                        "center": "[1400,1058]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "选择存储位置",
+                                            "bounds": "[792,377][1068,447]",
+                                            "center": "[930,412]"
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "state": [
+                                              "CHECKED"
+                                            ],
+                                            "bounds": "[792,475][912,571]",
+                                            "center": "[852,523]",
+                                            "children": [
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "单选",
+                                                "bounds": "[824,503][880,543]",
+                                                "center": "[852,523]"
+                                              },
+                                              {
+                                                "class": "android.widget.RadioButton",
+                                                "bounds": "[792,483][912,563]",
+                                                "center": "[852,523]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[916,475][1036,571]",
+                                            "center": "[976,523]",
+                                            "children": [
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "多选",
+                                                "bounds": "[948,503][1004,543]",
+                                                "center": "[976,523]"
+                                              },
+                                              {
+                                                "class": "android.widget.RadioButton",
+                                                "bounds": "[916,483][1036,563]",
+                                                "center": "[976,523]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "数据库",
+                                            "bounds": "[792,599][884,647]",
+                                            "center": "[838,623]"
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,675][1149,771]",
+                                            "center": "[970,723]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,675][880,771]",
+                                                "center": "[836,723]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "仅 Monica 本地存储",
+                                                "bounds": "[872,703][1117,743]",
+                                                "center": "[994,723]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,691][1149,755]",
+                                                "center": "[970,723]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "state": [
+                                              "CHECKED"
+                                            ],
+                                            "bounds": "[1165,675][1451,771]",
+                                            "center": "[1308,723]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[1165,675][1253,771]",
+                                                "center": "[1209,723]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[1204,675][1300,771]",
+                                                "center": "[1252,723]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "acceptance",
+                                                "bounds": "[1271,703][1419,743]",
+                                                "center": "[1345,723]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[1165,691][1451,755]",
+                                                "center": "[1308,723]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[1467,675][1818,771]",
+                                            "center": "[1642,723]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[1467,675][1555,771]",
+                                                "center": "[1511,723]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[1506,675][1602,771]",
+                                                "center": "[1554,723]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E fixture",
+                                                "bounds": "[1573,703][1786,743]",
+                                                "center": "[1679,723]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[1467,691][1818,755]",
+                                                "center": "[1642,723]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,787][1420,883]",
+                                            "center": "[1106,835]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,787][880,883]",
+                                                "center": "[836,835]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,787][927,883]",
+                                                "center": "[879,835]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external kpdx-argon2id.kdbx",
+                                                "bounds": "[898,815][1388,855]",
+                                                "center": "[1143,835]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,803][1420,867]",
+                                                "center": "[1106,835]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,899][1467,995]",
+                                            "center": "[1129,947]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,899][880,995]",
+                                                "center": "[836,947]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,899][927,995]",
+                                                "center": "[879,947]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external kpdx-argon2d-v13.kdbx",
+                                                "bounds": "[898,927][1435,967]",
+                                                "center": "[1166,947]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,915][1467,979]",
+                                                "center": "[1129,947]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,1011][1467,1107]",
+                                            "center": "[1129,1059]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,1011][880,1107]",
+                                                "center": "[836,1059]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,1011][927,1107]",
+                                                "center": "[879,1059]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external kpdx-argon2d-v10.kdbx",
+                                                "bounds": "[898,1039][1435,1079]",
+                                                "center": "[1166,1059]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,1027][1467,1091]",
+                                                "center": "[1129,1059]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,1123][1402,1219]",
+                                            "center": "[1097,1171]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,1123][880,1219]",
+                                                "center": "[836,1171]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,1123][927,1219]",
+                                                "center": "[879,1171]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external kpdx-aes-kdf.kdbx",
+                                                "bounds": "[898,1151][1370,1191]",
+                                                "center": "[1134,1171]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,1139][1402,1203]",
+                                                "center": "[1097,1171]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,1235][1403,1331]",
+                                            "center": "[1097,1283]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,1235][880,1331]",
+                                                "center": "[836,1283]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,1235][927,1331]",
+                                                "center": "[879,1283]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external k2pa-aes-kdf.kdbx",
+                                                "bounds": "[898,1263][1371,1303]",
+                                                "center": "[1134,1283]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,1251][1403,1315]",
+                                                "center": "[1097,1283]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,1347][1420,1443]",
+                                            "center": "[1106,1395]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,1347][880,1443]",
+                                                "center": "[836,1395]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,1347][927,1443]",
+                                                "center": "[879,1395]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external kpdx-argon2id.kdbx",
+                                                "bounds": "[898,1375][1388,1415]",
+                                                "center": "[1143,1395]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,1363][1420,1427]",
+                                                "center": "[1106,1395]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,1459][1467,1555]",
+                                            "center": "[1129,1507]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,1459][880,1555]",
+                                                "center": "[836,1507]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,1459][927,1555]",
+                                                "center": "[879,1507]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external kpdx-argon2d-v13.kdbx",
+                                                "bounds": "[898,1487][1435,1527]",
+                                                "center": "[1166,1507]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,1475][1467,1539]",
+                                                "center": "[1129,1507]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,1571][1467,1667]",
+                                            "center": "[1129,1619]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,1571][880,1667]",
+                                                "center": "[836,1619]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,1571][927,1667]",
+                                                "center": "[879,1619]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external kpdx-argon2d-v10.kdbx",
+                                                "bounds": "[898,1599][1435,1639]",
+                                                "center": "[1166,1619]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,1587][1467,1651]",
+                                                "center": "[1129,1619]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CHECKABLE",
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[792,1683][1402,1752]",
+                                            "center": "[1097,1717]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[792,1683][880,1752]",
+                                                "center": "[836,1717]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[831,1683][927,1752]",
+                                                "center": "[879,1717]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "TASK-04E external kpdx-aes-kdf.kdbx",
+                                                "bounds": "[898,1711][1370,1751]",
+                                                "center": "[1134,1731]"
+                                              },
+                                              {
+                                                "class": "android.widget.CheckBox",
+                                                "bounds": "[792,1699][1402,1752]",
+                                                "center": "[1097,1725]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

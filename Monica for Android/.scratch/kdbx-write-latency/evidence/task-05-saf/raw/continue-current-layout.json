@@ -1,0 +1,956 @@
+[
+  {
+    "class": "android.widget.FrameLayout",
+    "bounds": "[0,0][2800,1752]",
+    "center": "[1400,876]",
+    "children": [
+      {
+        "class": "android.widget.LinearLayout",
+        "bounds": "[0,0][2800,1752]",
+        "center": "[1400,876]",
+        "children": [
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "android:id/content",
+            "bounds": "[0,0][2800,1752]",
+            "center": "[1400,876]",
+            "children": [
+              {
+                "class": "androidx.compose.ui.platform.ComposeView",
+                "bounds": "[0,0][2800,1752]",
+                "center": "[1400,876]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][2800,1752]",
+                    "center": "[1400,876]",
+                    "children": [
+                      {
+                        "class": "android.view.View",
+                        "bounds": "[0,0][2800,1752]",
+                        "center": "[1400,876]",
+                        "children": [
+                          {
+                            "class": "android.view.View",
+                            "bounds": "[0,0][2800,1752]",
+                            "center": "[1400,876]",
+                            "children": [
+                              {
+                                "class": "android.view.View",
+                                "bounds": "[0,0][2800,1752]",
+                                "center": "[1400,876]",
+                                "children": [
+                                  {
+                                    "class": "android.view.View",
+                                    "interactions": [
+                                      "SCROLLABLE"
+                                    ],
+                                    "bounds": "[0,188][2800,1592]",
+                                    "center": "[1400,890]",
+                                    "children": [
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "29 个数据库",
+                                        "bounds": "[32,212][2776,260]",
+                                        "center": "[1404,236]"
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[24,292][354,660]",
+                                        "center": "[189,476]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "acceptance",
+                                            "bounds": "[56,396][226,492]",
+                                            "center": "[141,444]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "外部存储",
+                                            "bounds": "[56,508][152,544]",
+                                            "center": "[104,526]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[56,562][128,626]",
+                                            "center": "[92,594]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[370,292][700,660]",
+                                        "center": "[535,476]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E fixture",
+                                            "bounds": "[402,396][647,492]",
+                                            "center": "[524,444]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[402,508][498,544]",
+                                            "center": "[450,526]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[402,562][474,626]",
+                                            "center": "[438,594]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[716,292][1046,660]",
+                                        "center": "[881,476]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-argon2id.kdbx",
+                                            "bounds": "[748,396][1014,492]",
+                                            "center": "[881,444]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[748,508][844,544]",
+                                            "center": "[796,526]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[748,562][820,626]",
+                                            "center": "[784,594]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1062,292][1392,660]",
+                                        "center": "[1227,476]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-argon2d-v13.kdbx",
+                                            "bounds": "[1094,396][1360,492]",
+                                            "center": "[1227,444]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1094,508][1190,544]",
+                                            "center": "[1142,526]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1094,562][1166,626]",
+                                            "center": "[1130,594]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1408,292][1738,660]",
+                                        "center": "[1573,476]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-argon2d-v10.kdbx",
+                                            "bounds": "[1440,396][1706,492]",
+                                            "center": "[1573,444]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1440,508][1536,544]",
+                                            "center": "[1488,526]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1440,562][1512,626]",
+                                            "center": "[1476,594]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1754,292][2084,660]",
+                                        "center": "[1919,476]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-aes-kdf.kdbx",
+                                            "bounds": "[1786,396][2052,492]",
+                                            "center": "[1919,444]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1786,508][1882,544]",
+                                            "center": "[1834,526]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1786,562][1858,626]",
+                                            "center": "[1822,594]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[2100,292][2430,660]",
+                                        "center": "[2265,476]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external k2pa-aes-kdf.kdbx",
+                                            "bounds": "[2132,396][2398,492]",
+                                            "center": "[2265,444]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[2132,508][2228,544]",
+                                            "center": "[2180,526]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[2132,562][2204,626]",
+                                            "center": "[2168,594]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[2446,292][2776,660]",
+                                        "center": "[2611,476]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-argon2id.kdbx",
+                                            "bounds": "[2478,396][2744,492]",
+                                            "center": "[2611,444]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[2478,508][2574,544]",
+                                            "center": "[2526,526]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[2478,562][2550,626]",
+                                            "center": "[2514,594]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[24,676][354,1044]",
+                                        "center": "[189,860]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-argon2d-v13.kdbx",
+                                            "bounds": "[56,780][322,876]",
+                                            "center": "[189,828]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[56,892][152,928]",
+                                            "center": "[104,910]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[56,946][128,1010]",
+                                            "center": "[92,978]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[370,676][700,1044]",
+                                        "center": "[535,860]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-argon2d-v10.kdbx",
+                                            "bounds": "[402,780][668,876]",
+                                            "center": "[535,828]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[402,892][498,928]",
+                                            "center": "[450,910]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[402,946][474,1010]",
+                                            "center": "[438,978]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[716,676][1046,1044]",
+                                        "center": "[881,860]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-aes-kdf.kdbx",
+                                            "bounds": "[748,780][1014,876]",
+                                            "center": "[881,828]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[748,892][844,928]",
+                                            "center": "[796,910]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[748,946][820,1010]",
+                                            "center": "[784,978]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1062,676][1392,1044]",
+                                        "center": "[1227,860]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external k2pa-aes-kdf.kdbx",
+                                            "bounds": "[1094,780][1360,876]",
+                                            "center": "[1227,828]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1094,892][1190,928]",
+                                            "center": "[1142,910]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1094,946][1166,1010]",
+                                            "center": "[1130,978]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1408,676][1738,1044]",
+                                        "center": "[1573,860]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-argon2d-v10.kdbx",
+                                            "bounds": "[1440,780][1706,876]",
+                                            "center": "[1573,828]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1440,892][1536,928]",
+                                            "center": "[1488,910]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1440,946][1512,1010]",
+                                            "center": "[1476,978]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1754,676][2084,1044]",
+                                        "center": "[1919,860]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external kpdx-aes-kdf.kdbx",
+                                            "bounds": "[1786,780][2052,876]",
+                                            "center": "[1919,828]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1786,892][1882,928]",
+                                            "center": "[1834,910]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1786,946][1858,1010]",
+                                            "center": "[1822,978]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[2100,676][2430,1044]",
+                                        "center": "[2265,860]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E external k2pa-aes-kdf.kdbx",
+                                            "bounds": "[2132,780][2398,876]",
+                                            "center": "[2265,828]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[2132,892][2228,928]",
+                                            "center": "[2180,910]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[2132,946][2204,1010]",
+                                            "center": "[2168,978]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[2446,676][2776,1044]",
+                                        "center": "[2611,860]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04E fixture",
+                                            "bounds": "[2478,780][2723,876]",
+                                            "center": "[2600,828]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[2478,892][2574,928]",
+                                            "center": "[2526,910]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[2478,946][2550,1010]",
+                                            "center": "[2514,978]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[24,1060][354,1428]",
+                                        "center": "[189,1244]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C restart-unknown",
+                                            "bounds": "[56,1164][322,1260]",
+                                            "center": "[189,1212]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[56,1276][152,1312]",
+                                            "center": "[104,1294]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[56,1330][128,1394]",
+                                            "center": "[92,1362]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[370,1060][700,1428]",
+                                        "center": "[535,1244]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C fixture",
+                                            "bounds": "[402,1164][650,1260]",
+                                            "center": "[526,1212]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[402,1276][498,1312]",
+                                            "center": "[450,1294]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[402,1330][474,1394]",
+                                            "center": "[438,1362]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[716,1060][1046,1428]",
+                                        "center": "[881,1244]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C restart-base",
+                                            "bounds": "[748,1164][1014,1260]",
+                                            "center": "[881,1212]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[748,1276][844,1312]",
+                                            "center": "[796,1294]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[748,1330][820,1394]",
+                                            "center": "[784,1362]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1062,1060][1392,1428]",
+                                        "center": "[1227,1244]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C cancellation",
+                                            "bounds": "[1094,1164][1360,1260]",
+                                            "center": "[1227,1212]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1094,1276][1190,1312]",
+                                            "center": "[1142,1294]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1094,1330][1166,1394]",
+                                            "center": "[1130,1362]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1408,1060][1738,1428]",
+                                        "center": "[1573,1244]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C replacement",
+                                            "bounds": "[1440,1164][1706,1260]",
+                                            "center": "[1573,1212]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1440,1276][1536,1312]",
+                                            "center": "[1488,1294]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1440,1330][1512,1394]",
+                                            "center": "[1476,1362]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1754,1060][2084,1428]",
+                                        "center": "[1919,1244]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C candidate-verification",
+                                            "bounds": "[1786,1164][2052,1260]",
+                                            "center": "[1919,1212]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[1786,1276][1882,1312]",
+                                            "center": "[1834,1294]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[1786,1330][1858,1394]",
+                                            "center": "[1822,1362]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[2100,1060][2430,1428]",
+                                        "center": "[2265,1244]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C revision-conflict",
+                                            "bounds": "[2132,1164][2398,1260]",
+                                            "center": "[2265,1212]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[2132,1276][2228,1312]",
+                                            "center": "[2180,1294]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[2132,1330][2204,1394]",
+                                            "center": "[2168,1362]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[2446,1060][2776,1428]",
+                                        "center": "[2611,1244]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C wrong-credential",
+                                            "bounds": "[2478,1164][2744,1260]",
+                                            "center": "[2611,1212]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "内部存储",
+                                            "bounds": "[2478,1276][2574,1312]",
+                                            "center": "[2526,1294]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "未检查",
+                                            "bounds": "[2478,1330][2550,1394]",
+                                            "center": "[2514,1362]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[24,1444][354,1592]",
+                                        "center": "[189,1518]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C fixture",
+                                            "bounds": "[56,1548][304,1592]",
+                                            "center": "[180,1570]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[370,1444][700,1592]",
+                                        "center": "[535,1518]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C fixture",
+                                            "bounds": "[402,1548][650,1592]",
+                                            "center": "[526,1570]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[716,1444][1046,1592]",
+                                        "center": "[881,1518]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C fixture",
+                                            "bounds": "[748,1548][996,1592]",
+                                            "center": "[872,1570]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1062,1444][1392,1592]",
+                                        "center": "[1227,1518]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C fixture",
+                                            "bounds": "[1094,1548][1342,1592]",
+                                            "center": "[1218,1570]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1408,1444][1738,1592]",
+                                        "center": "[1573,1518]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "TASK-04C fixture",
+                                            "bounds": "[1440,1548][1688,1592]",
+                                            "center": "[1564,1570]"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "class": "android.view.View",
+                                    "bounds": "[0,1592][2800,1752]",
+                                    "center": "[1400,1672]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[24,1616][1397,1728]",
+                                        "center": "[710,1672]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "打开",
+                                            "bounds": "[711,1652][767,1692]",
+                                            "center": "[739,1672]"
+                                          },
+                                          {
+                                            "class": "android.widget.Button",
+                                            "bounds": "[24,1616][1397,1728]",
+                                            "center": "[710,1672]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[1403,1616][2776,1728]",
+                                        "center": "[2089,1672]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "新建",
+                                            "bounds": "[2090,1652][2146,1692]",
+                                            "center": "[2118,1672]"
+                                          },
+                                          {
+                                            "class": "android.widget.Button",
+                                            "bounds": "[1403,1616][2776,1728]",
+                                            "center": "[2089,1672]"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "class": "android.view.View",
+                                    "bounds": "[0,0][2800,188]",
+                                    "center": "[1400,94]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[0,60][2800,188]",
+                                        "center": "[1400,124]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[8,76][104,172]",
+                                            "center": "[56,124]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "content-desc": "返回",
+                                                "bounds": "[32,100][80,148]",
+                                                "center": "[56,124]"
+                                              },
+                                              {
+                                                "class": "android.widget.Button",
+                                                "bounds": "[16,84][96,164]",
+                                                "center": "[56,124]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[112,76][322,172]",
+                                            "center": "[217,124]",
+                                            "children": [
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "本地数据库",
+                                                "bounds": "[112,92][322,156]",
+                                                "center": "[217,124]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

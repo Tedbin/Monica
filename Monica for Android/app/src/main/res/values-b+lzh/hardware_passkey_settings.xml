@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autofill_passkey_settings_title">自填與通行鑰</string>
+    <string name="hardware_key_enable">啟用實體鑰</string>
+    <string name="hardware_key_enable_description">可于 Monica 用 USB 或 NFC 安全钥匙。初设为关，不影响已存软件通行之钥。</string>
+</resources>

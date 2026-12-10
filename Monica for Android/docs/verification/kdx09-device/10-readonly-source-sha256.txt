@@ -1,0 +1,4 @@
+source=/sdcard/Download/kdx09_ro.kdbx
+before_fill_save=767443caa19b9dd4aa127dd869ac8c58b97feaa98592ee24a3fb5a498c61901a
+after_save_rejection=767443caa19b9dd4aa127dd869ac8c58b97feaa98592ee24a3fb5a498c61901a
+result=unchanged

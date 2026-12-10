@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<hierarchy>
+<window title="" type="3">
+  <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[0,0][1280,156]" />
+    <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[0,0][1280,156]" />
+    <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[0,0][1280,156]" />
+      <node text="" content-desc="" class="androidx.compose.ui.platform.ComposeView" package="com.android.systemui" editable="false" bounds="[0,0][1280,156]" />
+        <node text="" content-desc="" class="android.view.View" package="com.android.systemui" editable="false" bounds="[0,0][1280,156]" />
+          <node text="" content-desc="" class="android.view.View" package="com.android.systemui" editable="false" bounds="[0,0][1280,156]" />
+            <node text="" content-desc="" class="androidx.compose.ui.viewinterop.AndroidViewHolder" package="com.android.systemui" editable="false" bounds="[0,0][1280,156]" />
+              <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[0,0][1280,156]" />
+                <node text="" content-desc="" class="android.widget.LinearLayout" package="com.android.systemui" editable="false" bounds="[0,0][1220,156]" />
+                  <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[48,0][573,156]" />
+                    <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[48,0][137,156]" />
+                      <node text="" content-desc="" class="android.widget.LinearLayout" package="com.android.systemui" editable="false" bounds="[48,0][137,156]" />
+                        <node text="" content-desc="" class="androidx.compose.ui.platform.ComposeView" package="com.android.systemui" editable="false" bounds="[48,0][137,156]" />
+                          <node text="" content-desc="" class="android.view.View" package="com.android.systemui" editable="false" bounds="[48,0][137,156]" />
+                            <node text="" content-desc="" class="android.view.View" package="com.android.systemui" editable="false" bounds="[48,7][137,151]" />
+                              <node text="5:11" content-desc="" class="android.widget.TextView" package="com.android.systemui" editable="false" bounds="[48,54][131,103]" />
+                            <node text="" content-desc="" class="android.view.View" package="com.android.systemui" editable="false" bounds="[65,6][137,150]" />
+                        <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[137,0][137,156]" />
+                          <node text="" content-desc="" class="android.view.ViewGroup" package="com.android.systemui" editable="false" bounds="[137,0][137,156]" />
+                  <node text="" content-desc="" class="android.view.View" package="com.android.systemui" editable="false" bounds="[573,0][682,156]" />
+                  <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[682,0][1208,156]" />
+                    <node text="" content-desc="" class="android.widget.LinearLayout" package="com.android.systemui" editable="false" bounds="[951,0][1208,156]" />
+                      <node text="" content-desc="" class="android.widget.LinearLayout" package="com.android.systemui" editable="false" bounds="[951,45][1208,111]" />
+                        <node text="" content-desc="" class="android.widget.LinearLayout" package="com.android.systemui" editable="false" bounds="[960,45][1116,111]" />
+                          <node text="" content-desc="LTE, one bar" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[960,45][1107,111]" />
+                            <node text="" content-desc="" class="android.widget.LinearLayout" package="com.android.systemui" editable="false" bounds="[969,45][1098,111]" />
+                              <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[969,60][1029,96]" />
+                                <node text="" content-desc="LTE" class="android.widget.ImageView" package="com.android.systemui" editable="false" bounds="[969,60][1029,96]" />
+                              <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[1047,60][1098,96]" />
+                                <node text="" content-desc="" class="android.widget.ImageView" package="com.android.systemui" editable="false" bounds="[1047,60][1098,96]" />
+                          <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[960,78][960,78]" />
+                          <node text="" content-desc="" class="android.widget.FrameLayout" package="com.android.systemui" editable="false" bounds="[960,78][960,78]" />
+                        <node text="" content-desc="" class="androidx.compose.ui.platform.ComposeView" package="com.android.systemui" editable="false" bounds="[1116,58][1196,97]" />
+                          <node text="" content-desc="" class="android.view.View" package="com.android.systemui" editable="false" bounds="[1116,58][1196,97]" />
+                            <node text="" content-desc="" class="android.view.View" package="com.android.systemui" editable="false" bounds="[1116,58][1196,97]" />
+                              <node text="" content-desc="Battery 100 percent." class="android.view.View" package="com.android.systemui" editable="false" bounds="[1116,58][1188,97]" />
+</window>
+<window title="" type="2">
+  <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2856]" />
+    <node text="" content-desc="" class="android.widget.LinearLayout" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2784]" />
+      <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2712]" />
+        <node text="" content-desc="" class="android.widget.LinearLayout" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2712]" />
+          <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2712]" />
+            <node text="" content-desc="" class="androidx.compose.ui.platform.ComposeView" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2712]" />
+              <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2712]" />
+                <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2712]" />
+                  <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2712]" />
+                    <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[0,1821][1280,2712]" />
+                      <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[24,1833][200,1977]" />
+                        <node text="" content-desc="Keyboard" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[24,1833][200,1977]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[52,1845][172,1965]" />
+                        <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[24,1833][200,1977]" />
+                      <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[200,1833][376,1977]" />
+                        <node text="" content-desc="Autofill" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[200,1833][376,1977]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[228,1845][348,1965]" />
+                        <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[200,1833][376,1977]" />
+                      <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[376,1833][552,1977]" />
+                        <node text="" content-desc="Authenticator" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[376,1833][552,1977]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[404,1845][524,1965]" />
+                        <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[376,1833][552,1977]" />
+                      <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[552,1833][728,1977]" />
+                        <node text="" content-desc="Card Wallet" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[552,1833][728,1977]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[580,1845][700,1965]" />
+                        <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[552,1833][728,1977]" />
+                      <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[728,1833][904,1977]" />
+                        <node text="" content-desc="Generator" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[728,1833][904,1977]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[756,1845][876,1965]" />
+                        <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[728,1833][904,1977]" />
+                      <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[904,1833][1080,1977]" />
+                        <node text="" content-desc="Autofill" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[904,1833][1080,1977]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[932,1845][1052,1965]" />
+                        <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[904,1833][1080,1977]" />
+                      <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[1080,1833][1256,1977]" />
+                        <node text="" content-desc="Hide keyboard" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[1080,1833][1256,1977]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[1108,1845][1228,1965]" />
+                        <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[1080,1833][1256,1977]" />
+                      <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[30,2007][1250,2691]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[60,2007][571,2151]" />
+                          <node text="All databases" content-desc="" class="android.widget.TextView" package="takagi.ru.monica" editable="false" bounds="[162,2055][475,2103]" />
+                          <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[445,2007][589,2151]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[595,2007][1106,2151]" />
+                          <node text="Search" content-desc="" class="android.widget.TextView" package="takagi.ru.monica" editable="false" bounds="[715,2055][1070,2103]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[30,2157][1130,2691]" />
+                          <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[60,2157][1106,2325]" />
+                            <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[60,2157][1106,2325]" />
+                              <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[84,2169][228,2313]" />
+                              <node text="KDX02_ACTIVE_ALPHA" content-desc="" class="android.widget.TextView" package="takagi.ru.monica" editable="false" bounds="[246,2187][699,2247]" />
+                              <node text="KDX02_ACTIVE_USER_ALPHA" content-desc="" class="android.widget.TextView" package="takagi.ru.monica" editable="false" bounds="[246,2247][751,2295]" />
+                              <node text="" content-desc="Expand" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[992,2211][1052,2271]" />
+                              <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[60,2157][1106,2325]" />
+                          <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[60,2343][1106,2511]" />
+                            <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[60,2343][1106,2511]" />
+                              <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[84,2355][228,2499]" />
+                              <node text="KDX02_ACTIVE_BETA" content-desc="" class="android.widget.TextView" package="takagi.ru.monica" editable="false" bounds="[246,2373][665,2433]" />
+                              <node text="KDX02_ACTIVE_USER_BETA" content-desc="" class="android.widget.TextView" package="takagi.ru.monica" editable="false" bounds="[246,2433][721,2481]" />
+                              <node text="" content-desc="Expand" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[992,2397][1052,2457]" />
+                              <node text="" content-desc="" class="android.widget.Button" package="takagi.ru.monica" editable="false" bounds="[60,2343][1106,2511]" />
+                        <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[1130,2157][1250,2691]" />
+                          <node text="K" content-desc="" class="android.widget.TextView" package="takagi.ru.monica" editable="false" bounds="[1176,2166][1198,2214]" />
+                          <node text="K" content-desc="" class="android.widget.TextView" package="takagi.ru.monica" editable="false" bounds="[1176,2634][1198,2682]" />
+                          <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[1115,2269][1259,2579]" />
+    <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica" editable="false" bounds="[0,2712][1280,2856]" />
+    <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica" editable="false" bounds="[0,2712][1280,2856]" />
+      <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica" editable="false" bounds="[0,2712][1280,2856]" />
+        <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica" editable="false" bounds="[0,2712][1280,2856]" />
+          <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica" editable="false" bounds="[0,2712][1280,2856]" />
+            <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica" editable="false" bounds="[24,2712][1256,2856]" />
+              <node text="" content-desc="" class="android.widget.LinearLayout" package="takagi.ru.monica" editable="false" bounds="[24,2712][1256,2856]" />
+                <node text="" content-desc="" class="android.widget.RelativeLayout" package="takagi.ru.monica" editable="false" bounds="[24,2712][234,2856]" />
+                  <node text="" content-desc="Back" class="android.widget.ImageView" package="takagi.ru.monica" editable="false" bounds="[24,2712][234,2856]" />
+                <node text="" content-desc="" class="android.widget.RelativeLayout" package="takagi.ru.monica" editable="false" bounds="[1046,2712][1256,2856]" />
+                  <node text="" content-desc="Switch input method" class="android.widget.ImageView" package="takagi.ru.monica" editable="false" bounds="[1046,2712][1256,2856]" />
+              <node text="" content-desc="" class="android.widget.LinearLayout" package="takagi.ru.monica" editable="false" bounds="[532,2712][748,2856]" />
+</window>
+<window title="Monica Icon Fixture" type="1">
+  <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica.test" editable="false" bounds="[0,0][1280,2856]" />
+    <node text="" content-desc="" class="android.widget.LinearLayout" package="takagi.ru.monica.test" editable="false" bounds="[0,0][1280,2784]" />
+      <node text="" content-desc="" class="android.widget.FrameLayout" package="takagi.ru.monica.test" editable="false" bounds="[0,156][1280,2784]" />
+        <node text="" content-desc="" class="android.widget.LinearLayout" package="takagi.ru.monica.test" editable="false" bounds="[0,156][1280,2784]" />
+          <node text="Autofill fixture: login" content-desc="fixture-instance-f45a4219-1579-4498-a9de-66f4d2c8be73" class="android.widget.TextView" package="takagi.ru.monica.test" editable="false" bounds="[24,192][1256,273]" />
+          <node text="user=EMPTY password=EMPTY otp=ABSENT other=ABSENT" content-desc="fixture-status" class="android.widget.TextView" package="takagi.ru.monica.test" editable="false" bounds="[24,273][1256,330]" />
+          <node text="工号" content-desc="fixture-field-0" class="android.widget.EditText" package="takagi.ru.monica.test" editable="true" bounds="[24,330][1256,472]" />
+          <node text="密码" content-desc="fixture-field-1" class="android.widget.EditText" package="takagi.ru.monica.test" editable="true" bounds="[24,472][1256,614]" />
+    <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica.test" editable="false" bounds="[0,0][1280,156]" />
+    <node text="" content-desc="" class="android.view.View" package="takagi.ru.monica.test" editable="false" bounds="[0,2784][1280,2856]" />
+</window>
+</hierarchy>

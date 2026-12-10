@@ -1,0 +1,3220 @@
+package takagi.ru.monica.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.RectangleShape
+import takagi.ru.monica.ui.glass.GlassTints
+import takagi.ru.monica.ui.glass.LocalGlassBackdrop
+import takagi.ru.monica.ui.glass.LocalGlassContentBackdrop
+import takagi.ru.monica.ui.glass.LocalGlassMenuBackdrop
+import takagi.ru.monica.ui.glass.drawLiquidGlassBackdrop
+import takagi.ru.monica.ui.glass.isAGSLShaderSupported
+import takagi.ru.monica.ui.glass.liquidGlassSurface
+import takagi.ru.monica.ui.glass.prismalGlassLayer
+import takagi.ru.monica.ui.glass.rememberPrismalGlassLayer
+import takagi.ru.monica.ui.theme.LocalIsDarkTheme
+import takagi.ru.monica.ui.theme.LocalPowerSavePolicy
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.ui.text.font.FontWeight
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.*
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import takagi.ru.monica.ui.main.layout.LocalMainBottomNavVisible
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import takagi.ru.monica.R
+import takagi.ru.monica.ui.screens.key
+import takagi.ru.monica.ui.screens.toTrashScopeFilter
+import takagi.ru.monica.ui.cardwallet.WalletStackOverlayHost
+import takagi.ru.monica.data.BottomNavContentTab
+import takagi.ru.monica.data.PasskeyEntry
+import takagi.ru.monica.data.PasswordQuickAccessManager
+import takagi.ru.monica.data.writeOperationAvailability
+import takagi.ru.monica.data.model.PasskeyBindingCodec
+import takagi.ru.monica.passkey.managementKey
+import takagi.ru.monica.viewmodel.PasswordViewModel
+import takagi.ru.monica.viewmodel.SettingsViewModel
+import takagi.ru.monica.viewmodel.TotpViewModel
+import takagi.ru.monica.viewmodel.CategoryFilter
+import takagi.ru.monica.viewmodel.BankCardViewModel
+import takagi.ru.monica.viewmodel.DocumentViewModel
+import takagi.ru.monica.viewmodel.GeneratorViewModel
+import takagi.ru.monica.viewmodel.GeneratorType
+import takagi.ru.monica.viewmodel.NoteViewModel
+import takagi.ru.monica.viewmodel.PasskeyViewModel
+import takagi.ru.monica.viewmodel.BillingAddressViewModel
+import takagi.ru.monica.ui.screens.CardWalletTab
+import takagi.ru.monica.ui.screens.TrashScreen
+import takagi.ru.monica.steam.ui.SteamScreen
+
+import takagi.ru.monica.ui.components.ExpressiveTopBar
+import takagi.ru.monica.ui.components.SwipeableAddFab
+import takagi.ru.monica.ui.components.PasswordQuickAccessItem
+import takagi.ru.monica.ui.components.rankFrequentPasswordQuickAccessItems
+import takagi.ru.monica.ui.components.rankRecentPasswordQuickAccessItems
+import takagi.ru.monica.ui.components.CardWalletAddTypeChip
+import takagi.ru.monica.ui.main.navigation.BottomNavItem
+import takagi.ru.monica.ui.main.navigation.DockLabel
+import takagi.ru.monica.ui.main.navigation.indexToDefaultTabKey
+import takagi.ru.monica.ui.main.navigation.shortLabelRes
+import takagi.ru.monica.ui.main.navigation.toBottomNavItem
+import takagi.ru.monica.ui.password.StackCardMode
+import takagi.ru.monica.ui.password.PASSWORD_TAB_CONTENT_TYPES
+import takagi.ru.monica.ui.password.sanitizeSelectedPasswordPageTypes
+import takagi.ru.monica.ui.vaultv2.VaultV2Pane
+import takagi.ru.monica.ui.vaultv2.VaultV2DetailKind
+import takagi.ru.monica.ui.vaultv2.VaultV2RetainedStateViewModel
+import takagi.ru.monica.data.VaultOverviewUsageManager
+import takagi.ru.monica.data.vaultOverviewKey
+import takagi.ru.monica.ui.vaultv2.VaultV2TabPane
+import takagi.ru.monica.ui.vaultv2.rememberVaultV2PaneState
+import takagi.ru.monica.ui.vaultv2.toUnifiedCategoryFilterSelection
+import takagi.ru.monica.ui.vaultv2.toCategoryFilterOrNull
+import takagi.ru.monica.data.bitwarden.BitwardenPendingOperation
+import takagi.ru.monica.data.bitwarden.BitwardenSend
+import takagi.ru.monica.bitwarden.sync.SyncBlockReason
+import takagi.ru.monica.bitwarden.sync.buildMiniHintDetail
+import takagi.ru.monica.bitwarden.sync.buildMiniHintTitle
+import takagi.ru.monica.bitwarden.sync.VaultSyncStatus
+import takagi.ru.monica.security.SecurityManager
+import takagi.ru.monica.ui.screens.AddEditBankCardScreen
+import takagi.ru.monica.ui.screens.AddEditBillingAddressScreen
+import takagi.ru.monica.ui.screens.AddEditDocumentScreen
+
+// Keep this file as orchestration layer: state wiring + tab routing + pane transitions.
+// Feature-specific rendering should stay in dedicated composables/files.
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun UnifiedWalletAddScreen(
+    selectedType: CardWalletTab,
+    onTypeSelected: (CardWalletTab) -> Unit,
+    onNavigateBack: () -> Unit,
+    bankCardViewModel: BankCardViewModel,
+    documentViewModel: DocumentViewModel,
+    billingAddressViewModel: BillingAddressViewModel,
+    stateHolder: androidx.compose.runtime.saveable.SaveableStateHolder,
+    initialCategoryId: Long? = null,
+    initialStorageExplicit: Boolean = false,
+    initialKeePassDatabaseId: Long? = null,
+    initialKeePassGroupPath: String? = null,
+    initialMdbxDatabaseId: Long? = null,
+    initialMdbxFolderId: String? = null,
+    initialBitwardenVaultId: Long? = null,
+    initialBitwardenFolderId: String? = null,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var isFavorite by remember(selectedType) { mutableStateOf(false) }
+    var canSave by remember(selectedType) { mutableStateOf(false) }
+    var onSaveAction by remember(selectedType) { mutableStateOf<(() -> Unit)?>(null) }
+    var onToggleFavoriteAction by remember(selectedType) { mutableStateOf<(() -> Unit)?>(null) }
+    val titleRes = when (selectedType) {
+        CardWalletTab.MEMBERSHIP_CARDS -> R.string.wallet_membership_card
+        CardWalletTab.REWARDS_CARDS -> R.string.wallet_rewards_card
+        CardWalletTab.TRAVEL_PASSES -> R.string.wallet_travel_pass
+        CardWalletTab.DOCUMENTS -> R.string.item_type_document
+        CardWalletTab.BILLING_ADDRESSES -> R.string.billing_address
+        else -> R.string.item_type_bank_card
+    }
+    val topBarTitle = stringResource(titleRes)
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                    title = { Text(topBarTitle) },
+                    navigationIcon = {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.back)
+                            )
+                        }
+                    },
+                    actions = {
+                        CardWalletAddTypeChip(
+                            current = selectedType,
+                            onSelect = onTypeSelected
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        IconButton(
+                            onClick = {
+                                onToggleFavoriteAction?.invoke()
+                            },
+                            enabled = onToggleFavoriteAction != null
+                        ) {
+                            Icon(
+                                imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = stringResource(R.string.favorite),
+                                tint = if (isFavorite) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface
+                    )
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { onSaveAction?.invoke() },
+                containerColor = if (canSave) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
+                },
+                contentColor = if (canSave) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            ) {
+                Icon(Icons.Default.Check, contentDescription = stringResource(R.string.save))
+            }
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                if (selectedType == CardWalletTab.BILLING_ADDRESSES) {
+                    stateHolder.SaveableStateProvider("wallet_add_billing_address") {
+                        AddEditBillingAddressScreen(
+                            viewModel = billingAddressViewModel,
+                            addressId = null,
+                            onNavigateBack = onNavigateBack,
+                            initialCategoryId = initialCategoryId,
+                            initialKeePassDatabaseId = initialKeePassDatabaseId,
+                            initialKeePassGroupPath = initialKeePassGroupPath,
+                            initialMdbxDatabaseId = initialMdbxDatabaseId,
+                            initialMdbxFolderId = initialMdbxFolderId,
+                            showTopBar = false,
+                            showFab = false,
+                            onFavoriteStateChanged = { isFavorite = it },
+                            onCanSaveChanged = { canSave = it },
+                            onSaveActionChanged = { onSaveAction = it },
+                            onToggleFavoriteActionChanged = { onToggleFavoriteAction = it },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                } else if (selectedType in setOf(CardWalletTab.DOCUMENTS, CardWalletTab.MEMBERSHIP_CARDS, CardWalletTab.REWARDS_CARDS, CardWalletTab.TRAVEL_PASSES)) {
+                    key(selectedType) {
+                    stateHolder.SaveableStateProvider("wallet_add_document_$selectedType") {
+                        AddEditDocumentScreen(
+                            viewModel = documentViewModel,
+                            initialWalletTemplate = when (selectedType) {
+                                CardWalletTab.MEMBERSHIP_CARDS -> "MEMBERSHIP"
+                                CardWalletTab.REWARDS_CARDS -> "REWARDS"
+                                CardWalletTab.TRAVEL_PASSES -> "TRAVEL"
+                                else -> ""
+                            },
+                            documentId = null,
+                            onNavigateBack = onNavigateBack,
+                            initialCategoryId = initialCategoryId,
+                            initialStorageExplicit = initialStorageExplicit,
+                            initialKeePassDatabaseId = initialKeePassDatabaseId,
+                            initialKeePassGroupPath = initialKeePassGroupPath,
+                            initialMdbxDatabaseId = initialMdbxDatabaseId,
+                            initialMdbxFolderId = initialMdbxFolderId,
+                            initialBitwardenVaultId = initialBitwardenVaultId,
+                            initialBitwardenFolderId = initialBitwardenFolderId,
+                            showTopBar = false,
+                            showFab = false,
+                            onFavoriteStateChanged = { isFavorite = it },
+                            onCanSaveChanged = { canSave = it },
+                            onSaveActionChanged = { onSaveAction = it },
+                            onToggleFavoriteActionChanged = { onToggleFavoriteAction = it },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+                } else {
+                    stateHolder.SaveableStateProvider("wallet_add_bank") {
+                        AddEditBankCardScreen(
+                            viewModel = bankCardViewModel,
+                            cardId = null,
+                            onNavigateBack = onNavigateBack,
+                            initialCategoryId = initialCategoryId,
+                            initialStorageExplicit = initialStorageExplicit,
+                            initialKeePassDatabaseId = initialKeePassDatabaseId,
+                            initialKeePassGroupPath = initialKeePassGroupPath,
+                            initialMdbxDatabaseId = initialMdbxDatabaseId,
+                            initialMdbxFolderId = initialMdbxFolderId,
+                            initialBitwardenVaultId = initialBitwardenVaultId,
+                            initialBitwardenFolderId = initialBitwardenFolderId,
+                            showTopBar = false,
+                            showFab = false,
+                            onFavoriteStateChanged = { isFavorite = it },
+                            onCanSaveChanged = { canSave = it },
+                            onSaveActionChanged = { onSaveAction = it },
+                            onToggleFavoriteActionChanged = { onToggleFavoriteAction = it },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class BitwardenBottomStatusUiState(
+    val messageRes: Int? = null,
+    val showProgress: Boolean = false
+)
+
+private data class BottomMiniHintMessage(
+    val id: Long,
+    val title: String,
+    val supportingText: String? = null
+)
+
+private data class MainScreenHandlers(
+    val passwordAddOpen: () -> Unit,
+    val passwordEditOpen: (Long) -> Unit,
+    val inlinePasswordEditorBack: () -> Unit,
+    val totpAddOpen: () -> Unit,
+    val inlineTotpEditorBack: () -> Unit,
+    val bankCardAddOpen: () -> Unit,
+    val bankCardEditOpen: (Long) -> Unit,
+    val inlineBankCardEditorBack: () -> Unit,
+    val documentAddOpen: () -> Unit,
+    val documentEditOpen: (Long) -> Unit,
+    val inlineDocumentEditorBack: () -> Unit,
+    val billingAddressOpen: (Long) -> Unit,
+    val billingAddressAddOpen: () -> Unit,
+    val billingAddressEditOpen: (Long) -> Unit,
+    val inlineBillingAddressEditorBack: () -> Unit,
+    val walletAddOpen: () -> Unit,
+    val noteOpen: (Long?) -> Unit,
+    val inlineNoteEditorBack: () -> Unit,
+    val passwordDetailOpen: (Long) -> Unit,
+    val totpOpen: (Long) -> Unit,
+    val bankCardOpen: (Long) -> Unit,
+    val documentOpen: (Long) -> Unit,
+    val passkeyOpen: (PasskeyEntry) -> Unit,
+    val passkeyUnbind: (PasskeyEntry) -> Unit,
+    val confirmPasskeyDelete: () -> Unit,
+    val sendOpen: (BitwardenSend) -> Unit,
+    val sendAddOpen: () -> Unit,
+    val inlineSendEditorBack: () -> Unit,
+)
+
+// Keep this file as orchestration layer: state wiring + tab routing + pane transitions.
+// Feature-specific rendering should stay in dedicated composables/files.
+private const val MAX_BOTTOM_MINI_HINTS = 2
+
+@Composable
+private fun BottomMiniHintBubble(
+    visible: Boolean,
+    title: String,
+    supportingText: String? = null,
+    containerColor: Color,
+    textColor: Color
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically(
+            initialOffsetY = { it / 3 },
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        ) + fadeIn(animationSpec = tween(180)) + scaleIn(
+            initialScale = 0.92f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
+        ),
+        exit = slideOutVertically(
+            targetOffsetY = { it / 3 },
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
+        ) + fadeOut(animationSpec = tween(160)) + scaleOut(
+            targetScale = 0.96f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
+        )
+    ) {
+        Surface(
+            modifier = Modifier.widthIn(max = 260.dp),
+            shape = RoundedCornerShape(14.dp),
+            tonalElevation = 2.dp,
+            color = containerColor
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(if (supportingText != null) 2.dp else 0.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!supportingText.isNullOrBlank()) {
+                    Text(
+                        text = supportingText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = textColor.copy(alpha = 0.9f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun buildBitwardenSyncMiniHint(
+    context: Context,
+    summary: takagi.ru.monica.bitwarden.sync.BitwardenSyncSummary
+): BottomMiniHintMessage {
+    return BottomMiniHintMessage(
+        id = System.currentTimeMillis(),
+        title = summary.buildMiniHintTitle(context),
+        supportingText = summary.buildMiniHintDetail(context)
+    )
+}
+
+@Composable
+private fun SyncMiniHintBubble(
+    visible: Boolean,
+    text: String,
+    containerColor: Color,
+    textColor: Color
+) {
+    BottomMiniHintBubble(
+        visible = visible,
+        title = text,
+        containerColor = containerColor,
+        textColor = textColor
+    )
+}
+
+@Composable
+private fun CustomMiniHintBubble(
+    visible: Boolean,
+    hint: BottomMiniHintMessage,
+    containerColor: Color,
+    textColor: Color
+) {
+    BottomMiniHintBubble(
+        visible = visible,
+        title = hint.title,
+        supportingText = hint.supportingText,
+        containerColor = containerColor,
+        textColor = textColor
+    )
+}
+
+private fun isBitwardenPasswordFilter(filter: CategoryFilter): Boolean = when (filter) {
+    is CategoryFilter.BitwardenVault,
+    is CategoryFilter.BitwardenFolderFilter,
+    is CategoryFilter.BitwardenVaultStarred,
+    is CategoryFilter.BitwardenVaultUncategorized -> true
+    else -> false
+}
+
+private fun isBitwardenTotpFilter(filter: takagi.ru.monica.viewmodel.TotpCategoryFilter): Boolean = when (filter) {
+    is takagi.ru.monica.viewmodel.TotpCategoryFilter.BitwardenVault,
+    is takagi.ru.monica.viewmodel.TotpCategoryFilter.BitwardenFolderFilter,
+    is takagi.ru.monica.viewmodel.TotpCategoryFilter.BitwardenVaultStarred,
+    is takagi.ru.monica.viewmodel.TotpCategoryFilter.BitwardenVaultUncategorized -> true
+    else -> false
+}
+
+private fun resolveTrashScopeKeyFromPasswordFilter(filter: CategoryFilter): String {
+    return when (filter) {
+        is CategoryFilter.BitwardenVault -> "bitwarden_${filter.vaultId}"
+        is CategoryFilter.BitwardenFolderFilter -> "bitwarden_${filter.vaultId}"
+        is CategoryFilter.BitwardenVaultStarred -> "bitwarden_${filter.vaultId}"
+        is CategoryFilter.BitwardenVaultUncategorized -> "bitwarden_${filter.vaultId}"
+        is CategoryFilter.KeePassDatabase -> "keepass_${filter.databaseId}"
+        is CategoryFilter.KeePassGroupFilter -> "keepass_${filter.databaseId}"
+        is CategoryFilter.KeePassDatabaseStarred -> "keepass_${filter.databaseId}"
+        is CategoryFilter.KeePassDatabaseUncategorized -> "keepass_${filter.databaseId}"
+        else -> "local"
+    }
+}
+
+private fun resolveBitwardenBottomStatusUiState(
+    status: VaultSyncStatus?,
+    nowMs: Long
+): BitwardenBottomStatusUiState? {
+    if (status == null) return null
+
+    if (status.blockedReason == SyncBlockReason.AUTH_REQUIRED) {
+        return BitwardenBottomStatusUiState(
+            messageRes = R.string.bitwarden_status_auth_required
+        )
+    }
+    if (status.blockedReason == SyncBlockReason.VAULT_LOCKED) {
+        return BitwardenBottomStatusUiState(
+            messageRes = R.string.bitwarden_status_wait_unlock
+        )
+    }
+    if (status.nextRetryAt != null) {
+        return BitwardenBottomStatusUiState(
+            messageRes = R.string.bitwarden_status_retrying
+        )
+    }
+    if (status.lastError != null) {
+        return BitwardenBottomStatusUiState(
+            messageRes = R.string.sync_status_failed_short
+        )
+    }
+    if (status.isRunning) {
+        return BitwardenBottomStatusUiState(
+            messageRes = R.string.sync_status_syncing_short,
+            showProgress = true
+        )
+    }
+    if (status.queuedReason != null) {
+        return BitwardenBottomStatusUiState(
+            messageRes = R.string.bitwarden_status_queued,
+            showProgress = true
+        )
+    }
+    val lastSuccess = status.lastSuccessAt
+    if (lastSuccess != null && nowMs - lastSuccess in 0..3000L) {
+        return BitwardenBottomStatusUiState(
+            messageRes = R.string.bitwarden_status_synced
+        )
+    }
+
+    return null
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/**
+ * 带有底部导航的主屏幕
+ */
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3WindowSizeClassApi::class,
+    androidx.compose.animation.ExperimentalSharedTransitionApi::class
+)
+@Composable
+fun SimpleMainScreen(
+    passwordViewModel: PasswordViewModel,
+    settingsViewModel: SettingsViewModel,
+    totpViewModel: takagi.ru.monica.viewmodel.TotpViewModel,
+    bankCardViewModel: takagi.ru.monica.viewmodel.BankCardViewModel,
+    documentViewModel: takagi.ru.monica.viewmodel.DocumentViewModel,
+    billingAddressViewModel: BillingAddressViewModel,
+    generatorViewModel: GeneratorViewModel = viewModel(), // 添加GeneratorViewModel
+    noteViewModel: NoteViewModel = viewModel(),
+    bitwardenViewModel: takagi.ru.monica.bitwarden.viewmodel.BitwardenViewModel = viewModel(),
+    passkeyViewModel: PasskeyViewModel,  // Passkey ViewModel
+    localKeePassViewModel: takagi.ru.monica.viewmodel.LocalKeePassViewModel,
+    mdbxViewModel: takagi.ru.monica.viewmodel.MdbxViewModel,
+    securityManager: SecurityManager,
+    onNavigateToAddPassword: (Long?) -> Unit,
+    onNavigateToAddWifi: (Long?) -> Unit = {},
+    onNavigateToAddSshKey: (Long?) -> Unit = {},
+    onNavigateToAddTotp: (Long?) -> Unit,
+    onNavigateToQuickTotpScan: () -> Unit,
+    pendingSteamQrResult: String? = null,
+    pendingSteamQrAccountId: Long? = null,
+    onConsumePendingSteamQrResult: () -> Unit = {},
+    onScanSteamQrCode: (Long?) -> Unit = {},
+    pendingPasswordAuthenticatorQrResult: String? = null,
+    onConsumePendingPasswordAuthenticatorQrResult: () -> Unit = {},
+    onScanPasswordAuthenticatorQrCode: () -> Unit = {},
+    onNavigateToFidoQrScan: () -> Unit,
+    onNavigateToAddBankCard: (Long?) -> Unit,
+    onNavigateToAddDocument: (Long?) -> Unit,
+    onNavigateToAddBillingAddress: (Long?) -> Unit,
+    onNavigateToWalletAdd: (CardWalletTab) -> Unit,
+    onPreparePasswordAddStorageDefaults: (Long?, Long?, String?, Long?, String?, Long?, String?, Boolean) -> Unit = { _, _, _, _, _, _, _, _ -> },
+    onPrepareTotpAddStorageDefaults: (Long?, Long?, String?, Long?, String?, Long?, String?, Boolean) -> Unit = { _, _, _, _, _, _, _, _ -> },
+    onPrepareNoteAddStorageDefaults: (Long?, Long?, String?, Long?, String?, Long?, String?, Boolean) -> Unit = { _, _, _, _, _, _, _, _ -> },
+    onPrepareWalletAddStorageDefaults: (Long?, Long?, String?, Long?, String?, Long?, String?, Boolean) -> Unit = { _, _, _, _, _, _, _, _ -> },
+    onNavigateToAddNote: (Long?) -> Unit,
+    onNavigateToSearchedNote: (Long, String) -> Unit = { noteId, _ -> onNavigateToAddNote(noteId) },
+    onNavigateToNoteDetail: (Long) -> Unit = {},
+    onNavigateToPasswordDetail: (Long) -> Unit = {},
+    onNavigateToPasskeyDetail: (Long) -> Unit,
+    onCreateApiToken: (takagi.ru.monica.data.model.StorageTarget.Mdbx?) -> Unit = {},
+    onOpenApiTokens: (Long?, String?) -> Unit = { _, _ -> },
+    onNavigateToMdbxCommitHistory: (Long) -> Unit = {},
+    onNavigateToBankCardDetail: (Long) -> Unit, // Add this
+    onNavigateToDocumentDetail: (Long) -> Unit, // Keep this
+    onNavigateToBillingAddressDetail: (Long) -> Unit,
+    onNavigateToChangePassword: () -> Unit = {},
+    onNavigateToSecurityQuestion: () -> Unit = {},
+    onNavigateToMasterPasswordLocking: () -> Unit = {},
+    onNavigateToSyncBackup: () -> Unit = {},
+    onNavigateToAutofill: () -> Unit = {},
+    onNavigateToPasskeySettings: () -> Unit = {},
+    onNavigateToBottomNavSettings: () -> Unit = {},
+    onNavigateToColorScheme: () -> Unit = {},
+    onSecurityAnalysis: () -> Unit = {},
+    onNavigateToDeveloperSettings: () -> Unit = {},
+    onNavigateToPermissionManagement: () -> Unit = {},
+    onNavigateToOpenSourceLicenses: () -> Unit = {},
+    onNavigateToMonicaPlus: () -> Unit = {},
+    onNavigateToExtensions: () -> Unit = {},
+    onNavigateToCommonAccountTemplates: () -> Unit = {},
+    onNavigateToPageCustomization: () -> Unit = {},
+    onConsolidateOtp: () -> Unit = {},
+    onNavigateToStandaloneSettings: () -> Unit = {},
+    onSwitchVault: () -> Unit = {},
+    onNavigateToBitwardenLogin: () -> Unit = {},
+    onNavigateToAddSend: () -> Unit = {},
+    onClearAllData: (Boolean, Boolean, Boolean, Boolean, Boolean, Boolean) -> Unit,
+    initialTab: Int = 0
+) {
+
+    // --- ViewModel wiring and global app-level state ---
+
+    // 双击返回退出相关状态
+    var backPressedOnce by remember { mutableStateOf(false) }
+    var passwordHistoryPageMode by rememberSaveable { mutableStateOf(PasswordHistoryPageMode.NONE) }
+    var passwordHistoryInitialTrashScopeKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val trashSelectionMode = remember { mutableStateOf(false) }
+    val onTrashSelectionModeChange: (Boolean) -> Unit = { trashSelectionMode.value = it }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val bitwardenRepository = remember { takagi.ru.monica.bitwarden.repository.BitwardenRepository.getInstance(context) }
+    val appSettings by settingsViewModel.settings.collectAsState()
+    val settingsLoaded by settingsViewModel.settingsLoaded.collectAsState()
+    val passwordPageVisibleContentTypes = PASSWORD_TAB_CONTENT_TYPES
+    var passwordPageSelectedContentTypes by rememberSaveable(
+        stateSaver = passwordPageContentTypeSetSaver
+    ) {
+        mutableStateOf(emptySet())
+    }
+
+    // --- Global back behavior ---
+    // 处理返回键 - 需要按两次才能退出
+    // 只有在没有子页面（如添加页面）打开时才启用
+    // FAB 展开状态由内部 SwipeableAddFab 管理，这里不需要干预，除非我们需要在 FAB 展开时拦截返回键
+    // 目前 SwipeableAddFab 应该自己处理了返回键（如果有 BackHandler）
+    // 为了安全起见，我们只在最外层处理
+    BackHandler(enabled = true) {
+        if (passwordHistoryPageMode.isVisible) {
+            passwordHistoryPageMode = PasswordHistoryPageMode.NONE
+            passwordHistoryInitialTrashScopeKey = null
+            return@BackHandler
+        }
+        if (backPressedOnce) {
+            // 第二次按返回键,退出应用
+            (context as? android.app.Activity)?.finish()
+        } else {
+            // 第一次按返回键,显示提示
+            backPressedOnce = true
+            Toast.makeText(
+                context,
+                context.getString(R.string.press_back_again_to_exit),
+                Toast.LENGTH_SHORT
+            ).show()
+
+            // 2秒后重置状态
+            scope.launch {
+                delay(2000)
+                backPressedOnce = false
+            }
+        }
+    }
+
+    // --- Cross-tab selection/action-bar state ---
+    // 密码列表的选择模式状态
+    var isPasswordSelectionMode by remember { mutableStateOf(false) }
+    var selectedPasswordCount by remember { mutableIntStateOf(0) }
+    var onExitPasswordSelection by remember { mutableStateOf({}) }
+    var onSelectAllPasswords by remember { mutableStateOf({}) }
+    var onFavoriteSelectedPasswords by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var onMoveToCategoryPasswords by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var onManualStackPasswords by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var onDeleteSelectedPasswords by remember { mutableStateOf({}) }
+    var passwordListShowBackToTop by remember { mutableStateOf(false) }
+    var passwordScrollToTopRequestKey by remember { mutableIntStateOf(0) }
+    var showPasswordQuickAccessSheet by rememberSaveable { mutableStateOf(false) }
+    val retainedStateViewModel: VaultV2RetainedStateViewModel = viewModel()
+    val vaultV2PaneState = rememberVaultV2PaneState(retainedStateViewModel.retainedState)
+    val isPasswordVaultAuthenticated by passwordViewModel.isAuthenticated.collectAsState()
+    val activeVaultReadViewModel:
+        takagi.ru.monica.keepass.ActiveVaultPasswordReadViewModel = viewModel {
+        takagi.ru.monica.keepass.ActiveVaultPasswordReadViewModel(
+            onCommittedPasswordMutation = passwordViewModel::syncKeePassProjectionAfterActiveVaultWrite,
+        )
+    }
+    val activeVaultReadState by activeVaultReadViewModel.state.collectAsState()
+    val activeVaultReadRows by activeVaultReadViewModel.rows.collectAsState()
+    val activeVaultReadDetail by activeVaultReadViewModel.detail.collectAsState()
+    val activeVaultWriteState by activeVaultReadViewModel.writeState.collectAsState()
+
+    var activeVaultAllRows by remember { mutableStateOf<List<takagi.ru.monica.keepass.ActiveVaultContentIndexRow>>(emptyList()) }
+    LaunchedEffect(activeVaultReadState, activeVaultReadRows) {
+        if (activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active) {
+            val result = takagi.ru.monica.keepass.VaultContentReads.active.allRows()
+            if (result is takagi.ru.monica.keepass.ActiveVaultReadResult.Success) {
+                activeVaultAllRows = result.value
+            }
+        } else {
+            activeVaultAllRows = emptyList()
+        }
+    }
+    val activeVaultBindPasswords = remember(activeVaultAllRows) {
+        activeVaultAllRows
+            .filter { it.kind == takagi.ru.monica.keepass.ActiveVaultContentKind.PASSWORD }
+            .map { row ->
+                takagi.ru.monica.data.PasswordEntry(
+                    id = takagi.ru.monica.keepass.ActiveVaultPresentationIdentity.handleFor(row.uiKey),
+                    title = row.title,
+                    website = row.url,
+                    username = "",
+                    password = "",
+                    keepassDatabaseId = row.id.databaseId,
+                    keepassGroupPath = row.groupPath,
+                    isFavorite = row.isFavorite,
+                )
+            }
+    }
+
+    val activeVaultOtpViewModel:
+        takagi.ru.monica.keepass.ActiveVaultContentReadViewModel = viewModel(
+        key = "active_vault_content_otp",
+    ) {
+        takagi.ru.monica.keepass.ActiveVaultContentReadViewModel(
+            initialSurface = takagi.ru.monica.keepass.ActiveVaultContentSurface.OTP,
+            onCommittedMutation = passwordViewModel::syncKeePassProjectionAfterActiveVaultWrite,
+        )
+    }
+    val activeVaultOtpState by activeVaultOtpViewModel.state.collectAsState()
+    val activeVaultOtpRows by activeVaultOtpViewModel.rows.collectAsState()
+    val activeVaultOtpQuery by activeVaultOtpViewModel.query.collectAsState()
+    val activeVaultOtpDetail by activeVaultOtpViewModel.detail.collectAsState()
+    val activeVaultOtpCode by activeVaultOtpViewModel.otpCode.collectAsState()
+    val activeVaultOtpWriteState by activeVaultOtpViewModel.writeState.collectAsState()
+
+    val activeVaultNoteViewModel:
+        takagi.ru.monica.keepass.ActiveVaultContentReadViewModel = viewModel(
+        key = "active_vault_content_note",
+    ) {
+        takagi.ru.monica.keepass.ActiveVaultContentReadViewModel(
+            initialSurface = takagi.ru.monica.keepass.ActiveVaultContentSurface.NOTE,
+            onCommittedMutation = passwordViewModel::syncKeePassProjectionAfterActiveVaultWrite,
+        )
+    }
+    val activeVaultNoteState by activeVaultNoteViewModel.state.collectAsState()
+    val activeVaultNoteRows by activeVaultNoteViewModel.rows.collectAsState()
+    val activeVaultNoteQuery by activeVaultNoteViewModel.query.collectAsState()
+    val activeVaultNoteDetail by activeVaultNoteViewModel.detail.collectAsState()
+    val activeVaultNoteCode by activeVaultNoteViewModel.otpCode.collectAsState()
+    val activeVaultNoteWriteState by activeVaultNoteViewModel.writeState.collectAsState()
+
+    val activeVaultWalletViewModel:
+        takagi.ru.monica.keepass.ActiveVaultContentReadViewModel = viewModel(
+        key = "active_vault_content_wallet",
+    ) {
+        takagi.ru.monica.keepass.ActiveVaultContentReadViewModel(
+            initialSurface = takagi.ru.monica.keepass.ActiveVaultContentSurface.BANK_CARD,
+            onCommittedMutation = passwordViewModel::syncKeePassProjectionAfterActiveVaultWrite,
+        )
+    }
+    val activeVaultWalletState by activeVaultWalletViewModel.state.collectAsState()
+    val activeVaultWalletSurface by activeVaultWalletViewModel.surface.collectAsState()
+    val activeVaultWalletRows by activeVaultWalletViewModel.rows.collectAsState()
+    val activeVaultWalletQuery by activeVaultWalletViewModel.query.collectAsState()
+    val activeVaultWalletDetail by activeVaultWalletViewModel.detail.collectAsState()
+    val activeVaultWalletCode by activeVaultWalletViewModel.otpCode.collectAsState()
+    val activeVaultWalletWriteState by activeVaultWalletViewModel.writeState.collectAsState()
+
+    val activeVaultHasDetailOrEditing =
+        (activeVaultReadDetail !is takagi.ru.monica.keepass.ActiveVaultPasswordDetailState.None) ||
+        (activeVaultWriteState is takagi.ru.monica.keepass.ActiveVaultPasswordWriteUiState.Editing) ||
+        (activeVaultOtpDetail !is takagi.ru.monica.keepass.ActiveVaultContentDetailState.None) ||
+        (activeVaultOtpWriteState is takagi.ru.monica.keepass.ActiveVaultContentWriteUiState.Editing) ||
+        (activeVaultNoteDetail !is takagi.ru.monica.keepass.ActiveVaultContentDetailState.None) ||
+        (activeVaultNoteWriteState is takagi.ru.monica.keepass.ActiveVaultContentWriteUiState.Editing) ||
+        (activeVaultWalletDetail !is takagi.ru.monica.keepass.ActiveVaultContentDetailState.None) ||
+        (activeVaultWalletWriteState is takagi.ru.monica.keepass.ActiveVaultContentWriteUiState.Editing)
+
+    LaunchedEffect(isPasswordVaultAuthenticated) {
+        if (!isPasswordVaultAuthenticated) {
+            vaultV2PaneState.clearRetainedListSnapshots()
+        }
+    }
+
+    LaunchedEffect(passwordPageVisibleContentTypes) {
+        passwordPageSelectedContentTypes = sanitizeSelectedPasswordPageTypes(
+            visibleTypes = passwordPageVisibleContentTypes,
+            selectedTypes = passwordPageSelectedContentTypes
+        )
+    }
+
+    // 密码分组模式: smart(备注>网站>应用>标题), note, website, app, title
+    // 从设置中读取，如果设置中没有则默认为 "smart"
+    val passwordGroupMode = appSettings.passwordGroupMode
+
+    // 堆叠卡片显示模式: 自动/始终展开（始终展开指逐条显示，不堆叠）
+    // 从设置中读取，如果设置中没有则默认为 AUTO
+    val stackCardModeKey = appSettings.stackCardMode
+    val stackCardMode = remember(stackCardModeKey) {
+        StackCardMode.fromStorageValue(stackCardModeKey)
+    }
+
+    // TOTP的选择模式状态
+    var isTotpSelectionMode by remember { mutableStateOf(false) }
+    var selectedTotpCount by remember { mutableIntStateOf(0) }
+    var onExitTotpSelection by remember { mutableStateOf({}) }
+    var onSelectAllTotp by remember { mutableStateOf({}) }
+    var onMoveToCategoryTotp by remember { mutableStateOf({}) }
+    var onDeleteSelectedTotp by remember { mutableStateOf({}) }
+
+    // 证件的选择模式状态
+    var isDocumentSelectionMode by remember { mutableStateOf(false) }
+    var selectedDocumentCount by remember { mutableIntStateOf(0) }
+    var onExitDocumentSelection by remember { mutableStateOf({}) }
+    var onSelectAllDocuments by remember { mutableStateOf({}) }
+    var onMoveToCategoryDocuments by remember { mutableStateOf({}) }
+    var onDeleteSelectedDocuments by remember { mutableStateOf({}) }
+
+    // 银行卡的选择模式状态
+    var isBankCardSelectionMode by remember { mutableStateOf(false) }
+    var selectedBankCardCount by remember { mutableIntStateOf(0) }
+    var onExitBankCardSelection by remember { mutableStateOf({}) }
+    var onSelectAllBankCards by remember { mutableStateOf({}) }
+    var onMoveToCategoryBankCards by remember { mutableStateOf({}) }
+    var onDeleteSelectedBankCards by remember { mutableStateOf({}) }
+    var onFavoriteBankCards by remember { mutableStateOf({}) }  // 添加收藏回调
+    var onStackWalletCards by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    // CardWallet state
+    var cardWalletSubTab by rememberSaveable { mutableStateOf(CardWalletTab.ALL) }
+    var cardWalletBitwardenVaultId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var noteBitwardenVaultId by remember { mutableStateOf<Long?>(null) }
+    var walletUnifiedAddType by rememberSaveable { mutableStateOf(CardWalletTab.BANK_CARDS) }
+    val walletAddSaveableStateHolder = rememberSaveableStateHolder()
+    val cardWalletSaveableStateHolder = rememberSaveableStateHolder()
+
+    val bottomNavVisibility = appSettings.bottomNavVisibility
+
+    val combinedAuthenticatorVisible =
+        bottomNavVisibility.authenticator || bottomNavVisibility.passkey
+    val dataTabItems = appSettings.bottomNavOrder
+        .map { tab ->
+            if (tab == BottomNavContentTab.PASSKEY) BottomNavContentTab.AUTHENTICATOR else tab
+        }
+        .distinct()
+        .filter { tab ->
+            if (tab == BottomNavContentTab.AUTHENTICATOR) {
+                combinedAuthenticatorVisible
+            } else {
+                bottomNavVisibility.isVisible(tab)
+            }
+        }
+        .map { it.toBottomNavItem() }
+    val shouldHideBottomNavigation = appSettings.autoHideBottomNavWhenSingleTab && dataTabItems.size == 1
+
+    val tabs = buildList {
+        addAll(dataTabItems)
+        // Keep a valid destination even when a persisted/custom configuration hides every
+        // content tab. Without this fallback, currentTab below calls tabs.first() during
+        // composition and the process crashes before settings can repair the configuration.
+        if (!shouldHideBottomNavigation || dataTabItems.isEmpty()) {
+            add(BottomNavItem.Settings)
+        }
+    }
+
+    val defaultTabKey = remember(initialTab, tabs) { 
+        if (initialTab == 0 && tabs.isNotEmpty()) {
+            tabs.first().key
+        } else {
+            indexToDefaultTabKey(initialTab) 
+        }
+    }
+    var selectedTabKey by rememberSaveable { mutableStateOf(defaultTabKey) }
+    var startupAutoTabApplied by rememberSaveable { mutableStateOf(false) }
+    val hasCustomBottomNavConfig = remember(appSettings.bottomNavOrder, bottomNavVisibility) {
+        appSettings.bottomNavOrder != BottomNavContentTab.DEFAULT_ORDER ||
+            bottomNavVisibility != takagi.ru.monica.data.BottomNavVisibility()
+    }
+
+    LaunchedEffect(tabs) {
+        val passkeyHostedByAuthenticator =
+            selectedTabKey == BottomNavItem.Passkey.key &&
+                tabs.any { it == BottomNavItem.Authenticator }
+        if (!passkeyHostedByAuthenticator && tabs.none { it.key == selectedTabKey }) {
+            selectedTabKey = tabs.first().key
+        }
+    }
+    LaunchedEffect(initialTab, tabs, hasCustomBottomNavConfig, startupAutoTabApplied) {
+        if (
+            initialTab == 0 &&
+            !startupAutoTabApplied &&
+            hasCustomBottomNavConfig &&
+            tabs.isNotEmpty()
+        ) {
+            selectedTabKey = tabs.first().key
+            startupAutoTabApplied = true
+        }
+    }
+
+    val currentTab = if (
+        selectedTabKey == BottomNavItem.Passkey.key &&
+        tabs.any { it == BottomNavItem.Authenticator }
+    ) {
+        BottomNavItem.Passkey
+    } else {
+        tabs.firstOrNull { it.key == selectedTabKey } ?: tabs.first()
+    }
+    val selectedDockTab = if (currentTab == BottomNavItem.Passkey) {
+        BottomNavItem.Authenticator
+    } else {
+        currentTab
+    }
+
+    BackHandler(enabled = currentTab == BottomNavItem.Passkey) {
+        selectedTabKey = BottomNavItem.Authenticator.key
+    }
+
+    LaunchedEffect(currentTab.key) {
+        if (currentTab != BottomNavItem.CardWallet) {
+            cardWalletBitwardenVaultId = null
+        }
+        if (currentTab != BottomNavItem.Notes) {
+            noteBitwardenVaultId = null
+        }
+    }
+    LaunchedEffect(currentTab.key) {
+        if (currentTab == BottomNavItem.Passkey) {
+            passkeyViewModel.refreshKeePassPasskeys(trigger = "PASSKEY_PAGE_ENTER")
+        }
+    }
+
+    var passwordPaneState by rememberSaveable(stateSaver = PasswordPaneUiStateSaver) {
+        mutableStateOf(PasswordPaneUiState())
+    }
+    var totpPaneState by rememberSaveable(stateSaver = TotpPaneUiStateSaver) {
+        mutableStateOf(TotpPaneUiState())
+    }
+    var cardWalletPaneState by rememberSaveable(stateSaver = CardWalletPaneUiStateSaver) {
+        mutableStateOf(CardWalletPaneUiState())
+    }
+    var notePaneState by rememberSaveable(stateSaver = NotePaneUiStateSaver) {
+        mutableStateOf(NotePaneUiState())
+    }
+    var sendPaneState by remember { mutableStateOf(SendPaneUiState()) }
+    var selectedPasskey by remember { mutableStateOf<PasskeyEntry?>(null) }
+    var vaultV2DetailKind by rememberSaveable { mutableStateOf<VaultV2DetailKind?>(null) }
+    var pendingPasskeyDelete by remember { mutableStateOf<PasskeyEntry?>(null) }
+    val sendState by bitwardenViewModel.sendState.collectAsState()
+    val activeBitwardenVault by bitwardenViewModel.activeVault.collectAsState()
+    val bitwardenSyncStatusByVault by bitwardenViewModel.syncStatusByVault.collectAsState()
+    val totpFilter by totpViewModel.categoryFilter.collectAsState()
+    val totpNewItemDefaults = remember(totpFilter) { defaultsFromTotpFilter(totpFilter) }
+    var pendingInlinePasswordAddStorageDefaults by remember { mutableStateOf<NewItemStorageDefaults?>(null) }
+    var pendingInlineTotpAddStorageDefaults by remember { mutableStateOf<NewItemStorageDefaults?>(null) }
+    var pendingInlineNoteAddStorageDefaults by remember { mutableStateOf<NewItemStorageDefaults?>(null) }
+    var pendingInlineWalletAddStorageDefaults by remember { mutableStateOf<NewItemStorageDefaults?>(null) }
+    val selectedGeneratorType by generatorViewModel.selectedGenerator.collectAsState()
+    val symbolGeneratorResult by generatorViewModel.symbolResult.collectAsState()
+    val passwordGeneratorResult by generatorViewModel.passwordResult.collectAsState()
+    val passphraseGeneratorResult by generatorViewModel.passphraseResult.collectAsState()
+    val pinGeneratorResult by generatorViewModel.pinResult.collectAsState()
+    val sshKeyGeneratorResult by generatorViewModel.sshKeyResult.collectAsState()
+    val currentGeneratorResult = when (selectedGeneratorType) {
+        GeneratorType.SYMBOL -> symbolGeneratorResult
+        GeneratorType.PASSWORD -> passwordGeneratorResult
+        GeneratorType.PASSPHRASE -> passphraseGeneratorResult
+        GeneratorType.PIN -> pinGeneratorResult
+        GeneratorType.GPG_KEY -> ""
+        GeneratorType.SSH_KEY -> sshKeyGeneratorResult?.fingerprintSha256.orEmpty()
+    }
+
+    val selectedPasswordId = passwordPaneState.selectedPasswordId
+    val inlinePasswordEditorId = passwordPaneState.inlinePasswordEditorId
+    val isAddingPasswordInline = passwordPaneState.isAddingPasswordInline
+    val selectedTotpId = totpPaneState.selectedTotpId
+    val isAddingTotpInline = totpPaneState.isAddingInline
+    val selectedBankCardId = cardWalletPaneState.selectedBankCardId
+    val inlineBankCardEditorId = cardWalletPaneState.inlineBankCardEditorId
+    val isAddingBankCardInline = cardWalletPaneState.isAddingBankCardInline
+    val selectedDocumentId = cardWalletPaneState.selectedDocumentId
+    val inlineDocumentEditorId = cardWalletPaneState.inlineDocumentEditorId
+    val isAddingDocumentInline = cardWalletPaneState.isAddingDocumentInline
+    val selectedBillingAddressId = cardWalletPaneState.selectedBillingAddressId
+    val inlineBillingAddressEditorId = cardWalletPaneState.inlineBillingAddressEditorId
+    val isAddingBillingAddressInline = cardWalletPaneState.isAddingBillingAddressInline
+    val inlineNoteEditorId = notePaneState.inlineNoteEditorId
+    val isAddingNoteInline = notePaneState.isAddingInline
+    val selectedSend = sendPaneState.selectedSend
+    val isAddingSendInline = sendPaneState.isAddingInline
+    val resetPasswordPaneState: () -> Unit = {
+        pendingInlinePasswordAddStorageDefaults = null
+        passwordPaneState = PasswordPaneUiStateTransitions.reset()
+    }
+    val openInlinePasswordAdd: () -> Unit = {
+        passwordPaneState = PasswordPaneUiStateTransitions.openInlineAdd()
+    }
+    val openInlinePasswordEditor: (Long) -> Unit = { passwordId ->
+        passwordPaneState = PasswordPaneUiStateTransitions.openInlineEditor(passwordId)
+    }
+    val openInlinePasswordDetail: (Long) -> Unit = { passwordId ->
+        passwordPaneState = PasswordPaneUiStateTransitions.openDetail(passwordId)
+    }
+    val closeInlinePasswordEditor: () -> Unit = {
+        pendingInlinePasswordAddStorageDefaults = null
+        passwordPaneState = PasswordPaneUiStateTransitions.closeInlineEditor(passwordPaneState)
+    }
+    val clearSelectedPasswordPaneItem: () -> Unit = {
+        passwordPaneState = PasswordPaneUiStateTransitions.clearSelected(passwordPaneState)
+    }
+    val resetTotpPaneState: () -> Unit = {
+        pendingInlineTotpAddStorageDefaults = null
+        totpPaneState = TotpPaneUiStateTransitions.reset()
+    }
+    val openInlineTotpAdd: () -> Unit = {
+        totpPaneState = TotpPaneUiStateTransitions.openInlineAdd()
+    }
+    val openInlineTotpDetail: (Long) -> Unit = { totpId ->
+        totpPaneState = TotpPaneUiStateTransitions.openDetail(totpId)
+    }
+    val resetCardWalletPaneState: () -> Unit = {
+        pendingInlineWalletAddStorageDefaults = null
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.resetAll()
+    }
+    val openInlineBankCardAdd: () -> Unit = {
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openBankCardAddInline()
+    }
+    val openInlineBankCardEditor: (Long) -> Unit = { cardId ->
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openBankCardEditInline(cardId)
+    }
+    val openInlineBankCardDetail: (Long) -> Unit = { cardId ->
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openBankCardDetail(cardId)
+    }
+    val closeInlineBankCardEditor: () -> Unit = {
+        pendingInlineWalletAddStorageDefaults = null
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.closeBankCardEditor(cardWalletPaneState)
+    }
+    val clearSelectedBankCardPaneItem: () -> Unit = {
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.clearSelectedBankCard(cardWalletPaneState)
+    }
+    val openInlineDocumentAdd: () -> Unit = {
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openDocumentAddInline()
+    }
+    val openInlineDocumentEditor: (Long) -> Unit = { documentId ->
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openDocumentEditInline(documentId)
+    }
+    val openInlineDocumentDetail: (Long) -> Unit = { documentId ->
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openDocumentDetail(documentId)
+    }
+    val closeInlineDocumentEditor: () -> Unit = {
+        pendingInlineWalletAddStorageDefaults = null
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.closeDocumentEditor(cardWalletPaneState)
+    }
+    val clearSelectedDocumentPaneItem: () -> Unit = {
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.clearSelectedDocument(cardWalletPaneState)
+    }
+    val openInlineBillingAddressAdd: () -> Unit = {
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openBillingAddressAddInline()
+    }
+    val openInlineBillingAddressEditor: (Long) -> Unit = { addressId ->
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openBillingAddressEditInline(addressId)
+    }
+    val openInlineBillingAddressDetail: (Long) -> Unit = { addressId ->
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.openBillingAddressDetail(addressId)
+    }
+    val closeInlineBillingAddressEditor: () -> Unit = {
+        pendingInlineWalletAddStorageDefaults = null
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.closeBillingAddressEditor(cardWalletPaneState)
+    }
+    val clearSelectedBillingAddressPaneItem: () -> Unit = {
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.clearSelectedBillingAddress(cardWalletPaneState)
+    }
+    val resetDocumentPaneState: () -> Unit = {
+        pendingInlineWalletAddStorageDefaults = null
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.resetDocumentPane(cardWalletPaneState)
+    }
+    val resetBankCardPaneState: () -> Unit = {
+        pendingInlineWalletAddStorageDefaults = null
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.resetBankCardPane(cardWalletPaneState)
+    }
+    val resetBillingAddressPaneState: () -> Unit = {
+        pendingInlineWalletAddStorageDefaults = null
+        cardWalletPaneState = CardWalletPaneUiStateTransitions.resetBillingAddressPane(cardWalletPaneState)
+    }
+    val resetNotePaneState: () -> Unit = {
+        pendingInlineNoteAddStorageDefaults = null
+        notePaneState = NotePaneUiStateTransitions.reset()
+    }
+    val openInlineNoteEditor: (Long?) -> Unit = { noteId ->
+        notePaneState = NotePaneUiStateTransitions.openInlineEditor(noteId)
+    }
+    val resetSendPaneState: () -> Unit = {
+        sendPaneState = SendPaneUiStateTransitions.reset()
+    }
+    val openInlineSendDetail: (BitwardenSend) -> Unit = { send ->
+        sendPaneState = SendPaneUiStateTransitions.openDetail(send)
+    }
+    val openInlineSendAdd: () -> Unit = {
+        sendPaneState = SendPaneUiStateTransitions.openInlineAdd()
+    }
+    val closeInlineSendEditor: () -> Unit = {
+        sendPaneState = SendPaneUiStateTransitions.closeInlineEditor(sendPaneState)
+    }
+
+    // 监听滚动以隐藏/显示 FAB
+    var isFabVisible by remember { mutableStateOf(true) }
+
+    // 如果设置中禁用了此功能，强制显示 FAB
+    LaunchedEffect(appSettings.hideFabOnScroll) {
+        if (!appSettings.hideFabOnScroll) {
+            isFabVisible = true
+        }
+    }
+
+    // 监听 FAB 展开状态，展开时禁用隐藏逻辑
+    var isFabExpanded by remember { mutableStateOf(false) }
+    var isFastScrollStripVisible by rememberSaveable(currentTab) { mutableStateOf(false) }
+    // 使用 rememberUpdatedState 确保 currentTab 始终是最新的
+    val currentTabState = rememberUpdatedState(currentTab)
+    // 确保滚动监听器能获取到最新的设置值
+    val hideFabOnScrollState = rememberUpdatedState(appSettings.hideFabOnScroll)
+    val fastScrollStripVisibleState = rememberUpdatedState(isFastScrollStripVisible)
+
+    // 检测是否有任何选择模式处于激活状态
+    var isNoteSelectionMode by remember { mutableStateOf(false) }
+    val isAnySelectionMode =
+        trashSelectionMode.value ||
+            isPasswordSelectionMode ||
+            isTotpSelectionMode ||
+            isDocumentSelectionMode ||
+            isBankCardSelectionMode ||
+            isNoteSelectionMode ||
+            vaultV2PaneState.selectionCount > 0
+    var generatorRefreshRequestKey by remember { mutableIntStateOf(0) }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            // 使用 onPostScroll 代替 onPreScroll
+            // 只有当子视图实际消费了滚动事件时（即真正滚动了内容），我们才根据方向判断显隐
+            // 这样可以解决：
+            // 1. 在页面顶部无法上滑时，FAB 不会错误隐藏
+            // 2. 内容太少不足以滚动时，FAB 保持显示
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource
+            ): Offset {
+                // 如果功能未开启，直接返回
+                if (!hideFabOnScrollState.value) return Offset.Zero
+
+                // 如果 FAB 已展开，或当前正在使用快滑条，不要触发自动隐藏
+                if (isFabExpanded || fastScrollStripVisibleState.value) return Offset.Zero
+
+                val tab = currentTabState.value
+                if (tab == BottomNavItem.Passwords || 
+                    tab == BottomNavItem.Authenticator || 
+                    tab == BottomNavItem.CardWallet ||
+                    tab == BottomNavItem.Generator ||
+                    tab == BottomNavItem.Send) {
+
+                    // consumed.y < 0 表示内容向上滚动（手指上滑，查看下方内容） -> 隐藏
+                    if (consumed.y < -15f) {
+                        isFabVisible = false
+                    } 
+                    // consumed.y > 0 表示内容向下滚动（手指下滑，回到顶部） -> 显示
+                    // 注意：如果是 available.y > 0 但 consumed.y == 0，说明已经到顶滑不动了，
+                    // 这种情况下我们也不隐藏（保持原状或强制显示），通常保持原状即可，
+                    // 但为了体验，如果在顶部尝试下滑（即使没动），也可以强制显示
+                    else if (consumed.y > 15f || (available.y > 0f && consumed.y == 0f)) {
+                         isFabVisible = true
+                    }
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    val keepassDatabases by localKeePassViewModel.allDatabases.collectAsState()
+    val defaultKeePassId = remember(keepassDatabases) {
+        keepassDatabases.firstOrNull { it.writeOperationAvailability().canOperate }?.id
+    }
+    val currentFilter by passwordViewModel.categoryFilter.collectAsState()
+    val newItemFilter = if (currentTab == BottomNavItem.VaultV2) {
+        vaultV2PaneState.toUnifiedCategoryFilterSelection().toCategoryFilterOrNull() ?: CategoryFilter.All
+    } else currentFilter
+    val passwordNewItemDefaults = remember(newItemFilter, currentTab, defaultKeePassId) {
+        defaultsFromPasswordFilter(newItemFilter, defaultKeePassId).copy(explicit = currentTab == BottomNavItem.VaultV2)
+    }
+
+    val openTrashPage: () -> Unit = {
+        passwordHistoryInitialTrashScopeKey = newItemFilter.toTrashScopeFilter().key
+        passwordHistoryPageMode = PasswordHistoryPageMode.TRASH
+    }
+    val closeHistoryPage: () -> Unit = {
+        trashSelectionMode.value = false
+        passwordHistoryPageMode = PasswordHistoryPageMode.NONE
+        passwordHistoryInitialTrashScopeKey = null
+    }
+    val isPasskeyDataNeeded = currentTab == BottomNavItem.Passkey ||
+        currentTab == BottomNavItem.VaultV2 ||
+        selectedPasskey != null ||
+        pendingPasskeyDelete != null
+    val isQuickAccessDataNeeded = appSettings.passwordListQuickAccessEnabled || showPasswordQuickAccessSheet
+    val shouldCollectAllPasswords = isQuickAccessDataNeeded || isPasskeyDataNeeded
+    val allPasswords = if (shouldCollectAllPasswords) {
+        passwordViewModel.allPasswordsForUi.collectAsState(initial = emptyList()).value
+    } else {
+        emptyList()
+    }
+    val passwordQuickAccessManager = remember(context) { PasswordQuickAccessManager(context) }
+    val overviewUsageManager = remember(context) { VaultOverviewUsageManager(context) }
+    val recordOverviewOpen: (() -> String?) -> Unit = { readKey ->
+        if (appSettings.vaultOverviewEnabled) scope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            val key = readKey()
+            if (key != null) {
+                try { overviewUsageManager.recordOpen(key) }
+                catch (error: java.io.IOException) { android.util.Log.w("VaultOverview", "Unable to save usage", error) }
+            }
+        }
+    }
+    val passwordQuickAccessStats = if (isQuickAccessDataNeeded) {
+        passwordQuickAccessManager.statsFlow.collectAsState(initial = emptyMap()).value
+    } else {
+        emptyMap()
+    }
+    val passwordQuickAccessItems = remember(
+        allPasswords,
+        passwordQuickAccessStats,
+        isQuickAccessDataNeeded
+    ) {
+        if (!isQuickAccessDataNeeded) {
+            emptyList()
+        } else {
+            allPasswords.mapNotNull { entry ->
+                val stat = passwordQuickAccessStats[entry.id] ?: return@mapNotNull null
+                PasswordQuickAccessItem(
+                    entry = entry,
+                    openCount = stat.openCount,
+                    lastOpenedAt = stat.lastOpenedAt
+                )
+            }
+        }
+    }
+    val recentOpenedPasswords = remember(passwordQuickAccessItems) {
+        rankRecentPasswordQuickAccessItems(passwordQuickAccessItems)
+    }
+    val frequentOpenedPasswords = remember(passwordQuickAccessItems) {
+        rankFrequentPasswordQuickAccessItems(passwordQuickAccessItems)
+    }
+    val localPasskeys = if (isPasskeyDataNeeded) {
+        passkeyViewModel.allPasskeys.collectAsState(initial = emptyList()).value
+    } else {
+        emptyList()
+    }
+    val passkeyTotalCount = localPasskeys.size
+    val passkeyBoundCount = localPasskeys.count { it.boundPasswordId != null }
+    val passwordById = remember(allPasswords, isPasskeyDataNeeded) {
+        if (isPasskeyDataNeeded) {
+            allPasswords.associateBy { it.id }
+        } else {
+            emptyMap()
+        }
+    }
+    val mdbxDatabases by mdbxViewModel.availableDatabases.collectAsState()
+    val bitwardenVaults by bitwardenViewModel.vaults.collectAsState()
+    val selectedMdbxDatabaseId = remember(currentFilter) {
+        when (val filter = currentFilter) {
+            is CategoryFilter.MdbxDatabase -> filter.databaseId
+            is CategoryFilter.MdbxFolderFilter -> filter.databaseId
+            else -> null
+        }
+    }
+    LaunchedEffect(selectedMdbxDatabaseId, mdbxDatabases.map { it.id }) {
+        selectedMdbxDatabaseId?.let { databaseId ->
+            if (mdbxDatabases.any { it.id == databaseId }) {
+                mdbxViewModel.activateMdbxDatabase(databaseId)
+            }
+        }
+    }
+
+
+    val adaptivePolicy = takagi.ru.monica.ui.common.layout.adaptivePanePolicy(
+        takagi.ru.monica.ui.common.layout.adaptiveWindowWidth().value.toInt())
+    val useNavigationRail = adaptivePolicy.navigationRail
+    val isCompactWidth = !adaptivePolicy.twoPanes
+    val wideListPaneWidth = adaptivePolicy.listWidth.dp
+    val wideNavigationRailWidth = 80.dp
+    val wideFabHostWidth = wideNavigationRailWidth + wideListPaneWidth
+
+    val clearVaultV2WideDetail: () -> Unit = {
+        vaultV2DetailKind = null
+        resetPasswordPaneState()
+        resetTotpPaneState()
+        resetCardWalletPaneState()
+        resetNotePaneState()
+        selectedPasskey = null
+    }
+    fun prepareVaultV2WideDetail(kind: VaultV2DetailKind) {
+        if (isCompactWidth || currentTab != BottomNavItem.VaultV2) return
+        clearVaultV2WideDetail()
+        vaultV2DetailKind = kind
+    }
+    val vaultV2HasWideDetail =
+        currentTab == BottomNavItem.VaultV2 && vaultV2DetailKind != null
+    val vaultV2SuppressesFab = vaultV2HasWideDetail && (isCompactWidth || when (vaultV2DetailKind) {
+        VaultV2DetailKind.PASSWORD -> isAddingPasswordInline || inlinePasswordEditorId != null
+        VaultV2DetailKind.AUTHENTICATOR -> isAddingTotpInline || selectedTotpId != null
+        VaultV2DetailKind.BANK_CARD -> isAddingBankCardInline ||
+            inlineBankCardEditorId != null || selectedBankCardId != null
+        VaultV2DetailKind.DOCUMENT -> isAddingDocumentInline ||
+            inlineDocumentEditorId != null || selectedDocumentId != null
+        VaultV2DetailKind.BILLING_ADDRESS -> isAddingBillingAddressInline ||
+            inlineBillingAddressEditorId != null || selectedBillingAddressId != null
+        VaultV2DetailKind.NOTE -> isAddingNoteInline || inlineNoteEditorId != null
+        VaultV2DetailKind.PASSKEY, null -> false
+    })
+    LaunchedEffect(currentTab.key) {
+        if (currentTab != BottomNavItem.VaultV2) {
+            clearVaultV2WideDetail()
+        }
+    }
+
+    // --- Navigation/interaction handlers hub ---
+    // This function centralizes open/edit/back intents so tab/pane switching stays consistent.
+    fun buildMainScreenHandlers(): MainScreenHandlers {
+        // Active-vault writers render inside their owning tab. VaultV2 hosts
+        // every overlay, so only the other tabs need an explicit switch.
+        fun focusActiveVaultTab(tab: BottomNavItem) {
+            if (currentTab != tab && currentTab != BottomNavItem.VaultV2) {
+                selectedTabKey = tab.key
+            }
+        }
+
+        val handlePasswordAddOpen: () -> Unit = {
+            if (currentTab != BottomNavItem.VaultV2 &&
+                activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active
+            ) {
+                activeVaultReadViewModel.startCreate()
+            } else {
+                val resolvedDefaults = passwordNewItemDefaults.takeIf { it.hasAnyValue() }
+                if (isCompactWidth) {
+                    pendingInlinePasswordAddStorageDefaults = null
+                    onPreparePasswordAddStorageDefaults(
+                        resolvedDefaults?.categoryId,
+                        resolvedDefaults?.keepassDatabaseId,
+                        resolvedDefaults?.keepassGroupPath,
+                        resolvedDefaults?.mdbxDatabaseId,
+                        resolvedDefaults?.mdbxFolderId,
+                        resolvedDefaults?.bitwardenVaultId,
+                        resolvedDefaults?.bitwardenFolderId,
+                        resolvedDefaults?.explicit == true
+                    )
+                    onNavigateToAddPassword(null)
+                } else {
+                    prepareVaultV2WideDetail(VaultV2DetailKind.PASSWORD)
+                    pendingInlinePasswordAddStorageDefaults = resolvedDefaults
+                    openInlinePasswordAdd()
+                }
+            }
+        }
+        val handlePasswordEditOpen: (Long) -> Unit = { passwordId ->
+            if (isCompactWidth) {
+                onNavigateToAddPassword(passwordId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.PASSWORD)
+                openInlinePasswordEditor(passwordId)
+            }
+        }
+        val handleInlinePasswordEditorBack: () -> Unit = {
+            closeInlinePasswordEditor()
+        }
+        val handleTotpAddOpen: () -> Unit = {
+            if (currentTab != BottomNavItem.VaultV2 &&
+                activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active
+            ) {
+                if (!(activeVaultReadState as takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active).readOnly) {
+                    activeVaultOtpViewModel.startCreate()
+                    focusActiveVaultTab(BottomNavItem.Authenticator)
+                }
+            } else {
+                if (isCompactWidth) {
+                    onNavigateToAddTotp(null)
+                } else {
+                    prepareVaultV2WideDetail(VaultV2DetailKind.AUTHENTICATOR)
+                    openInlineTotpAdd()
+                }
+            }
+        }
+        val handleInlineTotpEditorBack: () -> Unit = {
+            pendingInlineTotpAddStorageDefaults = null
+            resetTotpPaneState()
+        }
+        val handleBankCardAddOpen: () -> Unit = {
+            if (currentTab != BottomNavItem.VaultV2 &&
+                activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active
+            ) {
+                if (!(activeVaultReadState as takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active).readOnly) {
+                    activeVaultWalletViewModel.selectSurface(takagi.ru.monica.keepass.ActiveVaultContentSurface.BANK_CARD)
+                    activeVaultWalletViewModel.startCreate()
+                    focusActiveVaultTab(BottomNavItem.CardWallet)
+                }
+            } else {
+                if (isCompactWidth) {
+                    onNavigateToAddBankCard(null)
+                } else {
+                    prepareVaultV2WideDetail(VaultV2DetailKind.BANK_CARD)
+                    openInlineBankCardAdd()
+                }
+            }
+        }
+        val handleBankCardEditOpen: (Long) -> Unit = { cardId ->
+            if (isCompactWidth) {
+                onNavigateToAddBankCard(cardId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.BANK_CARD)
+                openInlineBankCardEditor(cardId)
+            }
+        }
+        val handleInlineBankCardEditorBack: () -> Unit = {
+            pendingInlineWalletAddStorageDefaults = null
+            closeInlineBankCardEditor()
+        }
+        val handleDocumentAddOpen: () -> Unit = {
+            if (currentTab != BottomNavItem.VaultV2 &&
+                activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active
+            ) {
+                if (!(activeVaultReadState as takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active).readOnly) {
+                    activeVaultWalletViewModel.selectSurface(takagi.ru.monica.keepass.ActiveVaultContentSurface.DOCUMENT)
+                    activeVaultWalletViewModel.startCreate()
+                    focusActiveVaultTab(BottomNavItem.CardWallet)
+                }
+            } else {
+                if (isCompactWidth) {
+                    onNavigateToAddDocument(null)
+                } else {
+                    prepareVaultV2WideDetail(VaultV2DetailKind.DOCUMENT)
+                    openInlineDocumentAdd()
+                }
+            }
+        }
+        val handleDocumentEditOpen: (Long) -> Unit = { documentId ->
+            if (isCompactWidth) {
+                onNavigateToAddDocument(documentId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.DOCUMENT)
+                openInlineDocumentEditor(documentId)
+            }
+        }
+        val handleInlineDocumentEditorBack: () -> Unit = {
+            pendingInlineWalletAddStorageDefaults = null
+            closeInlineDocumentEditor()
+        }
+        val handleBillingAddressAddOpen: () -> Unit = {
+            if (currentTab != BottomNavItem.VaultV2 &&
+                activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active
+            ) {
+                if (!(activeVaultReadState as takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active).readOnly) {
+                    activeVaultWalletViewModel.selectSurface(takagi.ru.monica.keepass.ActiveVaultContentSurface.BILLING_ADDRESS)
+                    activeVaultWalletViewModel.startCreate()
+                    focusActiveVaultTab(BottomNavItem.CardWallet)
+                }
+            } else {
+                if (isCompactWidth) {
+                    onNavigateToAddBillingAddress(null)
+                } else {
+                    prepareVaultV2WideDetail(VaultV2DetailKind.BILLING_ADDRESS)
+                    openInlineBillingAddressAdd()
+                }
+            }
+        }
+        val handleBillingAddressEditOpen: (Long) -> Unit = { addressId ->
+            if (isCompactWidth) {
+                onNavigateToAddBillingAddress(addressId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.BILLING_ADDRESS)
+                openInlineBillingAddressEditor(addressId)
+            }
+        }
+        val handleInlineBillingAddressEditorBack: () -> Unit = {
+            pendingInlineWalletAddStorageDefaults = null
+            closeInlineBillingAddressEditor()
+        }
+        val handleWalletAddOpen: () -> Unit = {
+            onNavigateToWalletAdd(if (cardWalletSubTab == CardWalletTab.ALL) walletUnifiedAddType else cardWalletSubTab)
+        }
+
+        val handleNoteOpen: (Long?) -> Unit = { noteId ->
+            if (currentTab != BottomNavItem.VaultV2 &&
+                activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active &&
+                noteId == null
+            ) {
+                if (!(activeVaultReadState as takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active).readOnly) {
+                    activeVaultNoteViewModel.startCreate()
+                    focusActiveVaultTab(BottomNavItem.Notes)
+                }
+            } else {
+                if (noteId != null) recordOverviewOpen { noteViewModel.allNotes.value.firstOrNull { it.id == noteId }?.vaultOverviewKey() }
+                if (isCompactWidth) {
+                    onNavigateToAddNote(noteId)
+                } else {
+                    prepareVaultV2WideDetail(VaultV2DetailKind.NOTE)
+                    openInlineNoteEditor(noteId)
+                }
+            }
+        }
+        val handleInlineNoteEditorBack: () -> Unit = {
+            pendingInlineNoteAddStorageDefaults = null
+            resetNotePaneState()
+        }
+        val handlePasswordDetailOpen: (Long) -> Unit = { passwordId ->
+            recordOverviewOpen { passwordViewModel.allPasswordsForUi.value.firstOrNull { it.id == passwordId }?.vaultOverviewKey() }
+            if (appSettings.passwordListQuickAccessEnabled) {
+                scope.launch {
+                    try {
+                        passwordQuickAccessManager.recordOpen(passwordId)
+                    } catch (error: java.io.IOException) {
+                        android.util.Log.w("PasswordQuickAccess", "Unable to save usage", error)
+                    }
+                }
+            }
+            if (isCompactWidth) {
+                onNavigateToPasswordDetail(passwordId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.PASSWORD)
+                openInlinePasswordDetail(passwordId)
+            }
+        }
+        val handleTotpOpen: (Long) -> Unit = { totpId ->
+            recordOverviewOpen { totpViewModel.allTotpItems.value.firstOrNull { it.id == totpId }?.vaultOverviewKey() }
+            if (isCompactWidth) {
+                onNavigateToAddTotp(totpId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.AUTHENTICATOR)
+                openInlineTotpDetail(totpId)
+            }
+        }
+        val handleBankCardOpen: (Long) -> Unit = { cardId ->
+            recordOverviewOpen { bankCardViewModel.allCards.value.firstOrNull { it.id == cardId }?.vaultOverviewKey() }
+            if (isCompactWidth) {
+                onNavigateToBankCardDetail(cardId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.BANK_CARD)
+                openInlineBankCardDetail(cardId)
+            }
+        }
+        val handleDocumentOpen: (Long) -> Unit = { documentId ->
+            recordOverviewOpen { documentViewModel.allDocuments.value.firstOrNull { it.id == documentId }?.vaultOverviewKey() }
+            if (isCompactWidth) {
+                onNavigateToDocumentDetail(documentId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.DOCUMENT)
+                openInlineDocumentDetail(documentId)
+            }
+        }
+        val handleBillingAddressOpen: (Long) -> Unit = { addressId ->
+            recordOverviewOpen { billingAddressViewModel.allBillingAddresses.value.firstOrNull { it.id == addressId }?.vaultOverviewKey() }
+            if (isCompactWidth) {
+                onNavigateToBillingAddressDetail(addressId)
+            } else {
+                prepareVaultV2WideDetail(VaultV2DetailKind.BILLING_ADDRESS)
+                openInlineBillingAddressDetail(addressId)
+            }
+        }
+        val handlePasskeyOpen: (PasskeyEntry) -> Unit = { passkey ->
+            recordOverviewOpen { passkey.vaultOverviewKey() }
+            if (isCompactWidth) {
+                selectedTabKey = BottomNavItem.Passkey.key
+            } else {
+                selectedPasskey = passkey
+            }
+        }
+        val handlePasskeyUnbind: (PasskeyEntry) -> Unit = { passkey ->
+            if (passkey.id > 0L) {
+                passkeyViewModel.updateBoundPassword(passkey.id, null)
+            }
+            if (selectedPasskey?.let { selected ->
+                    if (selected.id > 0L && passkey.id > 0L) {
+                        selected.id == passkey.id
+                    } else {
+                        selected.managementKey() == passkey.managementKey()
+                    }
+                } == true
+            ) {
+                selectedPasskey = selectedPasskey?.copy(boundPasswordId = null)
+            }
+        }
+        val confirmPasskeyDelete: () -> Unit = {
+            val passkey = pendingPasskeyDelete
+            if (passkey != null) {
+                scope.launch {
+                    val isReferenceOnly = passkey.syncStatus == "REFERENCE" &&
+                        passkey.privateKeyAlias.isBlank() &&
+                        passkey.publicKey.isBlank()
+                    if (!isReferenceOnly) {
+                        val vaultId = passkey.bitwardenVaultId
+                        val cipherId = passkey.bitwardenCipherId
+                        if (vaultId != null && !cipherId.isNullOrBlank()) {
+                            val queueResult = bitwardenRepository.queueCipherDelete(
+                                vaultId = vaultId,
+                                cipherId = cipherId,
+                                itemType = BitwardenPendingOperation.ITEM_TYPE_PASSKEY
+                            )
+                            if (queueResult.isFailure) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.bitwarden_message_delete_queue_failed),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                return@launch
+                            }
+                        }
+                        val deleteResult = passkeyViewModel.deletePasskey(passkey)
+                        if (deleteResult.isFailure) {
+                            Toast.makeText(
+                                context,
+                                context.getString(
+                                    R.string.entry_message_passkey_delete_failed,
+                                    deleteResult.exceptionOrNull()?.message.orEmpty()
+                                ),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            return@launch
+                        }
+                    }
+                    if (selectedPasskey?.let { selected ->
+                            if (selected.id > 0L && passkey.id > 0L) {
+                                selected.id == passkey.id
+                            } else {
+                                selected.managementKey() == passkey.managementKey()
+                            }
+                        } == true
+                    ) {
+                        selectedPasskey = null
+                        if (currentTab == BottomNavItem.VaultV2) {
+                            vaultV2DetailKind = null
+                        }
+                    }
+                    pendingPasskeyDelete = null
+                }
+            }
+        }
+        val handleSendOpen: (BitwardenSend) -> Unit = { send ->
+            if (!isCompactWidth) {
+                openInlineSendDetail(send)
+            }
+        }
+        val handleSendAddOpen: () -> Unit = {
+            if (isCompactWidth) {
+                onNavigateToAddSend()
+            } else {
+                openInlineSendAdd()
+            }
+        }
+        val handleInlineSendEditorBack: () -> Unit = {
+            closeInlineSendEditor()
+        }
+
+
+        return MainScreenHandlers(
+            passwordAddOpen = handlePasswordAddOpen,
+            passwordEditOpen = handlePasswordEditOpen,
+            inlinePasswordEditorBack = handleInlinePasswordEditorBack,
+            totpAddOpen = handleTotpAddOpen,
+            inlineTotpEditorBack = handleInlineTotpEditorBack,
+            bankCardAddOpen = handleBankCardAddOpen,
+            bankCardEditOpen = handleBankCardEditOpen,
+            inlineBankCardEditorBack = handleInlineBankCardEditorBack,
+            documentAddOpen = handleDocumentAddOpen,
+            documentEditOpen = handleDocumentEditOpen,
+            inlineDocumentEditorBack = handleInlineDocumentEditorBack,
+            billingAddressOpen = handleBillingAddressOpen,
+            billingAddressAddOpen = handleBillingAddressAddOpen,
+            billingAddressEditOpen = handleBillingAddressEditOpen,
+            inlineBillingAddressEditorBack = handleInlineBillingAddressEditorBack,
+            walletAddOpen = handleWalletAddOpen,
+            noteOpen = handleNoteOpen,
+            inlineNoteEditorBack = handleInlineNoteEditorBack,
+            passwordDetailOpen = handlePasswordDetailOpen,
+            totpOpen = handleTotpOpen,
+            bankCardOpen = handleBankCardOpen,
+            documentOpen = handleDocumentOpen,
+            passkeyOpen = handlePasskeyOpen,
+            passkeyUnbind = handlePasskeyUnbind,
+            confirmPasskeyDelete = confirmPasskeyDelete,
+            sendOpen = handleSendOpen,
+            sendAddOpen = handleSendAddOpen,
+            inlineSendEditorBack = handleInlineSendEditorBack,
+        )
+    }
+
+    val handlers = buildMainScreenHandlers()
+    val handlePasswordAddOpen = handlers.passwordAddOpen
+    val handlePasswordEditOpen = handlers.passwordEditOpen
+    val handleInlinePasswordEditorBack = handlers.inlinePasswordEditorBack
+    val handleTotpAddOpen = handlers.totpAddOpen
+    val handleInlineTotpEditorBack = handlers.inlineTotpEditorBack
+    val handleBankCardAddOpen = handlers.bankCardAddOpen
+    val handleBankCardEditOpen = handlers.bankCardEditOpen
+    val handleInlineBankCardEditorBack = handlers.inlineBankCardEditorBack
+    val handleDocumentAddOpen = handlers.documentAddOpen
+    val handleDocumentEditOpen = handlers.documentEditOpen
+    val handleInlineDocumentEditorBack = handlers.inlineDocumentEditorBack
+    val handleBillingAddressOpen = handlers.billingAddressOpen
+    val handleBillingAddressAddOpen = handlers.billingAddressAddOpen
+    val handleBillingAddressEditOpen = handlers.billingAddressEditOpen
+    val handleInlineBillingAddressEditorBack = handlers.inlineBillingAddressEditorBack
+    val handleWalletAddOpen = handlers.walletAddOpen
+    val handleNoteOpen = handlers.noteOpen
+    val handleInlineNoteEditorBack = handlers.inlineNoteEditorBack
+    val handlePasswordDetailOpen = handlers.passwordDetailOpen
+    val handleTotpOpen = handlers.totpOpen
+    val handleBankCardOpen = handlers.bankCardOpen
+    val handleDocumentOpen = handlers.documentOpen
+    val handlePasskeyOpen = handlers.passkeyOpen
+    val handlePasskeyUnbind = handlers.passkeyUnbind
+    val confirmPasskeyDelete = handlers.confirmPasskeyDelete
+    val handleSendOpen = handlers.sendOpen
+    val handleSendAddOpen = handlers.sendAddOpen
+    val handleInlineSendEditorBack = handlers.inlineSendEditorBack
+    val handleVaultV2PasskeyOpen: (Long) -> Unit = { passkeyId ->
+        recordOverviewOpen { passkeyViewModel.allPasskeys.value.firstOrNull { it.id == passkeyId }?.vaultOverviewKey() }
+        if (isCompactWidth) {
+            onNavigateToPasskeyDetail(passkeyId)
+        } else {
+            val passkey = localPasskeys.firstOrNull { it.id == passkeyId }
+            if (passkey != null) {
+                prepareVaultV2WideDetail(VaultV2DetailKind.PASSKEY)
+                selectedPasskey = passkey
+            } else {
+                onNavigateToPasskeyDetail(passkeyId)
+            }
+        }
+    }
+
+    // --- Tab switch cleanup effects ---
+    // Reset detail/editor panes on tab changes to avoid stale selection or mixed mode state.
+    MainScreenTabResetEffects(
+        currentTab = currentTab,
+        isCompactWidth = isCompactWidth,
+        cardWalletSubTab = cardWalletSubTab,
+        passwordHistoryPageMode = passwordHistoryPageMode,
+        onResetPasswordPane = {
+            resetPasswordPaneState()
+            passwordHistoryPageMode = PasswordHistoryPageMode.NONE
+        },
+        onHideBackToTop = {
+            passwordListShowBackToTop = false
+            vaultV2PaneState.clearTransientUi()
+        },
+        onResetTotpPane = {
+            resetTotpPaneState()
+        },
+        onResetCardWalletPaneAll = {
+            resetCardWalletPaneState()
+        },
+        onResetCardWalletDocumentPane = {
+            resetDocumentPaneState()
+        },
+        onResetCardWalletBankCardPane = {
+            resetBankCardPaneState()
+        },
+        onResetCardWalletBillingAddressPane = {
+            resetBillingAddressPaneState()
+        },
+        onSyncWalletUnifiedAddType = { walletUnifiedAddType = it },
+        onResetNotePane = {
+            resetNotePaneState()
+        },
+        onResetPasskeyPane = { selectedPasskey = null },
+        onResetSendPane = {
+            resetSendPaneState()
+        },
+    )
+
+    BackHandler(enabled = isCompactWidth && currentTab == BottomNavItem.Passkey && selectedPasskey != null) {
+        selectedPasskey = null
+    }
+    BackHandler(enabled = isCompactWidth && currentTab == BottomNavItem.Send &&
+        (isAddingSendInline || selectedSend != null)) { resetSendPaneState() }
+
+    val onCardWalletDocumentSelectionModeChange:
+        (Boolean, Int, () -> Unit, () -> Unit, () -> Unit, () -> Unit) -> Unit =
+        { isSelectionMode, count, onExit, onSelectAll, onMoveToCategory, onDelete ->
+            isDocumentSelectionMode = isSelectionMode
+            selectedDocumentCount = count
+            onExitDocumentSelection = onExit
+            onSelectAllDocuments = onSelectAll
+            onMoveToCategoryDocuments = onMoveToCategory
+            onDeleteSelectedDocuments = onDelete
+        }
+
+    val onCardWalletBankCardSelectionModeChange:
+        (Boolean, Int, () -> Unit, () -> Unit, () -> Unit, () -> Unit, () -> Unit) -> Unit =
+        { isSelectionMode, count, onExit, onSelectAll, onDelete, onFavorite, onMoveToCategory ->
+            isBankCardSelectionMode = isSelectionMode
+            selectedBankCardCount = count
+            onExitBankCardSelection = onExit
+            onSelectAllBankCards = onSelectAll
+            onMoveToCategoryBankCards = onMoveToCategory
+            onDeleteSelectedBankCards = onDelete
+            onFavoriteBankCards = onFavorite
+        }
+
+    val cardWalletContentState = CardWalletContentState(
+        currentTab = cardWalletSubTab,
+        onTabSelected = { cardWalletSubTab = it },
+        onCardClick = { cardId ->
+            handleBankCardOpen(cardId)
+        },
+        onDocumentClick = { documentId ->
+            handleDocumentOpen(documentId)
+        },
+        onBillingAddressClick = { addressId ->
+            handleBillingAddressOpen(addressId)
+        },
+        onDocumentSelectionModeChange = onCardWalletDocumentSelectionModeChange,
+        onBankCardSelectionModeChange = onCardWalletBankCardSelectionModeChange,
+        onStackActionChange = { onStackWalletCards = it },
+        isDetailVisible = !isCompactWidth &&
+            (selectedBankCardId != null || selectedDocumentId != null || selectedBillingAddressId != null),
+        onBitwardenScopeChanged = { vaultId ->
+            cardWalletBitwardenVaultId = vaultId
+        }
+    )
+
+    val passkeyFilter by passkeyViewModel.categoryFilter.collectAsState()
+    val passkeyFilterReady by passkeyViewModel.isCategoryFilterReady.collectAsState()
+    val passkeyBitwardenVaultId = takagi.ru.monica.passkey.PasskeyPageSyncPolicy.bitwardenStatusVaultId(
+        passkeyFilter, passkeyFilterReady, activeBitwardenVault?.id
+    )
+    val isBitwardenPageContext = when (currentTab) {
+        BottomNavItem.VaultV2,
+        BottomNavItem.Passwords -> isBitwardenPasswordFilter(currentFilter)
+        BottomNavItem.Authenticator -> isBitwardenTotpFilter(totpFilter)
+        BottomNavItem.CardWallet -> cardWalletBitwardenVaultId != null
+        BottomNavItem.Notes -> noteBitwardenVaultId != null
+        BottomNavItem.Passkey -> passkeyBitwardenVaultId != null
+        BottomNavItem.Send -> activeBitwardenVault != null
+        else -> false
+    }
+    val bitwardenStatusVaultId = when (currentTab) {
+        BottomNavItem.Passkey -> passkeyBitwardenVaultId
+        BottomNavItem.CardWallet -> cardWalletBitwardenVaultId
+        BottomNavItem.Notes -> noteBitwardenVaultId
+        else -> activeBitwardenVault?.id
+    }
+    val activeVaultSyncState = bitwardenStatusVaultId?.let(bitwardenSyncStatusByVault::get)
+    val nowMs by produceState(
+        initialValue = System.currentTimeMillis(),
+        key1 = activeVaultSyncState?.lastSuccessAt
+    ) {
+        val lastSuccessAt = activeVaultSyncState?.lastSuccessAt ?: run {
+            value = System.currentTimeMillis()
+            return@produceState
+        }
+        while (isActive) {
+            val current = System.currentTimeMillis()
+            value = current
+            if (current - lastSuccessAt > 3000L) break
+            delay(250)
+        }
+    }
+    val bottomStatusUiState = resolveBitwardenBottomStatusUiState(
+        status = activeVaultSyncState,
+        nowMs = nowMs
+    )
+    val shouldHandleBitwardenStatusVisual =
+        appSettings.bitwardenBottomStatusBarEnabled &&
+            isBitwardenPageContext &&
+            !isAnySelectionMode &&
+            !isFabExpanded &&
+            bottomStatusUiState != null
+    val shouldShowBitwardenSyncIndicator =
+        shouldHandleBitwardenStatusVisual && (bottomStatusUiState?.showProgress == true)
+    var statusHintVisible by remember { mutableStateOf(false) }
+    val activeMiniHints = remember { mutableStateListOf<BottomMiniHintMessage>() }
+    val queuedMiniHints = remember { mutableStateListOf<BottomMiniHintMessage>() }
+    val dismissingHintIds = remember { mutableStateListOf<Long>() }
+    var sendHintSeed by remember { mutableLongStateOf(0L) }
+
+    val syncHintVisible = statusHintVisible && shouldHandleBitwardenStatusVisual && bottomStatusUiState?.messageRes != null
+    fun tryActivateQueuedMiniHints() {
+        val syncOccupiesSlot = syncHintVisible
+        val maxCustomHints = (MAX_BOTTOM_MINI_HINTS - if (syncOccupiesSlot) 1 else 0).coerceAtLeast(0)
+        while (activeMiniHints.size < maxCustomHints && queuedMiniHints.isNotEmpty()) {
+            val nextHint = queuedMiniHints.removeAt(0)
+            activeMiniHints += nextHint
+            scope.launch {
+                delay(2800L)
+                dismissingHintIds += nextHint.id
+                delay(280L)
+                activeMiniHints.removeAll { it.id == nextHint.id }
+                dismissingHintIds.removeAll { it == nextHint.id }
+                tryActivateQueuedMiniHints()
+            }
+        }
+    }
+
+    val enqueueMiniHint: (String, String?) -> Unit = { title, supportingText ->
+        val hintId = ++sendHintSeed
+        queuedMiniHints += BottomMiniHintMessage(
+            id = hintId,
+            title = title,
+            supportingText = supportingText
+        )
+        tryActivateQueuedMiniHints()
+    }
+    val handleSendBitwardenEvent: (takagi.ru.monica.bitwarden.viewmodel.BitwardenViewModel.BitwardenEvent) -> Boolean = { event ->
+        when (event) {
+            is takagi.ru.monica.bitwarden.viewmodel.BitwardenViewModel.BitwardenEvent.SendCreated -> {
+                enqueueMiniHint(event.message, null)
+                true
+            }
+
+            is takagi.ru.monica.bitwarden.viewmodel.BitwardenViewModel.BitwardenEvent.SendDeleted -> {
+                enqueueMiniHint(event.message, null)
+                true
+            }
+
+            is takagi.ru.monica.bitwarden.viewmodel.BitwardenViewModel.BitwardenEvent.SyncFinished -> {
+                true
+            }
+
+            else -> false
+        }
+    }
+    LaunchedEffect(bitwardenViewModel, context) {
+        bitwardenViewModel.events.collect { event ->
+            if (event is takagi.ru.monica.bitwarden.viewmodel.BitwardenViewModel.BitwardenEvent.SyncFinished) {
+                val hint = buildBitwardenSyncMiniHint(context, event.summary)
+                enqueueMiniHint(hint.title, hint.supportingText)
+            }
+        }
+    }
+    LaunchedEffect(shouldHandleBitwardenStatusVisual, bottomStatusUiState?.messageRes) {
+        if (!shouldHandleBitwardenStatusVisual || bottomStatusUiState?.messageRes == null) {
+            statusHintVisible = false
+            return@LaunchedEffect
+        }
+        statusHintVisible = true
+        delay(if (bottomStatusUiState.showProgress) 2600L else 3600L)
+        statusHintVisible = false
+    }
+    LaunchedEffect(syncHintVisible, queuedMiniHints.size, activeMiniHints.size) {
+        tryActivateQueuedMiniHints()
+    }
+
+        @Composable
+        fun RenderActiveVaultOtp() {
+            takagi.ru.monica.keepass.ActiveVaultAuthenticatorPane(
+                paneState = takagi.ru.monica.keepass.ActiveVaultAuthenticatorPaneState(
+                    readState = activeVaultOtpState,
+                    rows = activeVaultOtpRows,
+                    query = activeVaultOtpQuery,
+                    detail = activeVaultOtpDetail,
+                    otpCode = activeVaultOtpCode,
+                    writeState = activeVaultOtpWriteState,
+                    settings = appSettings,
+                    pendingOtpQrResult = pendingPasswordAuthenticatorQrResult,
+                    showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                    activeDatabaseId = (activeVaultOtpState as? takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active)?.databaseId,
+                    passwordViewModel = passwordViewModel,
+                    totpViewModel = totpViewModel,
+                    localKeePassViewModel = localKeePassViewModel,
+                    activeVaultPasswords = activeVaultBindPasswords,
+                ),
+                actions = takagi.ru.monica.keepass.ActiveVaultAuthenticatorPaneActions(
+                    onQueryChange = activeVaultOtpViewModel::setQuery,
+                    onOpenDetail = activeVaultOtpViewModel::openDetailForEdit,
+                    onCloseDetail = activeVaultOtpViewModel::closeDetail,
+                    onLock = activeVaultOtpViewModel::lock,
+                    onExit = {
+                        activeVaultOtpViewModel.lock()
+                        onSwitchVault()
+                    },
+                    onSwitchVault = onSwitchVault,
+                    onStartCreate = activeVaultOtpViewModel::startCreate,
+                    onStartCreateInGroup = activeVaultOtpViewModel::startCreateInGroup,
+                    onGroupSelectedForCreate = activeVaultOtpViewModel::setCreateGroupPath,
+                    onStartEdit = activeVaultOtpViewModel::startEdit,
+                    onDraftChange = activeVaultOtpViewModel::updateDraft,
+                    onSave = activeVaultOtpViewModel::save,
+                    onCancelEditor = activeVaultOtpViewModel::cancelEditor,
+                    onRequestDelete = activeVaultOtpViewModel::requestDelete,
+                    onConfirmDelete = activeVaultOtpViewModel::confirmDelete,
+                    onCancelDelete = activeVaultOtpViewModel::cancelDelete,
+                    onRetry = activeVaultOtpViewModel::retry,
+                    onDismissFeedback = activeVaultOtpViewModel::dismissFeedback,
+                    onAuthenticatorLayoutModeChange = settingsViewModel::updateAuthenticatorLayoutMode,
+                    onQuickScanTotp = onNavigateToQuickTotpScan,
+                    onConsumePendingOtpQrResult = onConsumePendingPasswordAuthenticatorQrResult,
+                    onOpenStandaloneSettings = onNavigateToStandaloneSettings,
+                    onScanFidoQr = onNavigateToFidoQrScan,
+                    onSaveFromOriginalEditor = activeVaultOtpViewModel::saveFromOriginalEditor,
+                    onImportFromOriginalEditor = { items, groupPath, complete ->
+                        activeVaultOtpViewModel.importFromOriginalEditor(
+                            items = items,
+                            groupPath = groupPath,
+                            onComplete = complete,
+                        )
+                    },
+                    onRequestDeleteRow = activeVaultOtpViewModel::requestDelete,
+                    onToggleFavoriteRow = activeVaultOtpViewModel::toggleFavorite,
+                    onLoadTotpData = activeVaultOtpViewModel::loadTotpData,
+                ),
+            )
+        }
+
+        @Composable
+        fun RenderActiveVaultNote() {
+            takagi.ru.monica.keepass.ActiveVaultContentPane(
+                paneState = takagi.ru.monica.keepass.ActiveVaultContentPaneState(
+                    surface = takagi.ru.monica.keepass.ActiveVaultContentSurface.NOTE,
+                    readState = activeVaultNoteState,
+                    rows = activeVaultNoteRows,
+                    query = activeVaultNoteQuery,
+                    detail = activeVaultNoteDetail,
+                    otpCode = activeVaultNoteCode,
+                    writeState = activeVaultNoteWriteState,
+                ),
+                actions = takagi.ru.monica.keepass.ActiveVaultContentPaneActions(
+                    onQueryChange = activeVaultNoteViewModel::setQuery,
+                    onOpenDetail = activeVaultNoteViewModel::openDetail,
+                    onCloseDetail = activeVaultNoteViewModel::closeDetail,
+                    onLock = activeVaultNoteViewModel::lock,
+                    onExit = {
+                        activeVaultNoteViewModel.lock()
+                        onSwitchVault()
+                    },
+                    onSwitchVault = onSwitchVault,
+                    onStartCreate = activeVaultNoteViewModel::startCreate,
+                    onStartEdit = activeVaultNoteViewModel::startEdit,
+                    onDraftChange = activeVaultNoteViewModel::updateDraft,
+                    onSave = activeVaultNoteViewModel::save,
+                    onCancelEditor = activeVaultNoteViewModel::cancelEditor,
+                    onRequestDelete = activeVaultNoteViewModel::requestDelete,
+                    onConfirmDelete = activeVaultNoteViewModel::confirmDelete,
+                    onCancelDelete = activeVaultNoteViewModel::cancelDelete,
+                    onRetry = activeVaultNoteViewModel::retry,
+                    onDismissFeedback = activeVaultNoteViewModel::dismissFeedback,
+                ),
+            )
+        }
+
+        @Composable
+        fun RenderActiveVaultWallet() {
+            takagi.ru.monica.keepass.ActiveVaultWalletPane(
+                paneState = takagi.ru.monica.keepass.ActiveVaultWalletPaneState(
+                    surface = activeVaultWalletSurface,
+                    readState = activeVaultWalletState,
+                    rows = activeVaultWalletRows,
+                    query = activeVaultWalletQuery,
+                    detail = activeVaultWalletDetail,
+                    otpCode = activeVaultWalletCode,
+                    writeState = activeVaultWalletWriteState,
+                ),
+                actions = takagi.ru.monica.keepass.ActiveVaultWalletPaneActions(
+                    onSurfaceSelected = activeVaultWalletViewModel::selectSurface,
+                    onQueryChange = activeVaultWalletViewModel::setQuery,
+                    onOpenDetail = activeVaultWalletViewModel::openDetail,
+                    onCloseDetail = activeVaultWalletViewModel::closeDetail,
+                    onLock = activeVaultWalletViewModel::lock,
+                    onExit = {
+                        activeVaultWalletViewModel.lock()
+                        onSwitchVault()
+                    },
+                    onSwitchVault = onSwitchVault,
+                    onStartCreate = activeVaultWalletViewModel::startCreate,
+                    onStartEdit = activeVaultWalletViewModel::startEdit,
+                    onDraftChange = activeVaultWalletViewModel::updateDraft,
+                    onSave = activeVaultWalletViewModel::save,
+                    onCancelEditor = activeVaultWalletViewModel::cancelEditor,
+                    onRequestDelete = activeVaultWalletViewModel::requestDelete,
+                    onConfirmDelete = activeVaultWalletViewModel::confirmDelete,
+                    onCancelDelete = activeVaultWalletViewModel::cancelDelete,
+                    onRetry = activeVaultWalletViewModel::retry,
+                    onDismissFeedback = activeVaultWalletViewModel::dismissFeedback,
+                ),
+            )
+        }
+
+    @Composable
+    fun RenderVaultV2Tab() {
+
+        if (passwordHistoryPageMode.isVisible) {
+            TrashScreen(
+                initialTrashScopeKey = passwordHistoryInitialTrashScopeKey,
+                showBackButton = true,
+                onNavigateBack = closeHistoryPage,
+                showReturnFab = false,
+                onTrashSelectionModeChange = onTrashSelectionModeChange ,
+            )
+            return
+        }
+
+        VaultV2TabPane(
+            isCompactWidth = isCompactWidth,
+            wideListPaneWidth = wideListPaneWidth,
+            hasWideDetail = vaultV2HasWideDetail,
+            onClearWideDetail = clearVaultV2WideDetail,
+            listContent = {
+                VaultV2Pane(
+                    onOpenApiTokens = onOpenApiTokens,
+                    passwordViewModel = passwordViewModel,
+                    totpViewModel = totpViewModel,
+                    bankCardViewModel = bankCardViewModel,
+                    documentViewModel = documentViewModel,
+                    billingAddressViewModel = billingAddressViewModel,
+                    noteViewModel = noteViewModel,
+                    passkeyViewModel = passkeyViewModel,
+                    keepassDatabases = keepassDatabases,
+                    mdbxDatabases = mdbxDatabases,
+                    bitwardenVaults = bitwardenVaults,
+                    localKeePassViewModel = localKeePassViewModel,
+                    mdbxViewModel = mdbxViewModel,
+                    settingsViewModel = settingsViewModel,
+                    state = vaultV2PaneState,
+                    onOpenPassword = handlePasswordDetailOpen,
+                    onOpenTotp = handleTotpOpen,
+                    onOpenBankCard = handleBankCardOpen,
+                    onOpenDocument = handleDocumentOpen,
+                    onOpenBillingAddress = handleBillingAddressOpen,
+                    onOpenNote = { handleNoteOpen(it) },
+                    onOpenPasskey = handleVaultV2PasskeyOpen,
+                    onOpenMdbxCommitHistory = onNavigateToMdbxCommitHistory,
+                    onOpenTrashPage = openTrashPage,
+                    onOpenScopedTrashPage = { scopeKey ->
+                        passwordHistoryInitialTrashScopeKey = scopeKey
+                        passwordHistoryPageMode = PasswordHistoryPageMode.TRASH
+                    },
+                    onOpenArchivePage = vaultV2PaneState::openArchiveView,
+                    onOpenCommonAccountTemplates = onNavigateToCommonAccountTemplates,
+                    onScanFidoQr = onNavigateToFidoQrScan,
+                    onOpenStandaloneSettings = onNavigateToStandaloneSettings,
+                    showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                    appSettings = appSettings,
+                    securityManager = securityManager,
+                    biometricEnabled = appSettings.biometricEnabled,
+                    useEmbeddedHistoryPages = false,
+                    isDetailVisible = vaultV2HasWideDetail,
+                    modifier = Modifier.fillMaxSize()
+                )
+            },
+            detailContent = {
+                when (vaultV2DetailKind) {
+                    VaultV2DetailKind.PASSWORD -> PasswordDetailPaneContent(
+                        isAddingPasswordInline = isAddingPasswordInline,
+                        inlinePasswordEditorId = inlinePasswordEditorId,
+                        selectedPasswordId = selectedPasswordId,
+                        passwordViewModel = passwordViewModel,
+                        totpViewModel = totpViewModel,
+                        bankCardViewModel = bankCardViewModel,
+                        noteViewModel = noteViewModel,
+                        localKeePassViewModel = localKeePassViewModel,
+                        mdbxViewModel = mdbxViewModel,
+                        passwordNewItemDefaults = pendingInlinePasswordAddStorageDefaults
+                            ?: passwordNewItemDefaults,
+                        mdbxDatabases = mdbxDatabases,
+                        pendingPasswordAuthenticatorQrResult = pendingPasswordAuthenticatorQrResult,
+                        onConsumePendingPasswordAuthenticatorQrResult =
+                            onConsumePendingPasswordAuthenticatorQrResult,
+                        onScanPasswordAuthenticatorQrCode = onScanPasswordAuthenticatorQrCode,
+                        onInlinePasswordEditorBack = {
+                            handleInlinePasswordEditorBack()
+                            if (selectedPasswordId == null) {
+                                vaultV2DetailKind = null
+                            }
+                        },
+                        onNavigateToAddWifi = onNavigateToAddWifi,
+                        onNavigateToAddSshKey = onNavigateToAddSshKey,
+                        passkeyViewModel = passkeyViewModel,
+                        biometricEnabled = appSettings.biometricEnabled,
+                        iconCardsEnabled = appSettings.iconCardsEnabled && appSettings.passwordPageIconEnabled,
+                        unmatchedIconHandlingStrategy = appSettings.unmatchedIconHandlingStrategy,
+                        onClearSelectedPassword = clearVaultV2WideDetail,
+                        onNavigateToNoteDetail = { noteId -> handleNoteOpen(noteId) },
+                        onEditPassword = handlePasswordEditOpen
+                    )
+
+                    VaultV2DetailKind.AUTHENTICATOR -> AuthenticatorDetailPaneContent(
+                        totpViewModel = totpViewModel,
+                        passwordViewModel = passwordViewModel,
+                        localKeePassViewModel = localKeePassViewModel,
+                        isAddingTotpInline = isAddingTotpInline,
+                        selectedTotpId = selectedTotpId,
+                        totpNewItemDefaults = pendingInlineTotpAddStorageDefaults ?: totpNewItemDefaults,
+                        onInlineTotpEditorBack = {
+                            resetTotpPaneState()
+                            vaultV2DetailKind = null
+                        },
+                        onNavigateToQuickTotpScan = onNavigateToQuickTotpScan
+                    )
+
+                    VaultV2DetailKind.BANK_CARD,
+                    VaultV2DetailKind.DOCUMENT,
+                    VaultV2DetailKind.BILLING_ADDRESS -> CardWalletDetailPaneContent(
+                        bankCardViewModel = bankCardViewModel,
+                        documentViewModel = documentViewModel,
+                        billingAddressViewModel = billingAddressViewModel,
+                        isAddingBankCardInline = isAddingBankCardInline,
+                        inlineBankCardEditorId = inlineBankCardEditorId,
+                        onInlineBankCardEditorBack = {
+                            handleInlineBankCardEditorBack()
+                            vaultV2DetailKind = null
+                        },
+                        isAddingDocumentInline = isAddingDocumentInline,
+                        inlineDocumentEditorId = inlineDocumentEditorId,
+                        onInlineDocumentEditorBack = {
+                            handleInlineDocumentEditorBack()
+                            vaultV2DetailKind = null
+                        },
+                        isAddingBillingAddressInline = isAddingBillingAddressInline,
+                        inlineBillingAddressEditorId = inlineBillingAddressEditorId,
+                        onInlineBillingAddressEditorBack = {
+                            handleInlineBillingAddressEditorBack()
+                            vaultV2DetailKind = null
+                        },
+                        selectedBankCardId = selectedBankCardId,
+                        onClearSelectedBankCard = clearVaultV2WideDetail,
+                        onEditBankCard = handleBankCardEditOpen,
+                        selectedDocumentId = selectedDocumentId,
+                        onClearSelectedDocument = clearVaultV2WideDetail,
+                        onEditDocument = handleDocumentEditOpen,
+                        selectedBillingAddressId = selectedBillingAddressId,
+                        onClearSelectedBillingAddress = clearVaultV2WideDetail,
+                        onEditBillingAddress = handleBillingAddressEditOpen,
+                        initialCategoryId = pendingInlineWalletAddStorageDefaults?.categoryId,
+                        initialStorageExplicit = pendingInlineWalletAddStorageDefaults?.explicit == true,
+                        initialKeePassDatabaseId = pendingInlineWalletAddStorageDefaults?.keepassDatabaseId,
+                        initialKeePassGroupPath = pendingInlineWalletAddStorageDefaults?.keepassGroupPath,
+                        initialMdbxDatabaseId = pendingInlineWalletAddStorageDefaults?.mdbxDatabaseId,
+                        initialMdbxFolderId = pendingInlineWalletAddStorageDefaults?.mdbxFolderId,
+                        initialBitwardenVaultId = pendingInlineWalletAddStorageDefaults?.bitwardenVaultId,
+                        initialBitwardenFolderId = pendingInlineWalletAddStorageDefaults?.bitwardenFolderId
+                    )
+
+                    VaultV2DetailKind.NOTE -> NoteDetailPaneContent(
+                        noteViewModel = noteViewModel,
+                        isAddingNoteInline = isAddingNoteInline,
+                        inlineNoteEditorId = inlineNoteEditorId,
+                        onInlineNoteEditorBack = {
+                            resetNotePaneState()
+                            vaultV2DetailKind = null
+                        },
+                        initialCategoryId = pendingInlineNoteAddStorageDefaults?.categoryId,
+                        initialStorageExplicit = pendingInlineNoteAddStorageDefaults?.explicit == true,
+                        initialKeePassDatabaseId = pendingInlineNoteAddStorageDefaults?.keepassDatabaseId,
+                        initialKeePassGroupPath = pendingInlineNoteAddStorageDefaults?.keepassGroupPath,
+                        initialMdbxDatabaseId = pendingInlineNoteAddStorageDefaults?.mdbxDatabaseId,
+                        initialBitwardenVaultId = pendingInlineNoteAddStorageDefaults?.bitwardenVaultId,
+                        initialBitwardenFolderId = pendingInlineNoteAddStorageDefaults?.bitwardenFolderId
+                    )
+
+                    VaultV2DetailKind.PASSKEY -> PasskeyDetailPaneContent(
+                        selectedPasskey = selectedPasskey,
+                        passkeyTotalCount = passkeyTotalCount,
+                        passkeyBoundCount = passkeyBoundCount,
+                        resolvePasswordTitle = { passwordId -> passwordById[passwordId]?.title },
+                        onOpenPasswordDetail = handlePasswordDetailOpen,
+                        onUnbindPasskey = handlePasskeyUnbind,
+                        onDeletePasskey = { passkey -> pendingPasskeyDelete = passkey }
+                    )
+
+                    null -> Unit
+                }
+            }
+        )
+    }
+
+    // --- Main surface composition ---
+    // Uses the standard adaptive scaffold and dispatches per-tab content.
+    @Composable
+    fun RenderMainSurface() {
+    val glassBackdrop = LocalGlassBackdrop.current
+    val backdropColorScheme = MaterialTheme.colorScheme
+    val backdropIsDark = LocalIsDarkTheme.current
+    val backdropPowerSave = LocalPowerSavePolicy.current.isPowerSaveMode
+    val contentBackdrop = if (isCompactWidth && isAGSLShaderSupported() && !backdropPowerSave) {
+        val drawBackdrop: ContentDrawScope.() -> Unit = remember(backdropColorScheme, backdropIsDark) {
+            {
+                drawLiquidGlassBackdrop(backdropColorScheme, backdropIsDark)
+                drawContent()
+            }
+        }
+        rememberPrismalGlassLayer(onDraw = drawBackdrop)
+    } else {
+        null
+    }
+    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .nestedScroll(nestedScrollConnection)
+    ) {
+
+        // 普通自适应导航栏
+        Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            // 顶部栏由各自页面内部控制（如 ExpressiveTopBar），这里保持为空以避免叠加
+        },
+        contentWindowInsets = if (!useNavigationRail) {
+            ScaffoldDefaults.contentWindowInsets
+        } else {
+            WindowInsets(0, 0, 0, 0)
+        },
+        bottomBar = {},
+        floatingActionButton = {} // FAB 移至外层 Overlay
+    ) { paddingValues ->
+
+        val railTopInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val railBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+        ) {
+            if (useNavigationRail && !shouldHideBottomNavigation) {
+                NavigationRail(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(wideNavigationRailWidth),
+                    windowInsets = WindowInsets(0, 0, 0, 0),
+                    containerColor = MaterialTheme.colorScheme.surface
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(
+                                top = railTopInset + 8.dp,
+                                bottom = railBottomInset + 8.dp
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        tabs.forEach { item ->
+                            val label = stringResource(item.shortLabelRes())
+                            NavigationRailItem(
+                                selected = item.key == selectedDockTab.key,
+                                onClick = { selectedTabKey = item.key },
+                                icon = { Icon(item.icon, contentDescription = label) },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Clip
+                                    )
+                                },
+                                alwaysShowLabel = true
+                            )
+                        }
+                    }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    // Wide layouts render page-owned top bars inside this host. Keep
+                    // the host below the status bar while the navigation rail applies
+                    // its own inset independently.
+                    .windowInsetsPadding(if (useNavigationRail) WindowInsets.statusBars else WindowInsets(0, 0, 0, 0))
+            ) {
+            CompositionLocalProvider(LocalGlassMenuBackdrop provides contentBackdrop) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (contentBackdrop != null) Modifier.prismalGlassLayer(contentBackdrop)
+                        else Modifier
+                    )
+            ) {
+            CompositionLocalProvider(
+                LocalMainBottomNavVisible provides !shouldHideBottomNavigation
+            ) {
+            AuthenticatorPasskeyAnimatedContent(currentTab = currentTab) { displayedTab ->
+            when (displayedTab) {
+                BottomNavItem.VaultV2 -> {
+                    RenderVaultV2Tab()
+                }
+                BottomNavItem.Passwords -> {
+                    PasswordTabPane(
+                        activeVaultPasswordReadViewModel = activeVaultReadViewModel,
+                        onSwitchVault = onSwitchVault,
+                        onCreateApiToken = onCreateApiToken,
+                        onOpenApiTokens = onOpenApiTokens,
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        passwordViewModel = passwordViewModel,
+                        settingsViewModel = settingsViewModel,
+                        securityManager = securityManager,
+                        keepassDatabases = keepassDatabases,
+							mdbxDatabases = mdbxDatabases,
+                        bitwardenVaults = bitwardenVaults,
+                        localKeePassViewModel = localKeePassViewModel,
+                        mdbxViewModel = mdbxViewModel,
+                        groupMode = passwordGroupMode,
+                        stackCardMode = stackCardMode,
+                        visibleContentTypes = passwordPageVisibleContentTypes,
+                        selectedContentTypes = passwordPageSelectedContentTypes,
+                        onToggleContentType = { type ->
+                            passwordPageSelectedContentTypes = togglePasswordPageContentType(
+                                currentTypes = passwordPageSelectedContentTypes,
+                                toggledType = type,
+                                visibleTypes = passwordPageVisibleContentTypes
+                            )
+                        },
+                        onPasswordOpen = handlePasswordDetailOpen,
+                        onNavigateToAddTotp = onNavigateToAddTotp,
+                        onNavigateToBankCardDetail = onNavigateToBankCardDetail,
+                        onNavigateToDocumentDetail = onNavigateToDocumentDetail,
+                        onNavigateToBillingAddressDetail = handleBillingAddressOpen,
+                        onNavigateToAddNote = handleNoteOpen,
+                        onNavigateToNoteDetail = onNavigateToNoteDetail,
+                        onNavigateToPasskeyDetail = onNavigateToPasskeyDetail,
+                        onOpenMdbxCommitHistory = onNavigateToMdbxCommitHistory,
+                        onOpenTrashPage = openTrashPage,
+                        onOpenCommonAccountTemplatesPage = onNavigateToCommonAccountTemplates,
+                        onScanFidoQr = onNavigateToFidoQrScan,
+                        onCloseHistoryPage = closeHistoryPage,
+                        passwordHistoryPageMode = passwordHistoryPageMode,
+                        passwordHistoryInitialTrashScopeKey = passwordHistoryInitialTrashScopeKey,
+                        onTrashSelectionModeChange = onTrashSelectionModeChange,
+                        onSelectionModeChange = { isSelectionMode, count, onExit, onSelectAll, onFavorite, onMoveToCategory, onStack, onDelete ->
+                            isPasswordSelectionMode = isSelectionMode
+                            selectedPasswordCount = count
+                            onExitPasswordSelection = onExit
+                            onSelectAllPasswords = onSelectAll
+                            onFavoriteSelectedPasswords = onFavorite
+                            onMoveToCategoryPasswords = onMoveToCategory
+                            onManualStackPasswords = onStack
+                            onDeleteSelectedPasswords = onDelete
+                        },
+                        onBackToTopVisibilityChange = { visible ->
+                            passwordListShowBackToTop = visible
+                        },
+                        scrollToTopRequestKey = passwordScrollToTopRequestKey,
+                        isAddingPasswordInline = isAddingPasswordInline,
+                        inlinePasswordEditorId = inlinePasswordEditorId,
+                        selectedPasswordId = selectedPasswordId,
+                        passwordNewItemDefaults = pendingInlinePasswordAddStorageDefaults ?: passwordNewItemDefaults,
+                        onInlinePasswordEditorBack = handleInlinePasswordEditorBack,
+                        onNavigateToAddWifi = onNavigateToAddWifi,
+                        onNavigateToAddSshKey = onNavigateToAddSshKey,
+                        pendingPasswordAuthenticatorQrResult = pendingPasswordAuthenticatorQrResult,
+                        onConsumePendingPasswordAuthenticatorQrResult =
+                            onConsumePendingPasswordAuthenticatorQrResult,
+                        onScanPasswordAuthenticatorQrCode = onScanPasswordAuthenticatorQrCode,
+                        totpViewModel = totpViewModel,
+                        bankCardViewModel = bankCardViewModel,
+                        noteViewModel = noteViewModel,
+                        documentViewModel = documentViewModel,
+                        billingAddressViewModel = billingAddressViewModel,
+                        passkeyViewModel = passkeyViewModel,
+                        biometricEnabled = appSettings.biometricEnabled,
+                        iconCardsEnabled = appSettings.iconCardsEnabled && appSettings.passwordPageIconEnabled,
+                        unmatchedIconHandlingStrategy = appSettings.unmatchedIconHandlingStrategy,
+                        onClearSelectedPassword = clearSelectedPasswordPaneItem,
+                        onEditPassword = handlePasswordEditOpen
+                        ,
+                        showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                        onOpenStandaloneSettings = onNavigateToStandaloneSettings
+                    )
+                }
+                BottomNavItem.Authenticator -> {
+                    if (activeVaultOtpState !is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Inactive) {
+                        RenderActiveVaultOtp()
+                    } else {
+                    AuthenticatorTabPane(
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        totpViewModel = totpViewModel,
+                        passwordViewModel = passwordViewModel,
+                        appSettings = appSettings,
+                        onAuthenticatorLayoutModeChange = settingsViewModel::updateAuthenticatorLayoutMode,
+                        localKeePassViewModel = localKeePassViewModel,
+                        onTotpOpen = handleTotpOpen,
+                        onNavigateToQuickTotpScan = onNavigateToQuickTotpScan,
+                        onSelectionModeChange = { isSelectionMode, count, onExit, onSelectAll, onMoveToCategory, onDelete ->
+                            isTotpSelectionMode = isSelectionMode
+                            selectedTotpCount = count
+                            onExitTotpSelection = onExit
+                            onSelectAllTotp = onSelectAll
+                            onMoveToCategoryTotp = onMoveToCategory
+                            onDeleteSelectedTotp = onDelete
+                        },
+                        isAddingTotpInline = isAddingTotpInline,
+                        selectedTotpId = selectedTotpId,
+                        totpNewItemDefaults = pendingInlineTotpAddStorageDefaults ?: totpNewItemDefaults,
+                        onInlineTotpEditorBack = handleInlineTotpEditorBack,
+                        showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                        onOpenStandaloneSettings = onNavigateToStandaloneSettings,
+                        pendingQrResult = pendingPasswordAuthenticatorQrResult,
+                        onConsumePendingQrResult = onConsumePendingPasswordAuthenticatorQrResult,
+                        onScanQrCode = onScanPasswordAuthenticatorQrCode
+                    )
+                    }
+                }
+                BottomNavItem.CardWallet -> {
+                    if (activeVaultWalletState !is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Inactive) {
+                        RenderActiveVaultWallet()
+                    } else {
+                    CardWalletPane(
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        saveableStateHolder = cardWalletSaveableStateHolder,
+                        bankCardViewModel = bankCardViewModel,
+                        documentViewModel = documentViewModel,
+                        billingAddressViewModel = billingAddressViewModel,
+                        passwordViewModel = passwordViewModel,
+                        bitwardenViewModel = bitwardenViewModel,
+                        contentState = cardWalletContentState,
+                        isAddingBankCardInline = isAddingBankCardInline,
+                        inlineBankCardEditorId = inlineBankCardEditorId,
+                        onInlineBankCardEditorBack = handleInlineBankCardEditorBack,
+                        isAddingDocumentInline = isAddingDocumentInline,
+                        inlineDocumentEditorId = inlineDocumentEditorId,
+                        onInlineDocumentEditorBack = handleInlineDocumentEditorBack,
+                        isAddingBillingAddressInline = isAddingBillingAddressInline,
+                        inlineBillingAddressEditorId = inlineBillingAddressEditorId,
+                        onInlineBillingAddressEditorBack = handleInlineBillingAddressEditorBack,
+                        selectedBankCardId = selectedBankCardId,
+                        onClearSelectedBankCard = clearSelectedBankCardPaneItem,
+                        onEditBankCard = handleBankCardEditOpen,
+                        selectedDocumentId = selectedDocumentId,
+                        onClearSelectedDocument = clearSelectedDocumentPaneItem,
+                        onEditDocument = handleDocumentEditOpen,
+                        selectedBillingAddressId = selectedBillingAddressId,
+                        onClearSelectedBillingAddress = clearSelectedBillingAddressPaneItem,
+                        onEditBillingAddress = handleBillingAddressEditOpen,
+                        initialCategoryId = pendingInlineWalletAddStorageDefaults?.categoryId,
+                        initialStorageExplicit = pendingInlineWalletAddStorageDefaults?.explicit == true,
+                        initialKeePassDatabaseId = pendingInlineWalletAddStorageDefaults?.keepassDatabaseId,
+                        initialKeePassGroupPath = pendingInlineWalletAddStorageDefaults?.keepassGroupPath,
+                        initialMdbxDatabaseId = pendingInlineWalletAddStorageDefaults?.mdbxDatabaseId,
+                        initialMdbxFolderId = pendingInlineWalletAddStorageDefaults?.mdbxFolderId,
+                        initialBitwardenVaultId = pendingInlineWalletAddStorageDefaults?.bitwardenVaultId,
+                        initialBitwardenFolderId = pendingInlineWalletAddStorageDefaults?.bitwardenFolderId,
+                        showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                        onOpenStandaloneSettings = onNavigateToStandaloneSettings
+                    )
+                    }
+                }
+                BottomNavItem.Generator -> {
+                    GeneratorPane(
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        generatorViewModel = generatorViewModel,
+                        passwordViewModel = passwordViewModel,
+                        externalRefreshRequestKey = generatorRefreshRequestKey,
+                        onRefreshRequestConsumed = { generatorRefreshRequestKey = 0 },
+                        selectedGenerator = selectedGeneratorType,
+                        generatedValue = currentGeneratorResult,
+                        showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                        onOpenStandaloneSettings = onNavigateToStandaloneSettings
+                    )
+                }
+                BottomNavItem.Notes -> {
+                    if (activeVaultNoteState !is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Inactive) {
+                        RenderActiveVaultNote()
+                    } else {
+                    NotePane(
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        noteViewModel = noteViewModel,
+                        settingsViewModel = settingsViewModel,
+                        securityManager = securityManager,
+                        passwordViewModel = passwordViewModel,
+                        bitwardenViewModel = bitwardenViewModel,
+                        onBitwardenScopeChanged = { noteBitwardenVaultId = it },
+                        onNavigateToAddNote = handleNoteOpen,
+                        onNavigateToSearchedNote = onNavigateToSearchedNote,
+                        onSelectionModeChange = { isSelectionMode ->
+                            isNoteSelectionMode = isSelectionMode
+                        },
+                        isAddingNoteInline = isAddingNoteInline,
+                        inlineNoteEditorId = inlineNoteEditorId,
+                        onInlineNoteEditorBack = handleInlineNoteEditorBack,
+                        initialCategoryId = pendingInlineNoteAddStorageDefaults?.categoryId,
+                        initialStorageExplicit = pendingInlineNoteAddStorageDefaults?.explicit == true,
+                        initialKeePassDatabaseId = pendingInlineNoteAddStorageDefaults?.keepassDatabaseId,
+                        initialKeePassGroupPath = pendingInlineNoteAddStorageDefaults?.keepassGroupPath,
+                        initialMdbxDatabaseId = pendingInlineNoteAddStorageDefaults?.mdbxDatabaseId,
+                        initialBitwardenVaultId = pendingInlineNoteAddStorageDefaults?.bitwardenVaultId,
+                        initialBitwardenFolderId = pendingInlineNoteAddStorageDefaults?.bitwardenFolderId,
+                        showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                        onOpenStandaloneSettings = onNavigateToStandaloneSettings
+                    )
+                    }
+                }
+                BottomNavItem.Passkey -> {
+                    PasskeyPane(
+                        onScanFidoQr = onNavigateToFidoQrScan,
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        passkeyViewModel = passkeyViewModel,
+                        passwordViewModel = passwordViewModel,
+                        onNavigateToPasswordDetail = onNavigateToPasswordDetail,
+                        onNavigateToPasskeyDetail = onNavigateToPasskeyDetail,
+                        onPasskeyOpen = handlePasskeyOpen,
+                        selectedPasskey = selectedPasskey,
+                        passkeyTotalCount = passkeyTotalCount,
+                        passkeyBoundCount = passkeyBoundCount,
+                        resolvePasswordTitle = { passwordId -> passwordById[passwordId]?.title },
+                        onOpenPasswordDetail = handlePasswordDetailOpen,
+                        onUnbindPasskey = handlePasskeyUnbind,
+                        onDeletePasskey = { passkey -> pendingPasskeyDelete = passkey },
+                        showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                        onOpenStandaloneSettings = onNavigateToStandaloneSettings,
+                        onNavigateToAuthenticator = {
+                            selectedTabKey = BottomNavItem.Authenticator.key
+                        }
+                    )
+                }
+                BottomNavItem.Send -> {
+                    SendPane(
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        bitwardenViewModel = bitwardenViewModel,
+                        sendState = sendState,
+                        selectedSend = selectedSend,
+                        isAddingSendInline = isAddingSendInline,
+                        onSendClick = handleSendOpen,
+                        onInlineSendEditorBack = handleInlineSendEditorBack,
+                        onCreateSend = { vaultId, title, text, notes, password, maxAccessCount, hideEmail, hiddenText, expireInDays ->
+                            bitwardenViewModel.createTextSend(
+                                vaultId = vaultId,
+                                title = title,
+                                text = text,
+                                notes = notes,
+                                password = password,
+                                maxAccessCount = maxAccessCount,
+                                hideEmail = hideEmail,
+                                hiddenText = hiddenText,
+                                expireInDays = expireInDays
+                            )
+                        },
+                        onCreateFileSend = { vaultId, title, fileUri, fileName, notes, password, maxAccessCount, hideEmail, expireInDays ->
+                            bitwardenViewModel.createFileSend(
+                                vaultId = vaultId,
+                                title = title,
+                                fileUri = fileUri,
+                                fileName = fileName,
+                                notes = notes,
+                                password = password,
+                                maxAccessCount = maxAccessCount,
+                                hideEmail = hideEmail,
+                                expireInDays = expireInDays
+                            )
+                        },
+                        onBitwardenEvent = handleSendBitwardenEvent,
+                        showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                        onOpenStandaloneSettings = onNavigateToStandaloneSettings
+                    )
+                }
+                BottomNavItem.Steam -> {
+                    SteamScreen(
+                        showStandaloneSettingsEntry = shouldHideBottomNavigation,
+                        onOpenStandaloneSettings = onNavigateToStandaloneSettings,
+                        pendingSteamQrResult = pendingSteamQrResult,
+                        pendingSteamQrAccountId = pendingSteamQrAccountId,
+                        onConsumePendingSteamQrResult = onConsumePendingSteamQrResult,
+                        onScanSteamQrCode = onScanSteamQrCode,
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                BottomNavItem.Settings -> {
+                    SettingsTabContent(
+                        viewModel = settingsViewModel,
+                        onResetPassword = onNavigateToChangePassword,
+                        onSecurityQuestions = onNavigateToSecurityQuestion,
+                        onNavigateToMasterPasswordLocking = onNavigateToMasterPasswordLocking,
+                        onNavigateToSyncBackup = onNavigateToSyncBackup,
+                        onNavigateToAutofill = onNavigateToAutofill,
+                        onNavigateToPasskeySettings = onNavigateToPasskeySettings,
+                        onNavigateToBottomNavSettings = onNavigateToBottomNavSettings,
+                        onNavigateToColorScheme = onNavigateToColorScheme,
+                        onSecurityAnalysis = onSecurityAnalysis,
+                        onNavigateToDeveloperSettings = onNavigateToDeveloperSettings,
+                        onNavigateToPermissionManagement = onNavigateToPermissionManagement,
+                        onNavigateToOpenSourceLicenses = onNavigateToOpenSourceLicenses,
+                        onNavigateToMonicaPlus = onNavigateToMonicaPlus,
+                        onNavigateToExtensions = onNavigateToExtensions,
+                        onNavigateToPageCustomization = onNavigateToPageCustomization,
+                        onConsolidateOtp = onConsolidateOtp,
+                        isCompactWidth = isCompactWidth,
+                        wideListPaneWidth = wideListPaneWidth,
+                        onClearAllData = onClearAllData
+                    )
+                }
+            }
+            }
+            }
+            }
+            }
+
+            MainScreenSelectionBars(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp, bottom = 20.dp),
+                currentTab = currentTab,
+                cardWalletSubTab = cardWalletSubTab,
+                isPasswordSelectionMode = isPasswordSelectionMode,
+                selectedPasswordCount = selectedPasswordCount,
+                onExitPasswordSelection = onExitPasswordSelection,
+                onSelectAllPasswords = onSelectAllPasswords,
+                onFavoriteSelectedPasswords = onFavoriteSelectedPasswords,
+                onMoveToCategoryPasswords = onMoveToCategoryPasswords,
+                onManualStackPasswords = onManualStackPasswords,
+                onDeleteSelectedPasswords = onDeleteSelectedPasswords,
+                isTotpSelectionMode = isTotpSelectionMode,
+                selectedTotpCount = selectedTotpCount,
+                onExitTotpSelection = onExitTotpSelection,
+                onSelectAllTotp = onSelectAllTotp,
+                onMoveToCategoryTotp = onMoveToCategoryTotp,
+                onDeleteSelectedTotp = onDeleteSelectedTotp,
+                isBankCardSelectionMode = isBankCardSelectionMode,
+                selectedBankCardCount = selectedBankCardCount,
+                onExitBankCardSelection = onExitBankCardSelection,
+                onSelectAllBankCards = onSelectAllBankCards,
+                onFavoriteBankCards = onFavoriteBankCards,
+                onStackWalletCards = onStackWalletCards,
+                onMoveToCategoryBankCards = onMoveToCategoryBankCards,
+                onDeleteSelectedBankCards = onDeleteSelectedBankCards,
+                isDocumentSelectionMode = isDocumentSelectionMode,
+                selectedDocumentCount = selectedDocumentCount,
+                onExitDocumentSelection = onExitDocumentSelection,
+                onSelectAllDocuments = onSelectAllDocuments,
+                onMoveToCategoryDocuments = onMoveToCategoryDocuments,
+                onDeleteSelectedDocuments = onDeleteSelectedDocuments
+            )
+            // Keep the floating dock inside this Box: Modifier.align is only honored
+            // for direct children, while the Scaffold content slot ignores BoxChildData.
+            if (!shouldHideBottomNavigation) {
+                CompositionLocalProvider(LocalGlassContentBackdrop provides contentBackdrop) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp, top = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = shouldShowBitwardenSyncIndicator,
+                        enter = slideInVertically(
+                            initialOffsetY = { it / 2 },
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow
+                            )
+                        ) + fadeIn(),
+                        exit = slideOutVertically(
+                            targetOffsetY = { it / 2 },
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow
+                            )
+                        ) + fadeOut()
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .padding(bottom = 4.dp),
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        ) {
+                            LinearProgressIndicator(
+                                modifier = Modifier.fillMaxSize(),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                            )
+                        }
+                    }
+
+                    val isPowerSave = LocalPowerSavePolicy.current.isPowerSaveMode
+                    val glass = GlassTints.chrome()
+                    val pillShape = CircleShape
+
+                    NavigationBar(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (isPowerSave) {
+                                    Modifier
+                                        .clip(pillShape)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, pillShape)
+                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), pillShape)
+                                } else {
+                                    Modifier.liquidGlassSurface(
+                                        shape = pillShape,
+                                        tint = glass,
+                                        animateSheen = true,
+                                        backdrop = LocalGlassContentBackdrop.current ?: glassBackdrop
+                                    )
+                                }
+                            )
+                            // Keep selected indicators away from the capsule's rounded ends.
+                            .padding(horizontal = 10.dp),
+                        tonalElevation = 0.dp,
+                        containerColor = Color.Transparent,
+                        windowInsets = WindowInsets(0, 0, 0, 0)
+                    ) {
+                        tabs.forEach { item ->
+                            val label = stringResource(item.shortLabelRes())
+                            NavigationBarItem(
+                                icon = {
+                                    Icon(item.icon, contentDescription = label)
+                                },
+                                label = {
+                                    DockLabel(label)
+                                },
+                                selected = item.key == selectedDockTab.key,
+                                onClick = { selectedTabKey = item.key },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
+                    }
+                }
+                }
+            }
+            }
+        }
+
+    }
+
+    }
+
+    val prepareTotpAddStorageDefaults: (Long?, Long?, String?, Long?, String?, Long?, String?, Boolean) -> Unit = { categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId, bitwardenVaultId, bitwardenFolderId, explicit ->
+        if (isCompactWidth) {
+            pendingInlineTotpAddStorageDefaults = null
+            onPrepareTotpAddStorageDefaults(categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId, bitwardenVaultId, bitwardenFolderId, explicit)
+        } else {
+            pendingInlineTotpAddStorageDefaults = NewItemStorageDefaults(
+                categoryId = categoryId,
+                keepassDatabaseId = keepassDatabaseId,
+                keepassGroupPath = keepassGroupPath,
+                mdbxDatabaseId = mdbxDatabaseId,
+                mdbxFolderId = mdbxFolderId,
+                bitwardenVaultId = bitwardenVaultId,
+                bitwardenFolderId = bitwardenFolderId,
+                explicit = explicit
+            ).takeIf { it.hasAnyValue() }
+        }
+    }
+    val preparePasswordAddStorageDefaults: (Long?, Long?, String?, Long?, String?, Long?, String?, Boolean) -> Unit = { categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId, bitwardenVaultId, bitwardenFolderId, explicit ->
+        if (isCompactWidth) {
+            pendingInlinePasswordAddStorageDefaults = null
+            onPreparePasswordAddStorageDefaults(categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId, bitwardenVaultId, bitwardenFolderId, explicit)
+        } else {
+            pendingInlinePasswordAddStorageDefaults = NewItemStorageDefaults(
+                categoryId = categoryId,
+                keepassDatabaseId = keepassDatabaseId,
+                keepassGroupPath = keepassGroupPath,
+                mdbxDatabaseId = mdbxDatabaseId,
+                mdbxFolderId = mdbxFolderId,
+                bitwardenVaultId = bitwardenVaultId,
+                bitwardenFolderId = bitwardenFolderId,
+                explicit = explicit
+            ).takeIf { it.hasAnyValue() }
+        }
+    }
+    val prepareNoteAddStorageDefaults: (Long?, Long?, String?, Long?, String?, Long?, String?, Boolean) -> Unit = { categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId, bitwardenVaultId, bitwardenFolderId, explicit ->
+        if (isCompactWidth) {
+            pendingInlineNoteAddStorageDefaults = null
+            onPrepareNoteAddStorageDefaults(categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId, bitwardenVaultId, bitwardenFolderId, explicit)
+        } else {
+            pendingInlineNoteAddStorageDefaults = NewItemStorageDefaults(
+                categoryId = categoryId,
+                keepassDatabaseId = keepassDatabaseId,
+                keepassGroupPath = keepassGroupPath,
+                mdbxDatabaseId = mdbxDatabaseId,
+                mdbxFolderId = mdbxFolderId,
+                bitwardenVaultId = bitwardenVaultId,
+                bitwardenFolderId = bitwardenFolderId,
+                explicit = explicit
+            ).takeIf { it.hasAnyValue() }
+        }
+    }
+    val prepareWalletAddStorageDefaults: (Long?, Long?, String?, Long?, String?, Long?, String?, Boolean) -> Unit = { categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId, bitwardenVaultId, bitwardenFolderId, explicit ->
+        if (isCompactWidth) {
+            pendingInlineWalletAddStorageDefaults = null
+            onPrepareWalletAddStorageDefaults(categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId, bitwardenVaultId, bitwardenFolderId, explicit)
+        } else {
+            pendingInlineWalletAddStorageDefaults = NewItemStorageDefaults(
+                categoryId = categoryId,
+                keepassDatabaseId = keepassDatabaseId,
+                keepassGroupPath = keepassGroupPath,
+                mdbxDatabaseId = mdbxDatabaseId,
+                mdbxFolderId = mdbxFolderId,
+                bitwardenVaultId = bitwardenVaultId,
+                bitwardenFolderId = bitwardenFolderId,
+                explicit = explicit
+            ).takeIf { it.hasAnyValue() }
+        }
+    }
+
+    val passwordFastScrollStripProgress by passwordViewModel.fastScrollProgress.collectAsState()
+    CompositionLocalProvider(LocalGlassContentBackdrop provides contentBackdrop) {
+    MainScreenFabOverlay(
+        currentTab = currentTab,
+        isCompactWidth = isCompactWidth,
+        shouldHideBottomNavigation = shouldHideBottomNavigation,
+        wideFabHostWidth = wideFabHostWidth,
+        vaultV2HasWideDetail = vaultV2SuppressesFab,
+        appSettings = appSettings,
+        passwordHistoryPageMode = passwordHistoryPageMode,
+        onNavigateBackFromHistory = closeHistoryPage,
+        isAnySelectionMode = isAnySelectionMode,
+        isAddingPasswordInline = isAddingPasswordInline,
+        inlinePasswordEditorId = inlinePasswordEditorId,
+        selectedPasswordId = selectedPasswordId,
+        isAddingTotpInline = isAddingTotpInline,
+        selectedTotpId = selectedTotpId,
+        isAddingBankCardInline = isAddingBankCardInline,
+        inlineBankCardEditorId = inlineBankCardEditorId,
+        selectedBankCardId = selectedBankCardId,
+        isAddingDocumentInline = isAddingDocumentInline,
+        inlineDocumentEditorId = inlineDocumentEditorId,
+        selectedDocumentId = selectedDocumentId,
+        isAddingBillingAddressInline = isAddingBillingAddressInline,
+        inlineBillingAddressEditorId = inlineBillingAddressEditorId,
+        selectedBillingAddressId = selectedBillingAddressId,
+        isAddingNoteInline = isAddingNoteInline,
+        inlineNoteEditorId = inlineNoteEditorId,
+        isAddingSendInline = isAddingSendInline,
+        hasSelectedSend = selectedSend != null,
+        isFabVisible = isFabVisible &&
+            !activeVaultHasDetailOrEditing &&
+            (activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Inactive ||
+                (activeVaultReadState is takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active &&
+                    !(activeVaultReadState as takagi.ru.monica.keepass.ActiveVaultHomeReadState.Active).readOnly)),
+        isFabExpanded = isFabExpanded,
+        onFabExpandedChange = { expanded -> isFabExpanded = expanded },
+        fastScrollStripVisible = isFastScrollStripVisible,
+        onFastScrollStripVisibleChange = { visible -> isFastScrollStripVisible = visible },
+        fastScrollStripProgress = {
+            if (currentTab == BottomNavItem.VaultV2) {
+                vaultV2PaneState.fastScrollProgress
+            } else {
+                passwordFastScrollStripProgress
+            }
+        },
+        onFastScrollProgressChange = if (currentTab == BottomNavItem.VaultV2) {
+            vaultV2PaneState::requestFastScroll
+        } else {
+            passwordViewModel::requestFastScroll
+        },
+        fastScrollIndicatorLabel = {
+            if (currentTab == BottomNavItem.VaultV2) vaultV2PaneState.fastScrollIndicatorLabel else null
+        },
+        vaultV2FastScrollbarInteracting =
+            currentTab == BottomNavItem.VaultV2 && vaultV2PaneState.isFastScrollbarInteracting,
+        passwordListShowBackToTop = if (currentTab == BottomNavItem.VaultV2) {
+            vaultV2PaneState.showBackToTop
+        } else {
+            passwordListShowBackToTop
+        },
+        onBackToTop = {
+            if (currentTab == BottomNavItem.VaultV2) {
+                vaultV2PaneState.requestScrollToTop()
+            } else {
+                passwordScrollToTopRequestKey++
+            }
+        },
+        quickAccessEnabled =
+            (currentTab == BottomNavItem.Passwords || currentTab == BottomNavItem.VaultV2) &&
+                appSettings.passwordListQuickAccessEnabled,
+        showPasswordQuickAccessSheet = showPasswordQuickAccessSheet,
+        onShowPasswordQuickAccessSheetChange = { showPasswordQuickAccessSheet = it },
+        recentOpenedPasswords = recentOpenedPasswords,
+        frequentOpenedPasswords = frequentOpenedPasswords,
+        onOpenPasswordFromQuickAccess = handlePasswordDetailOpen,
+        onNavigateToPasskey = {
+            selectedTabKey = BottomNavItem.Passkey.key
+        },
+        cardWalletSubTab = cardWalletSubTab,
+        onPasswordAddOpen = handlePasswordAddOpen,
+        onTotpAddOpen = handleTotpAddOpen,
+        onBankCardAddOpen = handleBankCardAddOpen,
+        onWalletAddOpen = handleWalletAddOpen,
+        onNavigateToWalletAdd = onNavigateToWalletAdd,
+        onCreateVaultFolder = vaultV2PaneState::requestCreateFolderDialog,
+        allowVaultFolderCreation = currentTab == BottomNavItem.VaultV2 &&
+            vaultV2PaneState.storageFilterType != takagi.ru.monica.ui.vaultv2.VAULT_V2_STORAGE_FILTER_ALL,
+        passwordNewItemDefaults = passwordNewItemDefaults,
+        onPreparePasswordAddStorageDefaults = preparePasswordAddStorageDefaults,
+        onPrepareTotpAddStorageDefaults = prepareTotpAddStorageDefaults,
+        onPrepareNoteAddStorageDefaults = prepareNoteAddStorageDefaults,
+        onPrepareWalletAddStorageDefaults = prepareWalletAddStorageDefaults,
+        onNoteAddOpen = { handleNoteOpen(null) },
+        onSendAddOpen = handleSendAddOpen,
+        onGeneratorRefresh = { generatorRefreshRequestKey++ },
+        passwordViewModel = passwordViewModel,
+        totpViewModel = totpViewModel,
+        bankCardViewModel = bankCardViewModel,
+        localKeePassViewModel = localKeePassViewModel,
+        totpNewItemDefaults = totpNewItemDefaults,
+        onNavigateToQuickTotpScan = onNavigateToQuickTotpScan,
+        pendingPasswordAuthenticatorQrResult = pendingPasswordAuthenticatorQrResult,
+        onConsumePendingPasswordAuthenticatorQrResult =
+            onConsumePendingPasswordAuthenticatorQrResult,
+        onScanPasswordAuthenticatorQrCode = onScanPasswordAuthenticatorQrCode,
+        walletUnifiedAddType = walletUnifiedAddType,
+        onWalletUnifiedAddTypeChange = { walletUnifiedAddType = it },
+        documentViewModel = documentViewModel,
+        walletAddSaveableStateHolder = walletAddSaveableStateHolder,
+        noteViewModel = noteViewModel,
+        sendState = sendState,
+        bitwardenViewModel = bitwardenViewModel,
+        onNavigateToAddWifi = onNavigateToAddWifi,
+        onNavigateToAddSshKey = onNavigateToAddSshKey
+    )
+    }
+
+    val navBarInsetBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val compactBottomOffset = 88.dp + navBarInsetBottom
+    val hintModifier = if (isCompactWidth) {
+        Modifier
+            .align(Alignment.BottomStart)
+            .padding(start = 16.dp, bottom = compactBottomOffset + 28.dp)
+            .zIndex(4f)
+    } else {
+        Modifier
+            .align(Alignment.BottomStart)
+            .padding(start = wideFabHostWidth + 16.dp, bottom = 24.dp + 12.dp)
+            .zIndex(4f)
+    }
+    val statusHintContainerColor = when (currentTab) {
+        BottomNavItem.CardWallet -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.primaryContainer
+    }
+    val statusHintTextColor = when (currentTab) {
+        BottomNavItem.CardWallet -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.onPrimaryContainer
+    }
+    Column(
+        modifier = hintModifier.animateContentSize(
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        ),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        SyncMiniHintBubble(
+            visible = syncHintVisible,
+            text = stringResource(bottomStatusUiState?.messageRes ?: R.string.sync_status_syncing_short),
+            containerColor = statusHintContainerColor,
+            textColor = statusHintTextColor
+        )
+
+        activeMiniHints.forEach { hint ->
+            val hintVisible = hint.id !in dismissingHintIds
+            CustomMiniHintBubble(
+                visible = hintVisible,
+                hint = hint,
+                containerColor = statusHintContainerColor,
+                textColor = statusHintTextColor
+            )
+        }
+    }
+    } // End Outer Box
+    }
+
+    takagi.ru.monica.ui.components.StartupSearchProvider(
+        enabled = appSettings.autoFocusSearchOnStartup,
+        settingsLoaded = settingsLoaded,
+        tabKey = currentTab.key,
+    ) {
+        WalletStackOverlayHost {
+            RenderMainSurface()
+        }
+    }
+
+    if (pendingPasskeyDelete != null) {
+        val passkey = pendingPasskeyDelete!!
+        AlertDialog(
+            onDismissRequest = { pendingPasskeyDelete = null },
+            title = { Text(stringResource(R.string.passkey_delete_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.passkey_delete_message,
+                        passkey.rpName.ifBlank { passkey.rpId },
+                        passkey.userName.ifBlank { "-" }
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = confirmPasskeyDelete) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingPasskeyDelete = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
+}
+
+@Composable
+private fun MainScreenTabResetEffects(
+    currentTab: BottomNavItem,
+    isCompactWidth: Boolean,
+    cardWalletSubTab: CardWalletTab,
+    passwordHistoryPageMode: PasswordHistoryPageMode,
+    onResetPasswordPane: () -> Unit,
+    onHideBackToTop: () -> Unit,
+    onResetTotpPane: () -> Unit,
+    onResetCardWalletPaneAll: () -> Unit,
+    onResetCardWalletDocumentPane: () -> Unit,
+    onResetCardWalletBankCardPane: () -> Unit,
+    onResetCardWalletBillingAddressPane: () -> Unit,
+    onSyncWalletUnifiedAddType: (CardWalletTab) -> Unit,
+    onResetNotePane: () -> Unit,
+    onResetPasskeyPane: () -> Unit,
+    onResetSendPane: () -> Unit,
+) {
+    // Each effect owns one tab domain reset. Keep them split to avoid hidden coupling.
+    LaunchedEffect(currentTab.key) {
+        if (currentTab != BottomNavItem.Passwords && currentTab != BottomNavItem.VaultV2) {
+            onHideBackToTop()
+        }
+    }
+
+    LaunchedEffect(currentTab.key) {
+        if (currentTab != BottomNavItem.Passwords && currentTab != BottomNavItem.VaultV2) {
+            onResetPasswordPane()
+        }
+    }
+    LaunchedEffect(currentTab.key) {
+        if (currentTab != BottomNavItem.Authenticator && currentTab != BottomNavItem.Passkey && currentTab != BottomNavItem.VaultV2) {
+            onResetTotpPane()
+        }
+    }
+    LaunchedEffect(currentTab.key, cardWalletSubTab) {
+        if (currentTab != BottomNavItem.CardWallet && currentTab != BottomNavItem.VaultV2) {
+            onResetCardWalletPaneAll()
+        } else if (currentTab == BottomNavItem.CardWallet) {
+            when (cardWalletSubTab) {
+                CardWalletTab.BANK_CARDS -> {
+                    onResetCardWalletDocumentPane()
+                    onResetCardWalletBillingAddressPane()
+                }
+                CardWalletTab.MEMBERSHIP_CARDS, CardWalletTab.REWARDS_CARDS, CardWalletTab.TRAVEL_PASSES,
+                CardWalletTab.DOCUMENTS -> {
+                    onResetCardWalletBankCardPane()
+                    onResetCardWalletBillingAddressPane()
+                }
+                CardWalletTab.BILLING_ADDRESSES -> {
+                    onResetCardWalletBankCardPane()
+                    onResetCardWalletDocumentPane()
+                }
+                CardWalletTab.ALL -> Unit
+            }
+        }
+    }
+    LaunchedEffect(currentTab.key) {
+        if (currentTab != BottomNavItem.Notes && currentTab != BottomNavItem.VaultV2) {
+            onResetNotePane()
+        }
+    }
+    LaunchedEffect(currentTab.key) {
+        if (currentTab != BottomNavItem.Authenticator && currentTab != BottomNavItem.Passkey && currentTab != BottomNavItem.VaultV2) {
+            onResetPasskeyPane()
+        }
+    }
+    LaunchedEffect(currentTab.key) {
+        if (currentTab != BottomNavItem.Send && currentTab != BottomNavItem.VaultV2) {
+            onResetSendPane()
+        }
+    }
+
+
+    LaunchedEffect(cardWalletSubTab) {
+        if (
+            cardWalletSubTab == CardWalletTab.BANK_CARDS ||
+            cardWalletSubTab == CardWalletTab.DOCUMENTS ||
+            cardWalletSubTab == CardWalletTab.BILLING_ADDRESSES ||
+            cardWalletSubTab in setOf(CardWalletTab.MEMBERSHIP_CARDS, CardWalletTab.REWARDS_CARDS, CardWalletTab.TRAVEL_PASSES)
+        ) {
+            onSyncWalletUnifiedAddType(cardWalletSubTab)
+        }
+    }
+}

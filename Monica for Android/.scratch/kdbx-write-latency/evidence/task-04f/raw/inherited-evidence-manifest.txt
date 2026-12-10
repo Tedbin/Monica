@@ -1,0 +1,20 @@
+TASK-04F inherited physical evidence (not re-run because adb smartsocket was unavailable)
+
+Device: R52N80SAVVT / SM-X810 / arm64-v8a / Android 16 API 36 / ro.kernel.qemu=0
+
+TASK-04D physical instrumentation and AndroidRuntime evidence:
+- ../task-04d/raw/task04d-retuning-success-adb.txt (OK)
+- ../task-04d/raw/task04d-retuning-success-androidruntime.log (no FATAL EXCEPTION)
+- ../task-04d/raw/task04d-failure-paths-adb.txt (OK)
+- ../task-04d/raw/task04d-failure-paths-androidruntime.log (no FATAL EXCEPTION)
+- ../task-04d/raw/task04d-recovery-seed-adb.txt (OK)
+- ../task-04d/raw/task04d-recovery-seed-androidruntime.log (no FATAL EXCEPTION)
+- ../task-04d/raw/task04d-recovery-verify-adb.txt (OK)
+- ../task-04d/raw/task04d-recovery-verify-androidruntime.log (no FATAL EXCEPTION)
+
+TASK-04E physical instrumentation report and external failure logs:
+- ../task-04e/REPORT.md (OK (4 tests), K2PA/KeePassDX corpus)
+- ../task-04e/raw/k2pa-secret-ad-failure.log (expected advanced/non-portable failure)
+- ../task-04e/raw/keepassdx-secret-ad-failure.log (expected advanced/non-portable failure)
+
+TASK-04F live SAF/provider and WebDAV/OneDrive account runs were not claimed.

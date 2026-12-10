@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <service android:name="takagi.ru.monica.bitwarden.BitwardenRemarkProcessService"
+            android:exported="false" android:process=":ime" />
+        <service android:name="takagi.ru.monica.security.LocalKdfProcessTestService"
+            android:exported="false" android:process=":ime" />
+        <activity android:name="takagi.ru.monica.suggestions.CommonInfoTestActivity" android:exported="false" />
+        <activity android:name="takagi.ru.monica.credentialexchange.CxfImportTestActivity" android:exported="false" />
+        <activity android:name="takagi.ru.monica.ui.screens.DefaultManagerTestActivity" android:exported="false" />
+        <activity android:name="takagi.ru.monica.utils.BiometricPromptTestActivity" android:exported="false" />
+        <activity
+            android:name="takagi.ru.monica.ui.screens.MdbxSyncOptionsTestActivity"
+            android:exported="false" />
+        <activity
+            android:name="takagi.ru.monica.localization.LocaleTestActivity"
+            android:exported="false" />
+        <!-- KDX-06-A debug-only read-only active-vault surface host. -->
+        <activity
+            android:name="takagi.ru.monica.keepass.kdx06a.Kdx06aHostActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Monica" />
+        <!--
+          KDX-04-C cross-process acceptance client. Debug-only: it lets the
+          instrumentation test bind into the :ime process while the production
+          service keeps an exact "package:ime" caller allowlist.
+        -->
+        <service
+            android:name="takagi.ru.monica.kdx04c.Kdx04cClientService"
+            android:exported="false"
+            android:process=":ime" />
+        <!--
+          Work around emulator/runtime crashes in ProfileInstaller profile saving
+          that currently surface around generated Compose / Kotlin serialization
+          classes. Keep release behavior intact and disable only the debug-side
+          ProfileInstaller startup path; ART/JIT remains enabled for usable debug
+          performance.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+                tools:node="remove" />
+        </provider>
+
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:node="remove" />
+    </application>
+</manifest>

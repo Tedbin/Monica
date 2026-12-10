@@ -1,0 +1,73 @@
+name: Rust Core
+
+on:
+  pull_request:
+    paths:
+      - "Monica for Android/rust-core/**"
+      - "Monica for Android/rust-crypto/**"
+      - "Monica for Android/rust-jni/**"
+      - "Monica for Android/rust-lan-sync/**"
+      - ".github/workflows/Rust-Core.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "Monica for Android/rust-core/**"
+      - "Monica for Android/rust-crypto/**"
+      - "Monica for Android/rust-jni/**"
+      - "Monica for Android/rust-lan-sync/**"
+      - ".github/workflows/Rust-Core.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "Monica for Android"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - name: Check core formatting
+        run: cargo fmt --manifest-path rust-core/Cargo.toml --all -- --check
+
+      - name: Run core Clippy
+        run: cargo clippy --manifest-path rust-core/Cargo.toml --all-targets --all-features -- -D warnings
+
+      - name: Run core tests
+        run: cargo test --manifest-path rust-core/Cargo.toml --all-targets --all-features
+
+      - name: Check crypto formatting
+        run: cargo fmt --manifest-path rust-crypto/Cargo.toml --all -- --check
+
+      - name: Run crypto Clippy
+        run: cargo clippy --manifest-path rust-crypto/Cargo.toml --all-targets --all-features -- -D warnings
+
+      - name: Run crypto tests
+        run: cargo test --manifest-path rust-crypto/Cargo.toml --all-targets --all-features
+
+      - name: Check JNI formatting
+        run: cargo fmt --manifest-path rust-jni/Cargo.toml --all -- --check
+
+      - name: Check LAN transport formatting
+        run: cargo fmt --manifest-path rust-lan-sync/Cargo.toml --all -- --check
+
+      - name: Run LAN transport Clippy
+        run: cargo clippy --manifest-path rust-lan-sync/Cargo.toml --all-targets --all-features -- -D warnings
+
+      - name: Run LAN transport tests
+        run: cargo test --manifest-path rust-lan-sync/Cargo.toml --all-targets --all-features
+
+      - name: Run JNI Clippy
+        run: cargo clippy --manifest-path rust-jni/Cargo.toml --all-targets --all-features -- -D warnings
+
+      - name: Run JNI tests
+        run: cargo test --manifest-path rust-jni/Cargo.toml --all-targets --all-features

@@ -1,0 +1,3 @@
+id  name        filePath                                                                                  storage_location  source_type         entry_count  kdbx_major_version  cipher_algorithm  kdf_algorithm  last_accessed_at
+--  ----------  ----------------------------------------------------------------------------------------  ----------------  ------------------  -----------  ------------------  ----------------  -------------  ----------------
+29  acceptance  content://takagi.ru.monica.test.saf-documents/document/task05-saf-root%2Facceptance.kdbx  EXTERNAL          LOCAL_DOCUMENT_URI  1            4                   AES               AES_KDF        1790697660050

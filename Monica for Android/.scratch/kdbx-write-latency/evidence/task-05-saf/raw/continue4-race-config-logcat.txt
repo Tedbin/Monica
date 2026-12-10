@@ -1,0 +1,4 @@
+--------- beginning of main
+09-30 02:07:05.072 11983 19492 I Task05SafProvider: CONFIG mode=block-write
+09-30 02:07:05.073 11983 19492 I Task05SafFixture: CONFIGURED mode=block-write document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx
+09-30 02:07:05.073 11983 19492 I Task05SafFixture: CONTROL_SUCCESS mode=block-write

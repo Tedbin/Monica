@@ -1,0 +1,5 @@
+--- android install app ---
+Standard Install: Sent 69.19 MB (1 APK)
+--- adb install test ---
+Performing Streamed Install
+Success

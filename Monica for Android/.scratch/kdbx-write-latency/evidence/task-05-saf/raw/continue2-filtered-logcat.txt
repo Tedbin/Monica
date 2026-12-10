@@ -1,0 +1,36 @@
+--------- beginning of main
+09-29 21:12:45.262  4447  4447 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-29 21:12:45.274  4447  4447 I AndroidRuntime: Using default boot image
+09-29 21:12:45.274  4447  4447 I AndroidRuntime: Leaving lock profiling enabled
+09-29 21:12:45.275  4447  4447 D AndroidRuntime: addProductProperty not brand or 7
+09-29 21:12:45.461  4447  4447 D AndroidRuntime: Calling main entry com.android.cli.installer.device.DeviceInstaller
+09-29 21:12:45.550  4447  4447 I AndroidRuntime: VM exiting with result code 0.
+09-29 21:12:50.263  4674  4674 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-29 21:12:50.266  4674  4674 I AndroidRuntime: Using default boot image
+09-29 21:12:50.266  4674  4674 I AndroidRuntime: Leaving lock profiling enabled
+09-29 21:12:50.267  4674  4674 D AndroidRuntime: addProductProperty not brand or 7
+09-29 21:12:50.357  4674  4674 D AndroidRuntime: Calling main entry com.android.cli.installer.device.DeviceInstaller
+09-29 21:12:50.396  4674  4674 I AndroidRuntime: VM exiting with result code 0.
+09-29 21:22:51.634  5263  5263 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-29 21:22:51.638  5263  5263 I AndroidRuntime: Using default boot image
+09-29 21:22:51.638  5263  5263 I AndroidRuntime: Leaving lock profiling enabled
+09-29 21:22:51.638  5263  5263 D AndroidRuntime: addProductProperty not brand or 7
+09-29 21:22:51.739  5263  5263 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+09-29 21:22:51.931  5263  5263 I AndroidRuntime: VM exiting with result code 0.
+09-29 21:23:20.538  6280  6280 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-29 21:23:20.547  6280  6280 I AndroidRuntime: Using default boot image
+09-29 21:23:20.547  6280  6280 I AndroidRuntime: Leaving lock profiling enabled
+09-29 21:23:20.547  6280  6280 D AndroidRuntime: addProductProperty not brand or 7
+09-29 21:23:20.667  6280  6280 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+09-29 21:25:21.012  6280  6280 I AndroidRuntime: VM exiting with result code 0.
+09-29 21:26:15.707  6563  6563 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-29 21:26:15.710  6563  6563 I AndroidRuntime: Using default boot image
+09-29 21:26:15.710  6563  6563 I AndroidRuntime: Leaving lock profiling enabled
+09-29 21:26:15.711  6563  6563 D AndroidRuntime: addProductProperty not brand or 7
+09-29 21:26:15.812  6563  6563 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+09-29 21:28:16.146  6563  6563 I AndroidRuntime: VM exiting with result code 0.
+09-29 21:29:53.910  6682  6682 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-29 21:29:53.913  6682  6682 I AndroidRuntime: Using default boot image
+09-29 21:29:53.913  6682  6682 I AndroidRuntime: Leaving lock profiling enabled
+09-29 21:29:53.914  6682  6682 D AndroidRuntime: addProductProperty not brand or 7
+09-29 21:29:54.008  6682  6682 D AndroidRuntime: Calling main entry com.android.commands.am.Am

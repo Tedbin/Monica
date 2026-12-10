@@ -1,0 +1,3 @@
+cleanup command: adb -s R52N80SAVVT shell rm -f /data/local/tmp/task05-saf-race-source.kdbx /data/local/tmp/task05-saf-provider-restore.kdbx
+ls: /data/local/tmp/task05-saf-race-source.kdbx: No such file or directory
+ls: /data/local/tmp/task05-saf-provider-restore.kdbx: No such file or directory

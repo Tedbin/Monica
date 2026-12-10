@@ -1,0 +1,3 @@
+10-23 00:46:04.297 D/MonicaAuthGate( 7026): Startup requires authentication via authentication_required
+10-23 00:46:05.246 D/MonicaAuthGate( 7026): ON_START navigating to auth via authentication_required
+10-23 00:46:05.247 D/MonicaAuthGate( 7026): ON_START navigating to auth via authentication_required

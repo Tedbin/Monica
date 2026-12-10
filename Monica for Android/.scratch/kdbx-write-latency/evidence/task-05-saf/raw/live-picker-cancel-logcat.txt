@@ -1,0 +1,13 @@
+--------- beginning of main
+09-29 08:18:38.223 16794 16794 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-29 08:18:38.227 16794 16794 I AndroidRuntime: Using default boot image
+09-29 08:18:38.227 16794 16794 I AndroidRuntime: Leaving lock profiling enabled
+09-29 08:18:38.227 16794 16794 D AndroidRuntime: addProductProperty not brand or 7
+09-29 08:18:38.343 16794 16794 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+09-29 08:18:39.496 16794 16794 D AndroidRuntime: Shutting down VM
+09-29 08:19:05.782 16843 16843 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-29 08:19:05.786 16843 16843 I AndroidRuntime: Using default boot image
+09-29 08:19:05.786 16843 16843 I AndroidRuntime: Leaving lock profiling enabled
+09-29 08:19:05.787 16843 16843 D AndroidRuntime: addProductProperty not brand or 7
+09-29 08:19:05.892 16843 16843 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+09-29 08:19:07.177 16843 16843 D AndroidRuntime: Shutting down VM

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timeline_display_content_summary">内容摘要</string>
+    <string name="timeline_display_deleted_state">删除状态</string>
+    <string name="timeline_display_metadata">元数据</string>
+    <string name="mdbx_message_no_objects">没有对象变更</string>
+    <string name="mdbx_message_no_fields">没有字段变更</string>
+    <string name="mdbx_message_object_preview">%1$s 等 %2$d 个对象</string>
+    <string name="mdbx_message_field_preview">%1$s 等 %2$d 项</string>
+    <string name="mdbx_message_folder_exists">MDBX 文件夹已存在：%1$s</string>
+</resources>

@@ -1,0 +1,107 @@
+> Task :kotpass:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :kotpass:compileKotlin UP-TO-DATE
+> Task :kotpass:compileJava NO-SOURCE
+> Task :kotpass:processResources NO-SOURCE
+> Task :kotpass:classes UP-TO-DATE
+> Task :kotpass:jar UP-TO-DATE
+> Task :app:buildRustJni UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:compileDebugAidl UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig
+> Task :mdbx-engine:preBuild UP-TO-DATE
+> Task :mdbx-engine:preDebugBuild UP-TO-DATE
+> Task :mdbx-engine:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :mdbx-engine:generateDebugResValues UP-TO-DATE
+> Task :mdbx-engine:generateDebugResources UP-TO-DATE
+> Task :mdbx-engine:packageDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :mdbx-engine:extractDeepLinksDebug UP-TO-DATE
+> Task :mdbx-engine:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :mdbx-engine:compileDebugLibraryResources UP-TO-DATE
+> Task :mdbx-engine:parseDebugLocalResources UP-TO-DATE
+> Task :mdbx-engine:generateDebugRFile UP-TO-DATE
+> Task :mdbx-engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :mdbx-engine:compileDebugKotlin UP-TO-DATE
+> Task :mdbx-engine:javaPreCompileDebug UP-TO-DATE
+> Task :mdbx-engine:compileDebugJavaWithJavac NO-SOURCE
+> Task :mdbx-engine:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :mdbx-engine:mergeDebugShaders UP-TO-DATE
+> Task :mdbx-engine:compileDebugShaders NO-SOURCE
+> Task :mdbx-engine:generateDebugAssets UP-TO-DATE
+> Task :mdbx-engine:packageDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :mdbx-engine:processDebugJavaRes UP-TO-DATE
+> Task :mdbx-engine:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:processDebugManifestForPackage
+> Task :mdbx-engine:generateDebugUnitTestStubRFile
+> Task :mdbx-engine:javaPreCompileDebugUnitTest
+> Task :mdbx-engine:compileDebugUnitTestKotlin NO-SOURCE
+> Task :mdbx-engine:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :mdbx-engine:processDebugUnitTestJavaRes NO-SOURCE
+> Task :mdbx-engine:bundleLibRuntimeToJarDebug
+> Task :mdbx-engine:testDebugUnitTest NO-SOURCE
+warn: removing resource takagi.ru.monica:string/storage_picker_edit_multi_append_hint without required default value.
+
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:kspDebugKotlin
+
+> Task :app:compileDebugKotlin
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/DeveloperSettingsScreen.kt:196:43 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:867:48 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:1993:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2008:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2023:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2038:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2053:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2484:48 'val Icons.Filled.Note: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Note.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2819:57 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:3011:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kspDebugUnitTestKotlin
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/attachments/crypto/BitwardenAttachmentKeyResolverTest.kt:111:30 Redundant creation of Json format. Creating instances for each usage can be slow.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/localization/NyaResourceCoverageTest.kt:47:20 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/localization/PolishResourceCoverageTest.kt:71:20 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/repository/MdbxKeyPayloadTest.kt:54:31 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/security/DeveloperVerificationIntegrationGuardTest.kt:9:37 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/service/AccessibilityCredentialFillTest.kt:36:38 'static fun obtain(p0: View!): AccessibilityNodeInfo!' is deprecated. Deprecated in Java.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/service/AccessibilityCredentialFillTest.kt:44:42 'static fun obtain(p0: View!): AccessibilityNodeInfo!' is deprecated. Deprecated in Java.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/service/AccessibilityCredentialFillTest.kt:140:43 'static fun obtain(): AccessibilityNodeInfo!' is deprecated. Deprecated in Java.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/service/AccessibilityCredentialFillTest.kt:174:46 'static fun obtain(p0: View!): AccessibilityNodeInfo!' is deprecated. Deprecated in Java.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/service/AccessibilityCredentialFillTest.kt:193:46 'static fun obtain(p0: View!): AccessibilityNodeInfo!' is deprecated. Deprecated in Java.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/steam/SteamMiniProfileBackgroundTest.kt:83:25 'fun createTempDir(prefix: String = ..., suffix: String? = ..., directory: File? = ...): File' is deprecated. Avoid creating temporary directories in the default temp location with this function due to too wide permissions on the newly created directory. Use kotlin.io.path.createTempDirectory instead.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/ui/vaultv2/VaultV2CleanInstallReproTest.kt:23:27 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/utils/MdbxSyncSidecarStoreTest.kt:14:20 'fun createTempDir(prefix: String = ..., suffix: String? = ..., directory: File? = ...): File' is deprecated. Avoid creating temporary directories in the default temp location with this function due to too wide permissions on the newly created directory. Use kotlin.io.path.createTempDirectory instead.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/test/java/takagi/ru/monica/utils/MdbxSyncSidecarStoreTest.kt:51:20 'fun createTempDir(prefix: String = ..., suffix: String? = ..., directory: File? = ...): File' is deprecated. Avoid creating temporary directories in the default temp location with this function due to too wide permissions on the newly created directory. Use kotlin.io.path.createTempDirectory instead.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 30s
+52 actionable tasks: 21 executed, 31 up-to-date

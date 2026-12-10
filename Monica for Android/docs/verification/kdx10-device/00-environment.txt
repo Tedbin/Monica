@@ -1,0 +1,53 @@
+KDX-10-A device verification environment (2026-10-24, local time)
+
+Baseline
+  branch: no-bitwarden
+  HEAD: 8597487f (KDX-09 feat+docs)
+  working tree: uncommitted KDX-10-A changes (see final commit hashes in the implementation doc)
+
+Device
+  serial: emulator-5554
+  model: sdk_gphone16k_x86_64
+  ABI: x86_64 with arm64-v8a native bridge (libndk_translation.so)
+  API: 37 (Android 17)
+  fingerprint: google/sdk_gphone16k_x86_64/emu64xa16k:17/CP41.260828.004.A7/16296984:user/dev-keys
+
+Fallback reason
+  emulator-5556 was not attached; emulator-5554 was used instead.
+  The device was unlocked with the local test PIN (not recorded here) and kept awake with
+  `svc power stayon true` and `screen_off_timeout=1800000`.
+
+Build and install
+  ./gradlew compileDebugKotlin
+  ./gradlew assembleDebug
+  ./gradlew assembleDebugAndroidTest
+  APK: app/build/outputs/apk/debug/Monica-Android-arm64-v8a-1.0.320-26102412-03.APK
+  Test APK: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+  App version on device: 1.0.320-26102412-03 (versionCode 12)
+
+Test commands
+  # KDX-10 real :ime (main-process lock + panel end)
+  adb -s emulator-5554 shell am instrument -w -r \
+    -e class takagi.ru.monica.ime.Kdx10RealImeMainLockDeviceTest \
+    takagi.ru.monica.test/androidx.test.runner.AndroidJUnitRunner
+
+  # KDX-04-E real IME regression (Covers real unlock, on-demand fill, panel switch/screen-off)
+  adb -s emulator-5554 shell am instrument -w -r \
+    -e class takagi.ru.monica.ime.Kdx04eRealImePasswordDeviceTest,takagi.ru.monica.ime.Kdx04eRealImePanelDeviceTest \
+    takagi.ru.monica.test/androidx.test.runner.AndroidJUnitRunner
+
+  # Process death / restart (test APK must be built with the runner in :ime)
+  ./gradlew assembleDebugAndroidTest -Pkdx04e5TargetProcesses=takagi.ru.monica:ime
+  adb -s emulator-5554 shell am instrument -w -r \
+    -e class takagi.ru.monica.keepass.kdx04.Kdx04e5ImeProcessDeathDeviceTest \
+    takagi.ru.monica.test/androidx.test.runner.AndroidJUnitRunner
+
+Notes
+  - All credentials used on the device are fictional: the KDX-10 fixture master password
+    and the local test-screen PIN known to the operator. No real user vault or secret was used.
+  - `uiautomator dump` on this emulator exposes the foreground Activity window but not the
+    IME window. IME panel states are therefore evidenced by screenshots; the unlock Activity
+    and main-lock state also have accessibility XML (`unlock-prompt.xml`, `fresh-grant.xml`,
+    `unlocked-list-accessibility.xml`).
+  - FATAL check after the clean final run: 0 app-process FATALs, 0 total FATALs
+    (`fatal-check.txt`).

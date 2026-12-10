@@ -1,0 +1,6 @@
+Continuation observation (device UI)
+Monica launched to a black frame. No AndroidRuntime FATAL EXCEPTION was observed for that launch.
+android layout failed because the CLI instrumentation server could not communicate with the device.
+uiautomator dump failed because UiAutomationService was already registered.
+The device was rebooted to clear the stale automation state; it did not return to ADB afterward.
+This file records the observation and is not picker or write-transaction evidence.

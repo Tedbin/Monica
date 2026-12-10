@@ -1,0 +1,12 @@
+KDX-11-B device evidence
+Date: 2026-10-24
+Workspace: /home/zyj/ClaudeProject/Monica/Monica for Android
+Branch: no-bitwarden
+Base HEAD: d76321d3 (verification ran on uncommitted KDX-11-B changes)
+Device: emulator-5554 (sdk_gphone16k_x86_64, Android 17 / API 37)
+APK: app/build/outputs/apk/debug/Monica-Android-arm64-v8a-1.0.320-26102412-09.APK
+APK SHA-256: 4210fc23b5451cec076d859b09897272d04230790f0066a549aa9ac2838a4e93
+Test APK: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+Runner: takagi.ru.monica.test/androidx.test.runner.AndroidJUnitRunner
+Credentials: fictional fixture only (kdx04/password.kdbx password "kdx02-password-fixture")
+Room/passkey configuration changes: none

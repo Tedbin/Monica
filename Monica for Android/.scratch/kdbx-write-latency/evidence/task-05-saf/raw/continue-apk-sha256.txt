@@ -1,0 +1,3 @@
+Git SHA: 7d074175136cee845da1779ea52c53abc7dbb016
+ef5e76e9ad67462febf0258214d1dd808084557c0fc94d01a71004ba44f01ea9  app/build/outputs/apk/debug/Monica-Android-arm64-v8a-1.0.314-26092812-02.APK
+e0bdc0c30da781021651366fa0600f7cc18667d78bb4fb7c11373fe5ba6d2098  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk

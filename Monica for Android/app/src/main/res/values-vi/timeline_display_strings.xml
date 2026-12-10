@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timeline_display_content_summary">Tóm tắt nội dung</string>
+    <string name="timeline_display_deleted_state">Trạng thái xóa</string>
+    <string name="timeline_display_metadata">Siêu dữ liệu</string>
+    <string name="mdbx_message_no_objects">Không có thay đổi đối tượng</string>
+    <string name="mdbx_message_no_fields">Không có thay đổi trường</string>
+    <string name="mdbx_message_object_preview">%1$s … (%2$d đối tượng)</string>
+    <string name="mdbx_message_field_preview">%1$s … (%2$d trường)</string>
+    <string name="mdbx_message_folder_exists">Đã có thư mục MDBX tên %1$s</string>
+</resources>

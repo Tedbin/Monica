@@ -1,0 +1,9 @@
+recoverable_intents
+-------------------
+0
+pending_projection
+------------------
+0
+pending_remote
+--------------
+0

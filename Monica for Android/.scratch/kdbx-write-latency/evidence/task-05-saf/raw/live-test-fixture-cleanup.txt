@@ -1,0 +1,7 @@
+package:/data/app/~~vHhuBrEhy_hmakoeq89A8Q==/takagi.ru.monica.test-MwDMiA3TFIw43ccE2huZ7g==/base.apk
+Success
+temporary files after cleanup:
+ls: /data/local/tmp/task05-saf-fixture.kdbx: No such file or directory
+ls: /data/local/tmp/task05-restore-recovery.kdbx: No such file or directory
+target package remains:
+package:/data/app/~~zQmb51VRv_Y7wVWXnHsaUw==/takagi.ru.monica-hEi7E39nApy2AANG_VDDQA==/base.apk

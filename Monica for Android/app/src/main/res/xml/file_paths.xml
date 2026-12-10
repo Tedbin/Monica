@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 缓存目录,用于临时拍照与日志分享 -->
+    <cache-path name="shared_temp" path="temp_share/" />
+
+    <!-- 活动库附件临时预览（租约绑定、锁定即粉碎；旧 attachment_preview 目录不再对外暴露） -->
+    <cache-path name="vault_transient_previews" path="vault_transient_previews/" />
+
+    <!-- 更新引导下载的 APK，供系统安装器读取 -->
+    <cache-path name="update_apk" path="update_apk/" />
+
+    <!-- 内部存储,用于加密图片 -->
+    <files-path name="secure_images" path="secure_images/" />
+</paths>

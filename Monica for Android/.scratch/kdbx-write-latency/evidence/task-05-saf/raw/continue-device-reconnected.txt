@@ -1,0 +1,14 @@
+Timestamp: 2026-09-28T21:31:02+08:00
+$ adb devices -l
+List of devices attached
+R52N80SAVVT            device product:gts9pwifixx model:SM_X810 device:gts9pwifi transport_id:1
+
+Model: SM-X810
+ABI: arm64-v8a
+Android release: 16
+Android API: 36
+ro.kernel.qemu: 0
+Installed packages:
+package:/data/app/~~2Xf3oL1V5HHum3ajG90TfA==/takagi.ru.monica-JWPfD-Qt3i_yI-Yp6k1Ghw==/base.apk
+package:/data/app/~~NLy2deYx7G8Q67VVSAK3Lg==/takagi.ru.monica.test-j5KVKjxgClZRtemvOnmy6w==/base.apk
+The test package's resolver table listed takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProvider for DOCUMENTS_PROVIDER.

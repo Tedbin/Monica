@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timeline_display_content_summary">内容の概要</string>
+    <string name="timeline_display_deleted_state">削除状態</string>
+    <string name="timeline_display_metadata">メタデータ</string>
+    <string name="mdbx_message_no_objects">オブジェクトの変更なし</string>
+    <string name="mdbx_message_no_fields">フィールドの変更なし</string>
+    <string name="mdbx_message_object_preview">%1$s …（%2$d オブジェクト）</string>
+    <string name="mdbx_message_field_preview">%1$s …（%2$d フィールド）</string>
+    <string name="mdbx_message_folder_exists">%1$s という名前の MDBX フォルダーがすでに存在します</string>
+</resources>

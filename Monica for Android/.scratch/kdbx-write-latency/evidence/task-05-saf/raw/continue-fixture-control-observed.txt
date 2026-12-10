@@ -1,0 +1,7 @@
+Continuation observation (provider-UID control activity; not Monica picker evidence)
+Fixture: /tmp/task05-saf-fixture.kdbx
+Bytes: 1663
+Fixture SHA-256: 6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+Control result: SOURCE_REPLACED bytes=1663
+Control result: SEEDED document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+The control activity ran in the test APK/provider UID. It did not grant the target app access and did not select the URI through DocumentsUI.

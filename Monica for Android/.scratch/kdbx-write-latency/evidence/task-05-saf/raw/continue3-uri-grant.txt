@@ -1,0 +1,15 @@
+1292-      targetUserId=0 sourcePkg=com.android.externalstorage targetPkg=top.nkbe.npatch
+1293-      mode=0x3 owned=0x0 global=0x0 persistable=0x3 persisted=0x3 persistedCreate=1789476143572
+1294-  * UID 10345 holds:
+1295:    UriPermission{ee52f96 content://takagi.ru.monica.test.saf-documents/document/task05-saf-root%2Facceptance.kdbx [user 0]}
+1296-      targetUserId=0 sourcePkg=takagi.ru.monica.test targetPkg=takagi.ru.monica
+1297-      mode=0x3 owned=0x3 global=0x0 persistable=0x3 persisted=0x3 persistedCreate=1790697660039
+1298-      readOwners:
+--
+1401-    2026-09-29 23:02:20.919: +10128<173> content://com.com.samsung.android.smartsuggestions.feature.aisuggestion.provider/cache/today/20260929/224f8b68-45e6-428d-8c98-ed80a932591c.png [user 0]<-com.samsung.android.smartsuggestions
+1402-    2026-09-29 23:02:20.992: +10058<179> content://com.com.samsung.android.smartsuggestions.feature.aisuggestion.provider/cache/today/20260929/58258983-0ffe-472c-bfc1-1751b561364e.png [user 0]<-com.samsung.android.smartsuggestions
+1403-    2026-09-29 23:02:20.992: +10128<174> content://com.com.samsung.android.smartsuggestions.feature.aisuggestion.provider/cache/today/20260929/58258983-0ffe-472c-bfc1-1751b561364e.png [user 0]<-com.samsung.android.smartsuggestions
+1404:    2026-09-29 23:04:53.325: +10345<1> content://takagi.ru.monica.test.saf-documents/document/task05-saf-root%2Facceptance.kdbx [user 0]<-takagi.ru.monica.test
+1405-    2026-09-29 23:07:20.941: +10058<180> content://com.com.samsung.android.smartsuggestions.feature.aisuggestion.provider/cache/today/20260929/5333b7e6-de1e-4f09-b5e8-8b1f542a0072.png [user 0]<-com.samsung.android.smartsuggestions
+1406-    2026-09-29 23:07:20.942: +10128<175> content://com.com.samsung.android.smartsuggestions.feature.aisuggestion.provider/cache/today/20260929/5333b7e6-de1e-4f09-b5e8-8b1f542a0072.png [user 0]<-com.samsung.android.smartsuggestions
+1407-    2026-09-29 23:07:20.973: +10058<181> content://com.com.samsung.android.smartsuggestions.feature.aisuggestion.provider/cache/today/20260929/fc5e6599-1889-4589-9431-922c869474e3.png [user 0]<-com.samsung.android.smartsuggestions

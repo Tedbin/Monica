@@ -1,0 +1,279 @@
+> Task :kotpass:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :kotpass:compileKotlin UP-TO-DATE
+> Task :kotpass:compileJava NO-SOURCE
+> Task :kotpass:processResources NO-SOURCE
+> Task :kotpass:classes UP-TO-DATE
+> Task :kotpass:jar UP-TO-DATE
+> Task :app:buildRustJni UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:compileDebugAidl UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig
+> Task :mdbx-engine:preBuild UP-TO-DATE
+> Task :mdbx-engine:preDebugBuild UP-TO-DATE
+> Task :mdbx-engine:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :mdbx-engine:generateDebugResValues UP-TO-DATE
+> Task :mdbx-engine:generateDebugResources UP-TO-DATE
+> Task :mdbx-engine:packageDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :mdbx-engine:extractDeepLinksDebug UP-TO-DATE
+> Task :mdbx-engine:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :mdbx-engine:compileDebugLibraryResources UP-TO-DATE
+> Task :mdbx-engine:parseDebugLocalResources UP-TO-DATE
+> Task :mdbx-engine:generateDebugRFile UP-TO-DATE
+> Task :mdbx-engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :mdbx-engine:compileDebugKotlin UP-TO-DATE
+> Task :mdbx-engine:javaPreCompileDebug UP-TO-DATE
+> Task :mdbx-engine:compileDebugJavaWithJavac NO-SOURCE
+> Task :mdbx-engine:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :mdbx-engine:mergeDebugShaders UP-TO-DATE
+> Task :mdbx-engine:compileDebugShaders NO-SOURCE
+> Task :mdbx-engine:generateDebugAssets UP-TO-DATE
+> Task :mdbx-engine:packageDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :mdbx-engine:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :mdbx-engine:processDebugJavaRes UP-TO-DATE
+> Task :mdbx-engine:preDebugUnitTestBuild UP-TO-DATE
+> Task :mdbx-engine:generateDebugUnitTestStubRFile UP-TO-DATE
+> Task :mdbx-engine:compileDebugUnitTestKotlin NO-SOURCE
+> Task :mdbx-engine:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :mdbx-engine:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :mdbx-engine:processDebugUnitTestJavaRes NO-SOURCE
+> Task :mdbx-engine:testDebugUnitTest NO-SOURCE
+> Task :app:processDebugManifestForPackage
+warn: removing resource takagi.ru.monica:string/storage_picker_edit_multi_append_hint without required default value.
+
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:kspDebugKotlin
+
+> Task :app:compileDebugKotlin
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/DeveloperSettingsScreen.kt:196:43 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:867:48 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:1993:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2008:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2023:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2038:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2053:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2484:48 'val Icons.Filled.Note: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Note.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:2819:57 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/src/main/java/takagi/ru/monica/ui/screens/SettingsScreen.kt:3011:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kspDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+
+> Task :app:testDebugUnitTest
+
+VersionMetadataRegressionGuardTest > system version uses complete build while version code remains frozen FAILED
+    java.lang.AssertionError at VersionMetadataRegressionGuardTest.kt:15
+
+AttachmentOwnerMigrationGuardTest > attachmentSchemaSupportsPasswordAndSecureItemOwners FAILED
+    java.lang.AssertionError at AttachmentOwnerMigrationGuardTest.kt:20
+
+KeePassAttachmentExecutorRegressionGuardTest > pendingDraftsCanFlushToKeePassAfterNewEntryIsSaved FAILED
+    java.lang.AssertionError at KeePassAttachmentExecutorRegressionGuardTest.kt:67
+
+KeePassOperationAvailabilityTest > remoteDatabaseBlocksUnsafeSyncStates FAILED
+    java.lang.AssertionError at KeePassOperationAvailabilityTest.kt:59
+
+TimelineSnapshotIntegrationGuardTest > loggerSeparatesRedactedAuditFromEncryptedSnapshot FAILED
+    java.lang.AssertionError at TimelineSnapshotIntegrationGuardTest.kt:62
+
+TimelineSnapshotIntegrationGuardTest > roomDatabaseRegistersVersion73SnapshotMigration FAILED
+    java.lang.AssertionError at TimelineSnapshotIntegrationGuardTest.kt:17
+
+KeePassDatabaseCredentialsTest > service verifies and writes new credentials before committing registration FAILED
+    java.lang.AssertionError at KeePassDatabaseCredentialsTest.kt:86
+
+KeePassWriteCachePerformanceGuardTest > raw writes share the same no reread cache path FAILED
+    java.lang.AssertionError at KeePassWriteCachePerformanceGuardTest.kt:31
+
+KeePassWriteCachePerformanceGuardTest > normal writes reuse persisted bytes instead of reading the full database again FAILED
+    java.lang.AssertionError at KeePassWriteCachePerformanceGuardTest.kt:19
+
+KeePassWriteCachePerformanceGuardTest > pending remote changes reuse the revision already computed for the write FAILED
+    java.lang.AssertionError at KeePassWriteCachePerformanceGuardTest.kt:89
+
+KeePassWriteCachePerformanceGuardTest > credential changes verify and commit one encoded artifact FAILED
+    java.lang.AssertionError at KeePassWriteCachePerformanceGuardTest.kt:74
+
+KeePassWriteCachePerformanceGuardTest > one computed revision is reused through local write remote verification and cache refresh FAILED
+    java.lang.AssertionError at KeePassWriteCachePerformanceGuardTest.kt:60
+
+ClassicalChineseResourceCoverageTest > technicalIdentifiersUrlsAndNumbersRemainIntact FAILED
+    java.util.NoSuchElementException at ClassicalChineseResourceCoverageTest.kt:54
+
+ClassicalChineseResourceCoverageTest > everyTranslatableResourceHasTheSameStructureAndArguments FAILED
+    java.lang.AssertionError at ClassicalChineseResourceCoverageTest.kt:24
+
+FrenchResourceCoverageTest > everyTranslatableResourceIsPresentAcrossTheFrenchModules FAILED
+    java.lang.AssertionError at FrenchResourceCoverageTest.kt:15
+
+LocaleResourceCoverageTest > everyLocaleIncludesEveryTranslatableResourceAcrossAllModules FAILED
+    java.lang.AssertionError at LocaleResourceCoverageTest.kt:50
+
+PolishResourceCoverageTest > everyTranslatableResourceHasACompletePolishTranslation FAILED
+    java.lang.AssertionError at PolishResourceCoverageTest.kt:19
+
+AppCompilationPerformanceGuardTest > releaseUsesOptimizedR8AndConsumesMonicaBaselineProfile FAILED
+    java.lang.AssertionError at AppCompilationPerformanceGuardTest.kt:17
+
+MdbxAndroidIntegrationGuardTest > mdbxDatabaseChipsUseOneStorageIconAcrossMenus FAILED
+    java.lang.AssertionError at MdbxAndroidIntegrationGuardTest.kt:520
+
+MdbxAndroidIntegrationGuardTest > oneDriveContextIsUnifiedAndExistingVaultNamesComeFromSourceFiles FAILED
+    java.lang.AssertionError at MdbxAndroidIntegrationGuardTest.kt:957
+
+BiometricUnlockRegressionGuardTest > sharedDatabaseAndSyncBoundariesDoNotExportLocalOnlyTotpCiphertext FAILED
+    java.lang.AssertionError at BiometricUnlockRegressionGuardTest.kt:284
+
+SensitiveLocalStorageGuardTest > operationLogs_redactSensitivePayloadsBeforePersistence FAILED
+    java.lang.AssertionError at SensitiveLocalStorageGuardTest.kt:150
+
+BitwardenPageAutoSyncSchedulerTest > selectedVaultWaitsForColdStartAndKeepsItsExplicitTarget FAILED
+    java.lang.AssertionError at BitwardenPageAutoSyncSchedulerTest.kt:22
+
+BitwardenPageAutoSyncSchedulerTest > leavingAllViewStopsPendingVaultsWithoutCancellingRunningSync FAILED
+    java.lang.AssertionError at BitwardenPageAutoSyncSchedulerTest.kt:103
+
+BitwardenPageAutoSyncSchedulerTest > allViewRequestsDistinctVaultsSequentiallyWithBackgroundReason FAILED
+    java.lang.AssertionError at BitwardenPageAutoSyncSchedulerTest.kt:76
+
+BitwardenPageAutoSyncSchedulerTest > changingPageWhileVaultsRestoreDiscardsTheOldProviderResult FAILED
+    java.lang.AssertionError at BitwardenPageAutoSyncSchedulerTest.kt:147
+
+BitwardenPageAutoSyncSchedulerTest > leavingSelectedPageDoesNotCancelDispatchedSync FAILED
+    java.lang.AssertionError at BitwardenPageAutoSyncSchedulerTest.kt:126
+
+BitwardenPageAutoSyncSchedulerTest > switchingVaultsReplacesPendingWorkAndIgnoresStalePageDisposal FAILED
+    java.lang.AssertionError at BitwardenPageAutoSyncSchedulerTest.kt:58
+
+BitwardenSyncOrchestratorTest > pendingPageEnterWhileSyncingDoesNotBypassThrottleAfterSuccess FAILED
+    kotlinx.coroutines.TimeoutCancellationException at CoroutineDebugging.kt:42
+        Caused by: kotlinx.coroutines.TimeoutCancellationException at Timeout.kt:188
+
+BitwardenSyncOrchestratorTest > pendingLocalMutationWhileSyncingStillRunsAfterCurrentSync FAILED
+    kotlinx.coroutines.TimeoutCancellationException at CoroutineDebugging.kt:42
+        Caused by: kotlinx.coroutines.TimeoutCancellationException at Timeout.kt:188
+
+BitwardenSyncOrchestratorTest > passiveAutoSyncRunsSeriallyAcrossVaults FAILED
+    kotlinx.coroutines.TimeoutCancellationException at CoroutineDebugging.kt:42
+        Caused by: kotlinx.coroutines.TimeoutCancellationException at Timeout.kt:188
+
+AdaptiveLandscapeLayoutGuardTest > vaultWideHistoryUsesTheFullTabSurfaceInsteadOfTheListColumn FAILED
+    java.lang.AssertionError at AdaptiveLandscapeLayoutGuardTest.kt:68
+
+CardWalletSwipeActionsGuardTest > walletCardsReuseSwipeDeleteAndSelectionWithoutConflictingWithReorder FAILED
+    java.lang.AssertionError at CardWalletSwipeActionsGuardTest.kt:23
+
+VaultV2CleanInstallReproTest > testVaultV2PaneRendersOnCleanInstall FAILED
+    java.lang.RuntimeException at VaultV2CleanInstallReproTest.kt:141
+        Caused by: java.lang.reflect.InvocationTargetException at VaultV2CleanInstallReproTest.kt:141
+            Caused by: java.security.KeyStoreException at VaultV2CleanInstallReproTest.kt:141
+                Caused by: java.security.NoSuchAlgorithmException at VaultV2CleanInstallReproTest.kt:141
+
+CardBrandIconTest > cardBrandIconFrameFollowsAppThemeInsteadOfSystemTheme FAILED
+    java.lang.AssertionError at CardBrandIconTest.kt:83
+
+GeneratorHistoryRegressionGuardTest > generatedValuesEnterHistoryOnlyAfterCopy FAILED
+    java.lang.AssertionError at GeneratorHistoryRegressionGuardTest.kt:33
+
+KeePassNativeEntryEditorGuardTest > new entry opens an in memory editor and is written only on save FAILED
+    java.lang.AssertionError at KeePassNativeEntryEditorGuardTest.kt:22
+
+MultiCredentialPasswordCreationGuardTest > newPasswordKeepsSingleEditorAndEnablesMenuBasedBatchMode FAILED
+    java.lang.AssertionError at MultiCredentialPasswordCreationGuardTest.kt:21
+
+SplashThemeResourceTest > systemSplashFallbackUsesMonicaM3LightAndDarkColors FAILED
+    java.lang.AssertionError at SplashThemeResourceTest.kt:36
+
+SystemBarContrastRegressionGuardTest > lightAndDarkThemesDisableNavigationBarContrast FAILED
+    java.lang.AssertionError at SystemBarContrastRegressionGuardTest.kt:49
+
+VaultV2ArchiveTopBarStateTest > archiveReturnAdaptsToOverviewAndClassicList FAILED
+    java.lang.AssertionError at VaultV2ArchiveTopBarStateTest.kt:19
+
+VaultV2SecurityWiringGuardTest > vault pane cannot silently omit the security manager FAILED
+    java.lang.AssertionError at VaultV2SecurityWiringGuardTest.kt:32
+
+VaultV2SortKeyFastPathTest > normalizedVaultV2SortKey does not throw on non ascii titles when transliterator is unavailable FAILED
+    java.lang.RuntimeException at VaultV2SortKeyFastPathTest.kt:24
+
+OrderingPersistenceGuardTest > cardWalletUsesManualOrderBeforeUpdateTimeAndPersistsOneBatch FAILED
+    java.lang.AssertionError at OrderingPersistenceGuardTest.kt:26
+
+WebDavBillingAddressBackupGuardTest > backupReportsExposeBillingAddressCounts FAILED
+    java.lang.AssertionError at WebDavBillingAddressBackupGuardTest.kt:43
+
+MultiPasswordSaveRegressionGuardTest > editingPasswordWithAuthenticatorReusesBoundTotpAndDoesNotClearPasswordWhenDeletingDuplicates FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:2657
+
+MultiPasswordSaveRegressionGuardTest > localZipExportUsesAnExplicitEncryptionChoice FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:3186
+
+MultiPasswordSaveRegressionGuardTest > mdbxManagerUsesScopedFeedbackAndQuietMaintenanceUi FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:1965
+
+MultiPasswordSaveRegressionGuardTest > editingPasswordReplicasPreservesExistingTargets FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:2799
+
+MultiPasswordSaveRegressionGuardTest > mdbxManagerLivesUnderDatabaseBackupAndUsesStandalonePages FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:1309
+
+MultiPasswordSaveRegressionGuardTest > mdbxHistorySnapshotsAndConflictsOpenFieldDiffViews FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:2017
+
+MultiPasswordSaveRegressionGuardTest > mdbxAdvancedControlsRemainInternalAndHiddenFromAndroidManager FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:1424
+
+MultiPasswordSaveRegressionGuardTest > keepassRemoteWritesStayVisibleToOtherClients FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:1075
+
+MultiPasswordSaveRegressionGuardTest > mdbxHistoryAndSnapshotViewsUseStaleWhileRevalidateCache FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:714
+
+MultiPasswordSaveRegressionGuardTest > mdbxSnapshotsAndBatchCreatesStayReadableAndCoalesced FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:3027
+
+MultiPasswordSaveRegressionGuardTest > webDavMonicaConfigBackupIncludesSecurityAutofillAndBlacklistSettings FAILED
+    java.lang.AssertionError at MultiPasswordSaveRegressionGuardTest.kt:3097
+
+1948 tests completed, 56 failed, 2 skipped
+
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/zyj/ClaudeProject/Monica/Monica%20for%20Android/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 36s
+52 actionable tasks: 16 executed, 36 up-to-date

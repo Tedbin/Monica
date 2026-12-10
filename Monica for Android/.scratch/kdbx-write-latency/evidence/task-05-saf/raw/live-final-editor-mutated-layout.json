@@ -1,0 +1,452 @@
+[
+  {
+    "class": "android.widget.FrameLayout",
+    "bounds": "[0,0][2800,1752]",
+    "center": "[1400,876]",
+    "children": [
+      {
+        "class": "android.widget.LinearLayout",
+        "bounds": "[0,0][2800,1752]",
+        "center": "[1400,876]",
+        "children": [
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "android:id/content",
+            "bounds": "[0,0][2800,1752]",
+            "center": "[1400,876]",
+            "children": [
+              {
+                "class": "androidx.compose.ui.platform.ComposeView",
+                "bounds": "[0,0][2800,1752]",
+                "center": "[1400,876]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][2800,1752]",
+                    "center": "[1400,876]",
+                    "children": [
+                      {
+                        "class": "android.view.View",
+                        "bounds": "[0,0][2800,1752]",
+                        "center": "[1400,876]",
+                        "children": [
+                          {
+                            "class": "android.view.View",
+                            "bounds": "[0,0][2800,1752]",
+                            "center": "[1400,876]",
+                            "children": [
+                              {
+                                "class": "android.view.View",
+                                "bounds": "[0,0][2800,1752]",
+                                "center": "[1400,876]",
+                                "children": [
+                                  {
+                                    "class": "android.view.View",
+                                    "bounds": "[0,0][2800,1752]",
+                                    "center": "[1400,876]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "SCROLLABLE"
+                                        ],
+                                        "bounds": "[0,188][2800,1752]",
+                                        "center": "[1400,970]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[32,208][2768,348]",
+                                            "center": "[1400,278]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[64,236][148,320]",
+                                                "center": "[106,278]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "所有字段都可以继续编辑",
+                                                "bounds": "[172,240][472,280]",
+                                                "center": "[322,260]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "全部字段按原顺序显示；保存时会保留原始引用表达式、受保护状态和未知字段。",
+                                                "bounds": "[172,280][1029,316]",
+                                                "center": "[600,298]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[32,372][2768,840]",
+                                            "center": "[1400,606]",
+                                            "children": [
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "自定义图标",
+                                                "bounds": "[64,404][217,452]",
+                                                "center": "[140,428]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[64,472][168,576]",
+                                                "center": "[116,524]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "未设置自定义图标",
+                                                "bounds": "[192,486][411,526]",
+                                                "center": "[301,506]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "选择或上传图标",
+                                                "bounds": "[192,526][359,562]",
+                                                "center": "[275,544]"
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "interactions": [
+                                                  "CLICKABLE"
+                                                ],
+                                                "bounds": "[64,596][1392,692]",
+                                                "center": "[728,644]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "选择",
+                                                    "bounds": "[700,624][756,664]",
+                                                    "center": "[728,644]"
+                                                  },
+                                                  {
+                                                    "class": "android.widget.Button",
+                                                    "bounds": "[64,604][1392,684]",
+                                                    "center": "[728,644]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[1408,596][2736,692]",
+                                                "center": "[2072,644]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "上传",
+                                                    "bounds": "[2044,624][2100,664]",
+                                                    "center": "[2072,644]"
+                                                  },
+                                                  {
+                                                    "class": "android.widget.Button",
+                                                    "bounds": "[1408,604][2736,684]",
+                                                    "center": "[2072,644]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[64,712][2736,808]",
+                                                "center": "[1400,760]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "内置图标：Key",
+                                                    "bounds": "[1309,740][1492,780]",
+                                                    "center": "[1400,760]"
+                                                  },
+                                                  {
+                                                    "class": "android.widget.Button",
+                                                    "bounds": "[64,720][2736,800]",
+                                                    "center": "[1400,760]"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[32,864][2768,1752]",
+                                            "center": "[1400,1308]",
+                                            "children": [
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "凭据",
+                                                "bounds": "[64,896][126,944]",
+                                                "center": "[95,920]"
+                                              },
+                                              {
+                                                "class": "android.widget.EditText",
+                                                "text": "TASK-05 norm-final",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "LONG_CLICKABLE",
+                                                  "FOCUSABLE",
+                                                  "EDITABLE"
+                                                ],
+                                                "state": [
+                                                  "FOCUSED"
+                                                ],
+                                                "bounds": "[64,968][2736,1096]",
+                                                "center": "[1400,1032]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "标题",
+                                                    "bounds": "[96,968][144,1002]",
+                                                    "center": "[120,985]"
+                                                  },
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "bounds": "[168,1016][2632,1064]",
+                                                    "center": "[1400,1040]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.EditText",
+                                                "text": "fixture-user",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "LONG_CLICKABLE",
+                                                  "FOCUSABLE",
+                                                  "EDITABLE"
+                                                ],
+                                                "bounds": "[64,1120][2736,1248]",
+                                                "center": "[1400,1184]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "用户名",
+                                                    "bounds": "[96,1120][168,1154]",
+                                                    "center": "[132,1137]"
+                                                  },
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "bounds": "[168,1144][2632,1240]",
+                                                    "center": "[1400,1192]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.EditText",
+                                                "text": "••••••••••••••••••••••",
+                                                "interactions": [
+                                                  "PASSWORD",
+                                                  "CLICKABLE",
+                                                  "LONG_CLICKABLE",
+                                                  "FOCUSABLE",
+                                                  "EDITABLE"
+                                                ],
+                                                "bounds": "[64,1272][2736,1400]",
+                                                "center": "[1400,1336]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "密码",
+                                                    "bounds": "[96,1272][144,1306]",
+                                                    "center": "[120,1289]"
+                                                  },
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "bounds": "[168,1296][2536,1392]",
+                                                    "center": "[1352,1344]"
+                                                  },
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "interactions": [
+                                                      "CLICKABLE",
+                                                      "FOCUSABLE"
+                                                    ],
+                                                    "bounds": "[2544,1296][2640,1392]",
+                                                    "center": "[2592,1344]",
+                                                    "children": [
+                                                      {
+                                                        "class": "android.view.View",
+                                                        "content-desc": "生成强密码",
+                                                        "bounds": "[2568,1320][2616,1368]",
+                                                        "center": "[2592,1344]"
+                                                      },
+                                                      {
+                                                        "class": "android.widget.Button",
+                                                        "bounds": "[2552,1304][2632,1384]",
+                                                        "center": "[2592,1344]"
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "interactions": [
+                                                      "CLICKABLE",
+                                                      "FOCUSABLE"
+                                                    ],
+                                                    "bounds": "[2640,1296][2736,1392]",
+                                                    "center": "[2688,1344]",
+                                                    "children": [
+                                                      {
+                                                        "class": "android.view.View",
+                                                        "content-desc": "显示内容",
+                                                        "bounds": "[2664,1320][2712,1368]",
+                                                        "center": "[2688,1344]"
+                                                      },
+                                                      {
+                                                        "class": "android.widget.Button",
+                                                        "bounds": "[2648,1304][2728,1384]",
+                                                        "center": "[2688,1344]"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.EditText",
+                                                "text": "https://saf.example.invalid/login",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "LONG_CLICKABLE",
+                                                  "FOCUSABLE",
+                                                  "EDITABLE"
+                                                ],
+                                                "bounds": "[64,1424][2736,1552]",
+                                                "center": "[1400,1488]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "网站",
+                                                    "bounds": "[96,1424][144,1458]",
+                                                    "center": "[120,1441]"
+                                                  },
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "bounds": "[168,1448][2632,1544]",
+                                                    "center": "[1400,1496]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.widget.EditText",
+                                                "text": "SAF content URI round-trip fixture",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "LONG_CLICKABLE",
+                                                  "FOCUSABLE",
+                                                  "EDITABLE"
+                                                ],
+                                                "bounds": "[64,1576][2736,1752]",
+                                                "center": "[1400,1664]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "备注",
+                                                    "bounds": "[96,1576][144,1610]",
+                                                    "center": "[120,1593]"
+                                                  },
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "bounds": "[168,1624][2632,1752]",
+                                                    "center": "[1400,1688]"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[0,0][2800,188]",
+                                        "center": "[1400,94]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[0,60][2800,188]",
+                                            "center": "[1400,124]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[8,76][104,172]",
+                                                "center": "[56,124]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "content-desc": "返回",
+                                                    "bounds": "[32,100][80,148]",
+                                                    "center": "[56,124]"
+                                                  },
+                                                  {
+                                                    "class": "android.widget.Button",
+                                                    "bounds": "[16,84][96,164]",
+                                                    "center": "[56,124]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[112,76][280,172]",
+                                                "center": "[196,124]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.widget.TextView",
+                                                    "text": "编辑模板",
+                                                    "bounds": "[112,92][280,156]",
+                                                    "center": "[196,124]"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "class": "android.view.View",
+                                                "interactions": [
+                                                  "CLICKABLE",
+                                                  "FOCUSABLE"
+                                                ],
+                                                "bounds": "[2696,76][2792,172]",
+                                                "center": "[2744,124]",
+                                                "children": [
+                                                  {
+                                                    "class": "android.view.View",
+                                                    "content-desc": "保存",
+                                                    "bounds": "[2720,100][2768,148]",
+                                                    "center": "[2744,124]"
+                                                  },
+                                                  {
+                                                    "class": "android.widget.Button",
+                                                    "bounds": "[2704,84][2784,164]",
+                                                    "center": "[2744,124]"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

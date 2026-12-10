@@ -1,0 +1,5 @@
+app_process_fatal_count=0
+all_fatal_count=0
+kdx10_run: OK (2 tests)
+kdx04e_realime_run: OK (7 tests)
+processdeath_run: OK (2 tests)

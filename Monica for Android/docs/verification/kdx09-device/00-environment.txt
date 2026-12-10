@@ -1,0 +1,6 @@
+device=sdk_gphone16k_x86_64
+api=37
+abi=x86_64
+serial=emulator-5556
+git_base=1847b6d4
+app_pid=27672

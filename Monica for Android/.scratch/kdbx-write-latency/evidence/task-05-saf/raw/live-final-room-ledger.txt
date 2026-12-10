@@ -1,0 +1,8 @@
+final Room projection/intent:
+transaction_id                        database_id  base_revision_hash                                                base_revision_size  candidate_revision_hash                                           candidate_revision_size  projection_kind  projection_state  remote_state  commit_state  last_error  created_at     updated_at     completed_at 
+------------------------------------  -----------  ----------------------------------------------------------------  ------------------  ----------------------------------------------------------------  -----------------------  ---------------  ----------------  ------------  ------------  ----------  -------------  -------------  -------------
+6715751c-4be0-498b-b08f-1a08e8b86b37  29           c92f092bede837a4250a2aca14e7c289daa44a330e5d387f5daa7fe66c30ee2e  1871                2add3b8b9638b85499d35ad5f99d686c2c1f754d3894f93d1a3b4264c51fe3b0  1951                     NONE             NONE              NONE          DURABLE                   1790642978359  1790642978443  1790642978443
+database row:
+id  name        filePath                                                                                  storage_location  source_type         entry_count  kdbx_major_version  cipher_algorithm  kdf_algorithm
+--  ----------  ----------------------------------------------------------------------------------------  ----------------  ------------------  -----------  ------------------  ----------------  -------------
+29  acceptance  content://takagi.ru.monica.test.saf-documents/document/task05-saf-root%2Facceptance.kdbx  EXTERNAL          LOCAL_DOCUMENT_URI  1            4                   AES               AES_KDF      

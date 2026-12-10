@@ -1,0 +1,776 @@
+package takagi.ru.monica.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import takagi.ru.monica.ui.components.WalletSplitNameFields
+import takagi.ru.monica.ui.components.WalletContactGroup
+import takagi.ru.monica.ui.components.WalletProfileField
+import android.widget.Toast
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material.icons.filled.ContactMail
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Notes
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import takagi.ru.monica.R
+import takagi.ru.monica.ui.cardwallet.CardFaceEditSection
+import takagi.ru.monica.ui.cardwallet.billingAddressCardFacePreviewData
+import takagi.ru.monica.ui.cardwallet.rememberCardFaceEditorState
+import takagi.ru.monica.data.CustomFieldDraft
+import takagi.ru.monica.data.FeatureFlags
+import takagi.ru.monica.data.BusinessStoragePolicy
+import takagi.ru.monica.data.BusinessStorageRequest
+import takagi.ru.monica.data.BusinessStorageTargetResolver
+import takagi.ru.monica.data.BusinessStorageTargetResolution
+import takagi.ru.monica.data.toBusinessStorageCatalog
+import takagi.ru.monica.data.PasswordDatabase
+import takagi.ru.monica.data.model.BillingAddressData
+import takagi.ru.monica.data.model.CardWalletDataCodec
+import takagi.ru.monica.data.model.StorageTarget
+import takagi.ru.monica.data.model.isEmpty
+import takagi.ru.monica.data.model.normalizedBusinessStorageTargets
+import takagi.ru.monica.data.model.normalizedStorageTargets
+import takagi.ru.monica.data.model.toStorageTarget
+import takagi.ru.monica.ui.components.CustomFieldEditorSection
+import takagi.ru.monica.ui.components.MultiStorageTargetPickerBottomSheet
+import takagi.ru.monica.ui.components.MultiStorageTargetSelectorCard
+import takagi.ru.monica.ui.components.*
+import takagi.ru.monica.ui.components.SuggestedOutlinedTextField
+import takagi.ru.monica.data.CommonSuggestionField
+import takagi.ru.monica.ui.components.OutlinedTextField
+import takagi.ru.monica.viewmodel.BillingAddressViewModel
+import takagi.ru.monica.viewmodel.LocalKeePassViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddEditBillingAddressScreen(
+    viewModel: BillingAddressViewModel,
+    addressId: Long? = null,
+    onNavigateBack: () -> Unit,
+    initialCategoryId: Long? = null,
+    initialKeePassDatabaseId: Long? = null,
+    initialKeePassGroupPath: String? = null,
+    initialMdbxDatabaseId: Long? = null,
+    initialMdbxFolderId: String? = null,
+    showTopBar: Boolean = true,
+    showFab: Boolean = true,
+    onFavoriteStateChanged: ((Boolean) -> Unit)? = null,
+    onCanSaveChanged: ((Boolean) -> Unit)? = null,
+    onSaveActionChanged: (((() -> Unit)) -> Unit)? = null,
+    onToggleFavoriteActionChanged: (((() -> Unit)) -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    embeddedDraft: takagi.ru.monica.data.model.EmbeddedWalletContent.Snapshot? = null,
+    embeddedBitmap: android.graphics.Bitmap? = null,
+    embeddedAttachmentsContent: (@Composable () -> Unit)? = null,
+    onEmbeddedSave: (suspend (takagi.ru.monica.attachments.EmbeddedWalletEditorResult) -> Unit)? = null,
+) {
+    BackHandler(enabled = embeddedDraft == null, onBack = onNavigateBack)
+    val context = LocalContext.current
+    takagi.ru.monica.lansync.DeviceSyncEditorLease()
+    val scope = rememberCoroutineScope()
+    val database = remember { PasswordDatabase.getDatabase(context) }
+    val securityManager = takagi.ru.monica.ui.rememberUiSecurityManager()
+    val localKeePassViewModel: LocalKeePassViewModel = viewModel {
+        LocalKeePassViewModel(
+            context.applicationContext as android.app.Application,
+            database.localKeePassDatabaseDao(),
+            securityManager
+        )
+    }
+    val categories by database.categoryDao().getAllCategories().collectAsState(initial = emptyList())
+    val keepassDatabases by database.localKeePassDatabaseDao().getAllDatabases().collectAsState(initial = emptyList())
+    val mdbxDatabases by database.localMdbxDatabaseDao().getAvailableDatabases().collectAsState(initial = emptyList())
+
+    var title by rememberSaveable { mutableStateOf("") }
+    var fullName by rememberSaveable { mutableStateOf("") }
+    var firstName by rememberSaveable { mutableStateOf("") }
+    var middleName by rememberSaveable { mutableStateOf("") }
+    var lastName by rememberSaveable { mutableStateOf("") }
+    var homeEmail by rememberSaveable { mutableStateOf("") }
+    var homePhone by rememberSaveable { mutableStateOf("") }
+    var workEmail by rememberSaveable { mutableStateOf("") }
+    var workPhone by rememberSaveable { mutableStateOf("") }
+    var district by rememberSaveable { mutableStateOf("") }
+    var addressLine3 by rememberSaveable { mutableStateOf("") }
+    var company by rememberSaveable { mutableStateOf("") }
+    var streetAddress by rememberSaveable { mutableStateOf("") }
+    var apartment by rememberSaveable { mutableStateOf("") }
+    var city by rememberSaveable { mutableStateOf("") }
+    var stateProvince by rememberSaveable { mutableStateOf("") }
+    var postalCode by rememberSaveable { mutableStateOf("") }
+    var country by rememberSaveable { mutableStateOf("") }
+    var phone by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var notes by rememberSaveable { mutableStateOf("") }
+    val editorSections = rememberItemEditorSections()
+    var editorSectionOrder by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var isFavorite by rememberSaveable { mutableStateOf(false) }
+    var isSaving by remember { mutableStateOf(false) }
+    var workingAddressId by remember(addressId) { mutableStateOf(addressId) }
+    var isDefault by rememberSaveable { mutableStateOf(false) }
+    val cardFaceEditor = rememberCardFaceEditorState(addressId)
+    var hasAppliedInitialStorage by rememberSaveable { mutableStateOf(false) }
+    var hasLoadedExistingFields by rememberSaveable(addressId) { mutableStateOf(false) }
+    var currentReplicaGroupId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedCategoryId by rememberSaveable { mutableStateOf<Long?>(initialCategoryId) }
+    var selectedKeePassDatabaseId by rememberSaveable { mutableStateOf(initialKeePassDatabaseId) }
+    var selectedKeePassGroupPath by rememberSaveable { mutableStateOf(initialKeePassGroupPath) }
+    var mdbxDatabaseId by rememberSaveable { mutableStateOf(initialMdbxDatabaseId) }
+    var mdbxFolderId by rememberSaveable { mutableStateOf(initialMdbxFolderId) }
+    var showStorageTargetSheet by remember { mutableStateOf(false) }
+    var customFields by rememberSaveable(stateSaver = takagi.ru.monica.ui.components.EntryFieldDraftSaver) { mutableStateOf<List<CustomFieldDraft>>(emptyList()) }
+    val selectedStorageTargets = remember { mutableStateListOf<StorageTarget>() }
+
+    fun syncStorageState(targets: List<StorageTarget>) {
+        when (val target = targets.firstOrNull()) {
+            is StorageTarget.MonicaLocal -> {
+                selectedCategoryId = target.categoryId
+                selectedKeePassDatabaseId = null
+                selectedKeePassGroupPath = null
+                mdbxDatabaseId = null
+                mdbxFolderId = null
+            }
+            is StorageTarget.KeePass -> {
+                selectedCategoryId = null
+                selectedKeePassDatabaseId = target.databaseId
+                selectedKeePassGroupPath = target.groupPath
+                mdbxDatabaseId = null
+                mdbxFolderId = null
+            }
+            is StorageTarget.Mdbx -> {
+                selectedCategoryId = null
+                selectedKeePassDatabaseId = null
+                selectedKeePassGroupPath = null
+                mdbxDatabaseId = target.databaseId
+                mdbxFolderId = target.folderId
+            }
+            else -> {
+                selectedCategoryId = null
+                selectedKeePassDatabaseId = null
+                selectedKeePassGroupPath = null
+                mdbxDatabaseId = null
+                mdbxFolderId = null
+            }
+        }
+    }
+
+    fun setSelectedStorageTargets(targets: List<StorageTarget>) {
+        val supportedTargets = targets
+            .filter {
+                (it is StorageTarget.MonicaLocal && FeatureFlags.ENABLE_MONICA_LOCAL_STORAGE) ||
+                (it is StorageTarget.Mdbx && FeatureFlags.ENABLE_MDBX) ||
+                it is StorageTarget.KeePass
+            }
+            .normalizedBusinessStorageTargets()
+        selectedStorageTargets.clear()
+        selectedStorageTargets.addAll(supportedTargets)
+        syncStorageState(supportedTargets)
+    }
+
+    LaunchedEffect(addressId, hasAppliedInitialStorage, initialCategoryId, initialKeePassDatabaseId, initialKeePassGroupPath, initialMdbxDatabaseId, initialMdbxFolderId, keepassDatabases) {
+        if (addressId != null || hasAppliedInitialStorage) return@LaunchedEffect
+        val candidate = when {
+            initialKeePassDatabaseId != null -> StorageTarget.KeePass(initialKeePassDatabaseId, initialKeePassGroupPath)
+            initialMdbxDatabaseId != null && FeatureFlags.ENABLE_MDBX -> StorageTarget.Mdbx(initialMdbxDatabaseId, initialMdbxFolderId?.takeIf { it.isNotBlank() })
+            FeatureFlags.ENABLE_MONICA_LOCAL_STORAGE -> StorageTarget.MonicaLocal(initialCategoryId)
+            else -> null
+        }
+        if (!FeatureFlags.ENABLE_MONICA_LOCAL_STORAGE) {
+            val targetResolution = BusinessStorageTargetResolver.resolve(
+                BusinessStorageRequest.create(
+                    catalog = keepassDatabases.toBusinessStorageCatalog(),
+                    explicitTargets = listOfNotNull(candidate?.takeIf(BusinessStoragePolicy::isAllowedTarget)),
+                    allowFallback = true,
+                )
+            )
+            if (targetResolution is BusinessStorageTargetResolution.Ready) {
+                val target = if (initialKeePassGroupPath != null) {
+                    StorageTarget.KeePass(targetResolution.primary.databaseId, initialKeePassGroupPath)
+                } else {
+                    targetResolution.primary
+                }
+                setSelectedStorageTargets(listOf(target))
+                hasAppliedInitialStorage = true
+            }
+        } else if (candidate != null) {
+            setSelectedStorageTargets(listOf(candidate))
+            hasAppliedInitialStorage = true
+        }
+    }
+
+    LaunchedEffect(keepassDatabases, addressId) {
+        if (addressId == null && selectedStorageTargets.isEmpty() && !FeatureFlags.ENABLE_MONICA_LOCAL_STORAGE && keepassDatabases.isNotEmpty()) {
+            val resolution = BusinessStorageTargetResolver.resolve(
+                BusinessStorageRequest.create(
+                    catalog = keepassDatabases.toBusinessStorageCatalog(),
+                )
+            )
+            if (resolution is BusinessStorageTargetResolution.Ready) {
+                val target = if (initialKeePassGroupPath != null) {
+                    StorageTarget.KeePass(resolution.primary.databaseId, initialKeePassGroupPath)
+                } else {
+                    resolution.primary
+                }
+                setSelectedStorageTargets(listOf(target))
+                hasAppliedInitialStorage = true
+            }
+        }
+    }
+
+    var expectedMdbxRef by remember(addressId) { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(addressId, embeddedDraft?.id) {
+        if (addressId != null || embeddedDraft != null) {
+            if (hasLoadedExistingFields) return@LaunchedEffect
+            (embeddedDraft?.displayItem() ?: withContext(Dispatchers.IO) { viewModel.getAddressById(requireNotNull(addressId)) })?.let { item ->
+                val parsedData = withContext(Dispatchers.Default) {
+                    viewModel.parseAddressData(item.itemData)
+                } ?: BillingAddressData()
+                expectedMdbxRef = item.mdbxNativeRef
+                cardFaceEditor.load(item, parsedData.cardFace)
+                isDefault = parsedData.isDefault
+                editorSectionOrder = parsedData.editorSectionOrder
+                title = item.title
+                notes = item.notes
+                isFavorite = item.isFavorite
+                currentReplicaGroupId = item.replicaGroupId
+                selectedCategoryId = item.categoryId
+                selectedKeePassDatabaseId = item.keepassDatabaseId
+                selectedKeePassGroupPath = item.keepassGroupPath
+                mdbxDatabaseId = item.mdbxDatabaseId
+                mdbxFolderId = item.mdbxFolderId
+                fullName = parsedData.fullName
+                firstName = parsedData.firstName
+                middleName = parsedData.middleName
+                lastName = parsedData.lastName
+                homeEmail = parsedData.homeEmail
+                homePhone = parsedData.homePhone
+                workEmail = parsedData.workEmail
+                workPhone = parsedData.workPhone
+                district = parsedData.district
+                addressLine3 = parsedData.addressLine3
+                company = parsedData.company
+                streetAddress = parsedData.streetAddress
+                apartment = parsedData.apartment
+                city = parsedData.city
+                stateProvince = parsedData.stateProvince
+                postalCode = parsedData.postalCode
+                country = parsedData.country
+                phone = parsedData.phone
+                email = parsedData.email
+                customFields = CardWalletDataCodec.customFieldsToDrafts(parsedData.customFields)
+                val existingTarget = item.toStorageTarget()
+                val initialTargets = if (
+                    (existingTarget is StorageTarget.MonicaLocal && FeatureFlags.ENABLE_MONICA_LOCAL_STORAGE) ||
+                    (existingTarget is StorageTarget.Mdbx && FeatureFlags.ENABLE_MDBX) ||
+                    existingTarget is StorageTarget.KeePass
+                ) {
+                    listOf(existingTarget)
+                } else {
+                    emptyList()
+                }
+                setSelectedStorageTargets(initialTargets)
+                hasLoadedExistingFields = true
+            }
+        } else {
+            hasLoadedExistingFields = false
+            currentReplicaGroupId = null
+        }
+    }
+
+    val addressData = BillingAddressData(
+        fullName = fullName.trim(),
+            firstName = firstName,
+            middleName = middleName,
+            lastName = lastName,
+            homeEmail = homeEmail,
+            homePhone = homePhone,
+            workEmail = workEmail,
+            workPhone = workPhone,
+            district = district,
+            addressLine3 = addressLine3,
+        company = company.trim(),
+        streetAddress = streetAddress.trim(),
+        apartment = apartment.trim(),
+        city = city.trim(),
+        stateProvince = stateProvince.trim(),
+        postalCode = postalCode.trim(),
+        country = country.trim(),
+        phone = phone.trim(),
+        email = email.trim(),
+        customFields = CardWalletDataCodec.draftsToCustomFields(customFields),
+        isDefault = isDefault,
+        cardFace = cardFaceEditor.config,
+        editorSectionOrder = editorSectionOrder
+    )
+    val effectiveTitle = title.trim().ifBlank {
+        fullName.trim().ifBlank {
+            streetAddress.trim().ifBlank {
+                context.getString(R.string.billing_address)
+            }
+        }
+    }
+    val canSave = !addressData.isEmpty() && BusinessStoragePolicy.validateBusinessStorageTargets(selectedStorageTargets).isSuccess
+
+    val save: () -> Unit = save@ {
+        val targetResolution = if (!FeatureFlags.ENABLE_MONICA_LOCAL_STORAGE) {
+            BusinessStorageTargetResolver.resolve(
+                if (addressId == null) {
+                    BusinessStorageRequest.create(
+                        catalog = keepassDatabases.toBusinessStorageCatalog(),
+                        explicitTargets = selectedStorageTargets.toList(),
+                    )
+                } else {
+                    BusinessStorageRequest.edit(
+                        catalog = keepassDatabases.toBusinessStorageCatalog(),
+                        explicitTargets = selectedStorageTargets.toList(),
+                    )
+                }
+            )
+        } else null
+        if (targetResolution != null && targetResolution !is BusinessStorageTargetResolution.Ready) {
+            Toast.makeText(context, targetResolution.userMessage(context), Toast.LENGTH_SHORT).show()
+            return@save
+        }
+        val effectiveTargets = if (targetResolution is BusinessStorageTargetResolution.Ready) {
+            targetResolution.targets
+        } else {
+            selectedStorageTargets.toList()
+        }
+        val validation = BusinessStoragePolicy.validateBusinessStorageTargets(effectiveTargets)
+        if ((!canSave && effectiveTargets.isEmpty()) || isSaving) {
+            if (!canSave && effectiveTargets.isEmpty()) {
+                if (addressData.isEmpty()) {
+                    Toast.makeText(context, R.string.billing_address_empty, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, R.string.create_select_keepass_database, Toast.LENGTH_SHORT).show()
+                }
+            }
+            return@save
+        } else {
+            if (validation.isFailure) {
+                Toast.makeText(context, R.string.create_select_keepass_database, Toast.LENGTH_SHORT).show()
+                return@save
+            }
+            val target = effectiveTargets.firstOrNull()
+            if (target == null) {
+                Toast.makeText(context, R.string.create_select_keepass_database, Toast.LENGTH_SHORT).show()
+                return@save
+            }
+            isSaving = true
+            scope.launch {
+                try {
+                    if (embeddedDraft != null && onEmbeddedSave != null) {
+                        val data = kotlinx.serialization.json.Json.parseToJsonElement(CardWalletDataCodec.encodeBillingAddressData(addressData)) as kotlinx.serialization.json.JsonObject
+                        onEmbeddedSave(takagi.ru.monica.attachments.EmbeddedWalletEditorResult(
+                            embeddedDraft.edited(effectiveTitle, notes, data).withFavorite(isFavorite),
+                            emptyList(), emptyList(), cardFaceEditor.imageBytes))
+                        cardFaceEditor.clearPendingBytes()
+                        return@launch
+                    }
+                    val localCategory = (target as? StorageTarget.MonicaLocal)?.categoryId
+                    val keepassTarget = target as? StorageTarget.KeePass
+                    val mdbxTarget = target as? StorageTarget.Mdbx
+                    val currentId = workingAddressId
+                    if (currentId == null) {
+                        viewModel.addAddress(
+                            title = effectiveTitle, addressData = addressData,
+                            notes = notes, isFavorite = isFavorite,
+                            imagePaths = cardFaceEditor.item?.imagePaths.orEmpty(),
+                            categoryId = localCategory,
+                            keepassDatabaseId = keepassTarget?.databaseId,
+                            keepassGroupPath = keepassTarget?.groupPath,
+                            mdbxDatabaseId = mdbxTarget?.databaseId,
+                            mdbxFolderId = mdbxTarget?.folderId, replicaGroupId = currentReplicaGroupId,
+                            cardFaceImageBytes = cardFaceEditor.imageBytes,
+                            onCreated = { workingAddressId = it }
+                        ).await()
+                    } else {
+                        viewModel.updateAddress(
+                            expectedMdbxRef = expectedMdbxRef,
+                            id = currentId, title = effectiveTitle, addressData = addressData,
+                            notes = notes, isFavorite = isFavorite,
+                            imagePaths = cardFaceEditor.item?.imagePaths.orEmpty(),
+                            categoryId = localCategory,
+                            keepassDatabaseId = keepassTarget?.databaseId,
+                            keepassGroupPath = keepassTarget?.groupPath,
+                            mdbxDatabaseId = mdbxTarget?.databaseId,
+                            mdbxFolderId = mdbxTarget?.folderId, replicaGroupId = currentReplicaGroupId,
+                            cardFaceImageBytes = cardFaceEditor.imageBytes
+                        ).await()
+                    }
+                    cardFaceEditor.clearPendingBytes()
+                    onNavigateBack()
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    Toast.makeText(context, R.string.card_face_save_failed, Toast.LENGTH_LONG).show()
+                } finally {
+                    isSaving = false
+                }
+            }
+        }
+    }
+    val toggleFavorite: () -> Unit = {
+        isFavorite = !isFavorite
+        onFavoriteStateChanged?.invoke(isFavorite)
+    }
+
+    LaunchedEffect(isFavorite, canSave, save, toggleFavorite) {
+        onFavoriteStateChanged?.invoke(isFavorite)
+        onCanSaveChanged?.invoke(canSave)
+        onSaveActionChanged?.invoke(save)
+        onToggleFavoriteActionChanged?.invoke(toggleFavorite)
+    }
+
+    val contentItems = listOf(
+        WalletEditorSection("name_parts", R.string.wallet_name_parts, Icons.Default.Person,
+            editorSections.visible("name_parts", listOf(firstName, middleName, lastName).any { it.isNotBlank() })) {
+            WalletSplitNameFields(firstName, middleName, lastName, { firstName = it }, { middleName = it }, { lastName = it })
+        },
+        WalletEditorSection("address_extra", R.string.wallet_address_extra, Icons.Default.Home,
+            editorSections.visible("address_extra", district.isNotBlank() || addressLine3.isNotBlank())) {
+            InfoCard(title = stringResource(R.string.wallet_address_extra)) {
+                ConnectedFieldGroup(
+                    {
+                        WalletProfileField(district, { district = it }, R.string.wallet_district)
+                    },
+                    {
+                        WalletProfileField(addressLine3, { addressLine3 = it }, R.string.wallet_address_line3)
+                    },
+                )
+            }
+        },
+        WalletEditorSection("home_contact", R.string.wallet_home_contact, Icons.Default.Home,
+            editorSections.visible("home_contact", homeEmail.isNotBlank() || homePhone.isNotBlank())) {
+            InfoCard(title = stringResource(R.string.wallet_home_contact)) {
+                WalletContactGroup(homeEmail, homePhone, { homeEmail = it }, { homePhone = it })
+            }
+        },
+        WalletEditorSection("work_contact", R.string.wallet_work_contact, Icons.Default.ContactMail,
+            editorSections.visible("work_contact", workEmail.isNotBlank() || workPhone.isNotBlank())) {
+            InfoCard(title = stringResource(R.string.wallet_work_contact)) {
+                WalletContactGroup(workEmail, workPhone, { workEmail = it }, { workPhone = it })
+            }
+        },
+        WalletEditorSection("contact", R.string.billing_address_contact_title, Icons.Default.ContactMail,
+            editorSections.visible("contact", email.isNotBlank() || phone.isNotBlank())) {
+            InfoCard(title = stringResource(R.string.billing_address_contact_title)) {
+                EntryContactFields(listOf(email), listOf(phone),
+                    onEmails = { email = it.firstOrNull().orEmpty() },
+                    onPhones = { phone = it.firstOrNull().orEmpty() }, allowMultiple = false)
+            }
+        },
+        WalletEditorSection("custom", R.string.custom_field_title, Icons.Default.Notes,
+            editorSections.visible("custom", customFields.isNotEmpty())) {
+            WalletCustomFields(customFields) { customFields = it }
+        },
+        WalletEditorSection("notes", R.string.notes, Icons.Default.Notes, editorSections.visible("notes", notes.isNotBlank())) {
+            InfoCard(title = stringResource(R.string.notes)) {
+                OutlinedTextField(value = notes, onValueChange = { notes = it },
+                    label = { Text(stringResource(R.string.notes)) },
+                    leadingIcon = { Icon(Icons.Default.Notes, contentDescription = null) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp), minLines = 3, maxLines = 5)
+            }
+        }
+    )
+    val screenContent: @Composable (PaddingValues) -> Unit = { paddingValues ->
+        WalletEditorContent(
+            sections = editorSections, items = contentItems, order = editorSectionOrder,
+            onOrder = { editorSectionOrder = it }, enabled = !isSaving,
+            modifier = modifier.fillMaxSize().testTag("billing_item_editor")
+                .padding(paddingValues).consumeWindowInsets(paddingValues).imePadding(),
+            primary = {
+            if (embeddedDraft == null) MultiStorageTargetSelectorCard(
+                selectedTargets = selectedStorageTargets.toList(),
+                existingTargetKeys = emptySet(),
+                categories = categories,
+                keepassDatabases = keepassDatabases,
+                mdbxDatabases = mdbxDatabases,
+                bitwardenVaults = emptyList(),
+                bitwardenFolderDao = database.bitwardenFolderDao(),
+                isEditing = addressId != null,
+                onAddTargetClick = { showStorageTargetSheet = true },
+                onRemoveTarget = {}
+            )
+            ItemEditorIdentity(title, { title = it }, stringResource(R.string.title), Icons.Default.Home)
+
+            CardFaceEditSection(
+                    compact = true,
+                state = cardFaceEditor,
+                previewData = billingAddressCardFacePreviewData(effectiveTitle, addressData),
+                enabled = !isSaving,
+                overrideBitmap = embeddedBitmap
+            )
+
+            InfoCard(title = stringResource(R.string.billing_address)) {
+                ConnectedFieldGroup(
+                    {
+                        SuggestedOutlinedTextField(
+                            suggestionField = CommonSuggestionField.FULL_NAME,
+                            value = fullName,
+                            onValueChange = { fullName = it },
+                            label = { Text(stringResource(R.string.full_name)) },
+                            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                    },
+                    {
+                        OutlinedTextField(
+                            value = company,
+                            onValueChange = { company = it },
+                            label = { Text(stringResource(R.string.document_company_label)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                    },
+                )
+            }
+
+            InfoCard(title = stringResource(R.string.street_address)) {
+                if (takagi.ru.monica.ui.components.rememberEntryContentStyle()) {
+                    takagi.ru.monica.ui.components.EntryAddressFields(
+                        street = streetAddress, city = city, region = stateProvince,
+                        postalCode = postalCode, country = country,
+                        onStreet = { streetAddress = it }, onCity = { city = it },
+                        onRegion = { stateProvince = it }, onPostalCode = { postalCode = it },
+                        onCountry = { country = it },
+                        additionalStreet = {
+                            SuggestedOutlinedTextField(suggestionField = CommonSuggestionField.APARTMENT, value = apartment, onValueChange = { apartment = it },
+                                label = { Text(stringResource(R.string.apartment)) },
+                                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                                shape = RoundedCornerShape(12.dp))
+                        },
+                    )
+                } else {
+
+                SuggestedOutlinedTextField(
+                    suggestionField = CommonSuggestionField.STREET,
+                    value = streetAddress,
+                    onValueChange = { streetAddress = it },
+                    label = { Text(stringResource(R.string.street_address)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                SuggestedOutlinedTextField(
+                    suggestionField = CommonSuggestionField.APARTMENT,
+                    value = apartment,
+                    onValueChange = { apartment = it },
+                    label = { Text(stringResource(R.string.apartment)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SuggestedOutlinedTextField(
+                        suggestionField = CommonSuggestionField.CITY,
+                        value = city,
+                        onValueChange = { city = it },
+                        label = { Text(stringResource(R.string.city)) },
+                        containerModifier = Modifier.weight(1f), modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    SuggestedOutlinedTextField(
+                        suggestionField = CommonSuggestionField.REGION,
+                        value = stateProvince,
+                        onValueChange = { stateProvince = it },
+                        label = { Text(stringResource(R.string.state_province)) },
+                        containerModifier = Modifier.weight(1f), modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SuggestedOutlinedTextField(
+                        suggestionField = CommonSuggestionField.POSTAL_CODE,
+                        value = postalCode,
+                        onValueChange = { postalCode = it },
+                        label = { Text(stringResource(R.string.postal_code)) },
+                        containerModifier = Modifier.weight(1f), modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    SuggestedOutlinedTextField(
+                        suggestionField = CommonSuggestionField.COUNTRY,
+                        value = country,
+                        onValueChange = { country = it },
+                        label = { Text(stringResource(R.string.country)) },
+                        containerModifier = Modifier.weight(1f), modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                }
+
+                }
+}
+                embeddedAttachmentsContent?.invoke()
+            },
+            addContent = {
+                ItemEditorAddContent(editorSections,
+                    options = contentItems.filterNot { it.key == "custom" }.map {
+                        ItemEditorContentOption(it.key, it.title, it.icon, it.visible)
+                    }, fields = customFields, onFieldsChange = { customFields = it }, enabled = !isSaving)
+            }
+        )
+    }
+
+    if (showTopBar || showFab) {
+        Scaffold(
+            topBar = {
+                if (showTopBar) {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                stringResource(R.string.billing_address)
+                            )
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = onNavigateBack) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                            }
+                        },
+                        actions = {
+                            IconButton(onClick = toggleFavorite) {
+                                Icon(
+                                    imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = stringResource(R.string.favorite),
+                                    tint = if (isFavorite) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent,
+                            scrolledContainerColor = Color.Transparent,
+                            titleContentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+                }
+            },
+            floatingActionButton = {
+                if (showFab) {
+                    FloatingActionButton(
+                        onClick = save,
+                        containerColor = if (canSave) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
+                        contentColor = if (canSave) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    ) {
+                        if (isSaving) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.height(22.dp).width(22.dp),
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.save))
+                        }
+                    }
+                }
+            }
+        ) { paddingValues ->
+            screenContent(paddingValues)
+        }
+    } else {
+        screenContent(PaddingValues(0.dp))
+    }
+
+    MultiStorageTargetPickerBottomSheet(
+        visible = showStorageTargetSheet,
+        selectedTargets = selectedStorageTargets.toList(),
+        lockedTargetKeys = emptySet(),
+        categories = categories,
+        keepassDatabases = keepassDatabases,
+        mdbxDatabases = mdbxDatabases,
+        bitwardenVaults = emptyList(),
+        getBitwardenFolders = { flowOf(emptyList()) },
+        getKeePassGroups = localKeePassViewModel::getGroups,
+        onDismiss = { showStorageTargetSheet = false },
+        onSelectedTargetsChange = ::setSelectedStorageTargets,
+        showSelectionModeToggle = false
+    )
+}
+
+@Composable
+private fun InfoCard(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    CompositionLocalProvider(LocalEntryContentStyle provides true) {
+        TemplateFormSection(if (LocalWalletContentEditor.current) "" else title) { content() }
+    }
+}

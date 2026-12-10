@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nfc_card_unlock_retap">解鎖 Monica 後，請再貼卡讀取。</string>
+    <string name="nfc_card_unsupported">未讀得可用銀行卡號。請持卡近機再試；部分卡不公開此訊息。</string>
+    <string name="nfc_card_read_failed">讀卡未成，請保持貼近而重試。</string>
+    <string name="nfc_card_new_title">新建銀行卡？</string>
+    <string name="nfc_card_new_message">已讀銀行卡，與本頁類型不符。是否另開銀行卡頁？本頁內容仍保留。</string>
+    <string name="nfc_card_replace_title">替換已有卡片資訊？</string>
+    <string name="nfc_card_replace_message">所讀資訊與已填欄位不同。僅替換卡所提供之卡號、有效期及持卡人資訊，其餘保留。</string>
+    <string name="nfc_card_busy">請先畢當前操作，再行貼卡。</string>
+    <string name="nfc_card_new_action">另開新建</string>
+    <string name="nfc_card_replace_action">替換</string>
+    <string name="nfc_card_type_select">請擇卡片類型</string>
+</resources>

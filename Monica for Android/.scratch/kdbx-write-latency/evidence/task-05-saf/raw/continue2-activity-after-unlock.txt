@@ -1,0 +1,180 @@
+ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+Display #0 (activities from top to bottom):
+  * Task{48c575c #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    * Task{d7ecc94 #1640 type=home I=com.sec.android.app.launcher/.activities.LauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+      mLastPausedActivity: ActivityRecord{163836220 u0 com.sec.android.app.launcher/.activities.LauncherActivity t1640}
+      mLastNonFullscreenBounds=Rect(980, 276 - 1820, 1537)
+      isSleeping=false
+      topResumedActivity=ActivityRecord{163836220 u0 com.sec.android.app.launcher/.activities.LauncherActivity t1640}
+      * Hist  #0: ActivityRecord{163836220 u0 com.sec.android.app.launcher/.activities.LauncherActivity t1640}
+        packageName=com.sec.android.app.launcher processName=com.sec.android.app.launcher
+        launchedFromUid=0 launchedFromPackage=null launchedFromFeature=null userId=0
+        app=ProcessRecord{95b318d 3106:com.sec.android.app.launcher/u0a128}
+        Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.sec.android.app.launcher/.activities.LauncherActivity (has extras) }
+        rootOfTask=true task=Task{d7ecc94 #1640 type=home I=com.sec.android.app.launcher/.activities.LauncherActivity}
+        taskAffinity=null
+        mActivityComponent=com.sec.android.app.launcher/.Launcher
+        baseDir=/system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk
+        dataDir=/data/user/0/com.sec.android.app.launcher
+        appMetaData=Bundle[{theming-meta=meta_033_recents, meta_008_1_homescreen, meta_008_3_homescreen_overlay, search_color_theme_meta, meta_044_4_appsedge, meta_044_edge, meta_004_1_panel_for_dex, com.samsung.android.sdk.bixby2.companionApp=true, SPDE.env.version=8.12.0/G36.2.9/1.2.15, com.samsung.android.notification.logging=runestone, com.samsung.android.samsungaccount.receive_minor_info=true, com.samsung.android.multidisplay.keep_process_alive=true, android.content.APP_RESTRICTIONS=2132213761, theming-meta-define1=2132213796, theming-meta-define2=2132213794, theming-meta-define3=2132213795, theming-meta-define4=2132213804, theming-meta-define5=2132213797, theming-meta-define6=2132213798, theming-meta-define7=2132213793, SPDE.build.signature=10f64e8b5eca1126213bea0e20a7a6473a0faf21/182586084/release/TouchWizHome-1705063-17.5.11, com.samsung.android.gtscell.VERSION=2, backup_content_uri=content://com.sec.android.app.launcher.backup, android.supports_size_changes=true, android.max_aspect=5.0, com.samsung.android.keepalive.density=true, com.samsung.android.multidisplay.primarydisplay=default, com.samsung.android.sdk.bixby2.version=1.1.3, com.samsung.android.sdk.routines.v3.meta.CONDITION=2132213803, com.samsung.android.rubin.runestone_enabled=true, backup_name=2132213763, com.samsung.android.sdk.routines.v3.meta.ACTION=2132213802, com.samsung.android.dex.kill_process_timeout=5sec}]
+        stateNotNeeded=true componentSpecified=true mActivityType=home
+        compat={320dpi always-compat} theme=0x7f15048a
+        mLastReportedConfigurations:
+          mGlobalConfig={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.288 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+          mOverrideConfig={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.6 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+        mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 2800, 1752), taskFragmentBounds=Rect(0, 0 - 2800, 1752)}
+        CurrentConfiguration={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.12 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+        RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=home mAlwaysOnTop=undefined mRotation=undefined mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=undefined mOverlappingWithCutout=false} ?fontWeightAdjustment ff=0 bf=-1 bts=-1 cst=0.0 nightDim=-1 themeSeq=0}
+        ResolvedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=home mAlwaysOnTop=undefined mRotation=undefined mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.12 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 cst=0.0 nightDim=-1 themeSeq=0}
+        taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ffd7a06d
+          backgroundColor=fffcfcfc statusBarColor=0 navigationBarColor=0
+         backgroundColorFloating=fff3f0ee
+        launchFailed=false launchCount=0 lastLaunchTime=-1d0h58m15s382ms
+        mHaveState=false mIcicle=null
+        state=RESUMED delayedResume=false finishing=false
+        keysPaused=false inHistory=true idle=true
+        occludesParent=true mNoDisplay=false immersive=false launchMode=2
+        mActivityType=home
+        windows=[Window{ce7f43 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}]
+        windowType=2
+        mOccludesParent=true
+        mStyleFillsParent=true
+        overrideOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+        requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+        mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=true
+        mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true)
+        startingData=null firstWindowDrawn=true
+        nowVisible=true lastVisibleTime=-10m42s331ms
+        connections={ConnectionRecord{f448852 u0 CR IMP com.google.android.googlequicksearchbox/com.google.android.apps.gsa.nowoverlayservice.DrawerOverlayService:@ae6b4dd flags=0x41}}
+        resizeMode=RESIZE_MODE_RESIZEABLE
+        mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+        supportsSizeChanges=SIZE_CHANGES_SUPPORTED_METADATA
+        configChanges=0x40001ff3
+        neverSandboxDisplayApis=false
+        alwaysSandboxDisplayApis=false
+        mUniversalResizeableOverride=false
+        activityMetaData=Bundle[{android.app.searchable=2132213789}]
+        isTransparentPolicyRunning=false
+        areBoundsLetterboxed=false
+        isLetterboxRunning=false
+
+  * Task{bfbe5e0 #1675 type=standard A=10265:com.sec.android.app.sbrowser U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mLastPausedActivity: ActivityRecord{29226979 u0 com.sec.android.app.sbrowser/.webapp.WebappActivity t1675}
+    mLastNonFullscreenBounds=Rect(980, 276 - 1820, 1537)
+    isSleeping=false
+    * Hist  #0: ActivityRecord{29226979 u0 com.sec.android.app.sbrowser/.webapp.WebappActivity t1675}
+      packageName=com.sec.android.app.sbrowser processName=com.sec.android.app.sbrowser
+      launchedFromUid=10265 launchedFromPackage=com.sec.android.app.sbrowser launchedFromFeature=null userId=0
+      app=ProcessRecord{e649d54 3784:com.sec.android.app.sbrowser/u0a265}
+      Intent { act=android.intent.action.VIEW dat=webapp://02c29620-c60d-4a1d-b750-f4bb7d9ce688 flg=0x14080000 xflg=0x4 cmp=com.sec.android.app.sbrowser/.webapp.WebappActivity (has extras) }
+      rootOfTask=true task=Task{bfbe5e0 #1675 type=standard A=10265:com.sec.android.app.sbrowser}
+      taskAffinity=10265:com.sec.android.app.sbrowser
+      mActivityComponent=com.sec.android.app.sbrowser/.webapp.WebappActivity
+      baseDir=/data/app/SBrowser/SBrowser.apk
+      dataDir=/data/user/0/com.sec.android.app.sbrowser
+      appMetaData=Bundle[{theming-meta=meta_87_2_sbrowser_beta, meta_87_1_sbrowser, scloud_setting_lib_provider_authority=com.sec.android.app.sbrowser.sync.setting.provider, sec.actions.intent.OPEN_URL=2132279298, com.samsung.android.sdk.smp.sdkvint=3031102, com.microsoft.crossdevice.browserContextService=com.samsung.android.mdx, org.chromium.content.browser.NUM_PRIVILEGED_SERVICES=10, com.samsung.android.sdk.bixby2.companionApp=true, org.chromium.content.browser.SMART_CLIP_PROVIDER=org.chromium.content_public.browser.SmartClipProvider, scloud_tables=kmjqYba23r:com.samsung.sbrowser.quickaccess:1, com.samsung.android.app.sdk.deepsky.versionName=0.0.2, scloud_sync_authority=com.sec.android.app.sbrowser, SUPPORT_BNR_FGS=true, SPDE.env.version=8.11.1/G36.2.9/1.2.16, scloud_support_sync=true, com.samsung.android.notification.blockable=true, com.samsung.android.bixby.capsuleId=viv.samsungInternetApp, com.samsung.android.resolver.ranking_priority=5000, com.samsung.android.samsungaccount.receive_minor_info=true, com.google.ar.core=optional, org.chromium.components.service_tab_launcher.SERVICE_TAB_LAUNCHER=com.sec.terrace.browser.TinServiceTabLauncher, scloud_contents_id=kmjqYba23r, android.content.APP_RESTRICTIONS=2132279301, org.chromium.content.browser.SANDBOXED_SERVICES_NAME=org.chromium.content.app.SandboxedProcessService, com.samsung.android.sdk.smp.sdkv=3.3.11.2, SPDE.build.signature=169703/184719608/highend-stable-global64-release/SBrowser-167502-1.0.90, com.samsung.android.samsungaccount.CLIENT_ID=4oe3617251, com.google.ar.core.min_apk_version=240220000, com.samsung.android.icon_container.has_icon_container=true, backup_content_uri=content://com.sec.android.app.sbrowser.backup, com.samsung.android.sdk.spage.card.info=2132279312, android.supports_size_changes=true, org.chromium.content.browser.NUM_SANDBOXED_SERVICES=20, com.samsung.android.app.sdk.deepsky.objectcapture.versionName=8.5.9, sdp=enabled, org.chromium.content.browser.PRIVILEGED_SERVICES_NAME=org.chromium.content.app.PrivilegedProcessService, scloud_support_authority=com.sec.android.app.sbrowser.scloud.quickaccess.sync, com.samsung.android.dex.multiinstance.enable=true, scloud_data_authority=com.sec.android.app.sbrowser, com.sec.terrace.browser.MAIN_ACTIVITY=com.sec.android.app.sbrowser.SBrowserMainActivity, com.samsung.android.app.sdk.deepsky.textextraction.versionName=9.0.2, com.samsung.android.sdk.multiwindow.multiinstance.launchmode=singleTask, com.samsung.android.sdk.bixby2.version=1.1.3, enableClipBoardInWebView=true, com.sec.terrace.browser.CUSTOM_TAB_ACTIVITY=com.sec.android.app.sbrowser.custom_tab.CustomTabActivity, com.samsung.android.multiwindow.support.pair.shortcut=true, com.samsung.android.sdk.multiwindow.multiinstance.enable=true, scloud_lib_provider_authority=com.sec.android.app.sbrowser.scloud.sync, backup_name=2132279309, com.samsung.android.icon_container.feature_appicon=ADAPTIVEICON_SHADOW, com.samsung.android.sdk.multiwindow.enable=true, com.sec.terrace.browser.SETTINGS_AUTOFILL_CREDITCARD_EDITOR=com.sec.android.app.sbrowser.settings.autofill.AutofillCreditCardEditor, com.samsung.android.sdk.moneta.versionName=1.0.31, com.google.android.gms.version=12451000, support_smartswitch_d2d_delta=true, runtime.manifest.overlay=2132279397, com.samsung.android.smp.updated=true, com.sec.terrace.browser.SETTINGS_ACTIVITY=com.sec.android.app.sbrowser.settings.SettingsActivity, com.samsung.android.samsungaccount.b2b.CLIENT_ID=ssz581tyvg, com.samsung.android.support.executable=2132279338}]
+      stateNotNeeded=false componentSpecified=true mActivityType=standard
+      compat={320dpi always-compat} theme=0x7f150618
+      mLastReportedConfigurations:
+        mGlobalConfig={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.804 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+        mOverrideConfig={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.2 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+      mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 2800, 1752), taskFragmentBounds=Rect(0, 0 - 2800, 1752)}
+      CurrentConfiguration={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.2 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+      RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=standard mAlwaysOnTop=undefined mRotation=undefined mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=undefined mOverlappingWithCutout=false} ?fontWeightAdjustment ff=0 bf=-1 bts=-1 cst=0.0 nightDim=-1 themeSeq=0}
+      ResolvedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.2 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 cst=0.0 nightDim=-1 themeSeq=0}
+      taskDescription: label="Beszel" icon=null iconResource=/0 iconFilename=/data/system_ce/0/recent_images/1675_activity_icon_1790687444509.png primaryColor=ff202225
+        backgroundColor=ff1b1b1b statusBarColor=ff010101 navigationBarColor=ff010101
+       backgroundColorFloating=ff1e1a17
+      launchFailed=false launchCount=0 lastLaunchTime=-50m11s387ms
+      launchCookie=android.os.BinderProxy@4c8a4be
+      mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=2116]
+      state=STOPPED delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true mNoDisplay=false immersive=false launchMode=1
+      mActivityType=standard
+      windows=[Window{dacfa2a u0 com.sec.android.app.sbrowser/com.sec.android.app.sbrowser.webapp.WebappActivity}]
+      windowType=2
+      mOccludesParent=true
+      mStyleFillsParent=true
+      overrideOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+      requestedOrientation=SCREEN_ORIENTATION_UNSPECIFIED
+      mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+      mAppStopped=true
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=false)
+      nowVisible=false lastVisibleTime=-50m11s55ms
+      resizeMode=RESIZE_MODE_RESIZEABLE
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsPictureInPicture=true
+      supportsEnterPipOnTaskSwitch: false
+      mPauseSchedulePendingForPip=false
+      supportsSizeChanges=SIZE_CHANGES_SUPPORTED_METADATA
+      configChanges=0xdb3
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      mUniversalResizeableOverride=true
+      activityMetaData=Bundle[{com.samsung.android.support.REMOTE_ACTION=2132279396, com.samsung.android.vr.activity=false, com.samsung.android.vr.activity.mode=auto}]
+      isTransparentPolicyRunning=false
+      areBoundsLetterboxed=false
+      isLetterboxRunning=false
+
+  * Task{1a8405b #1641 type=recents A=10128:com.sec.android.app.launcher.task.recents U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
+    mLastPausedActivity: ActivityRecord{45060970 u0 com.sec.android.app.launcher/com.android.quickstep.RecentsActivity t1641}
+    mLastNonFullscreenBounds=Rect(980, 276 - 1820, 1537)
+    isSleeping=false
+    * Hist  #0: ActivityRecord{45060970 u0 com.sec.android.app.launcher/com.android.quickstep.RecentsActivity t1641}
+      packageName=com.sec.android.app.launcher processName=com.sec.android.app.launcher
+      launchedFromUid=10128 launchedFromPackage=com.sec.android.app.launcher launchedFromFeature=null userId=0
+      app=ProcessRecord{95b318d 3106:com.sec.android.app.launcher/u0a128}
+      Intent { act=android.intent.action.MAIN cat=[android.intent.category.DEFAULT] flg=0x10810000 cmp=com.sec.android.app.launcher/com.android.quickstep.RecentsActivity }
+      rootOfTask=true task=Task{1a8405b #1641 type=recents A=10128:com.sec.android.app.launcher.task.recents}
+      taskAffinity=10128:com.sec.android.app.launcher.task.recents
+      mActivityComponent=com.sec.android.app.launcher/com.android.quickstep.RecentsActivity
+      baseDir=/system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk
+      dataDir=/data/user/0/com.sec.android.app.launcher
+      appMetaData=Bundle[{theming-meta=meta_033_recents, meta_008_1_homescreen, meta_008_3_homescreen_overlay, search_color_theme_meta, meta_044_4_appsedge, meta_044_edge, meta_004_1_panel_for_dex, com.samsung.android.sdk.bixby2.companionApp=true, SPDE.env.version=8.12.0/G36.2.9/1.2.15, com.samsung.android.notification.logging=runestone, com.samsung.android.samsungaccount.receive_minor_info=true, com.samsung.android.multidisplay.keep_process_alive=true, android.content.APP_RESTRICTIONS=2132213761, theming-meta-define1=2132213796, theming-meta-define2=2132213794, theming-meta-define3=2132213795, theming-meta-define4=2132213804, theming-meta-define5=2132213797, theming-meta-define6=2132213798, theming-meta-define7=2132213793, SPDE.build.signature=10f64e8b5eca1126213bea0e20a7a6473a0faf21/182586084/release/TouchWizHome-1705063-17.5.11, com.samsung.android.gtscell.VERSION=2, backup_content_uri=content://com.sec.android.app.launcher.backup, android.supports_size_changes=true, android.max_aspect=5.0, com.samsung.android.keepalive.density=true, com.samsung.android.multidisplay.primarydisplay=default, com.samsung.android.sdk.bixby2.version=1.1.3, com.samsung.android.sdk.routines.v3.meta.CONDITION=2132213803, com.samsung.android.rubin.runestone_enabled=true, backup_name=2132213763, com.samsung.android.sdk.routines.v3.meta.ACTION=2132213802, com.samsung.android.dex.kill_process_timeout=5sec}]
+      stateNotNeeded=true componentSpecified=true mActivityType=recents
+      compat={320dpi always-compat} theme=0x7f15048a
+      mLastReportedConfigurations:
+        mGlobalConfig={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.26 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+        mOverrideConfig={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=recents mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.3 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+      mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 2800, 1752), taskFragmentBounds=Rect(0, 0 - 2800, 1752)}
+      CurrentConfiguration={1.0 ?mcc0mnc [zh_CN_#Hans] ldltr sw876dp w1400dp h876dp 320dpi xlrg compactNeeded land night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 2800, 1752) mAppBounds=Rect(0, 0 - 2800, 1752) mMaxBounds=Rect(0, 0 - 2800, 1752) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=recents mAlwaysOnTop=undefined mRotation=ROTATION_90 mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.12 fontWeightAdjustment=0 ff=0 bf=-1 bts=0 cst=1.0 nightDim=0 themeSeq=0}
+      RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=recents mAlwaysOnTop=undefined mRotation=undefined mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=undefined mOverlappingWithCutout=false} ?fontWeightAdjustment ff=0 bf=-1 bts=-1 cst=0.0 nightDim=-1 themeSeq=0}
+      ResolvedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=recents mAlwaysOnTop=undefined mRotation=undefined mStageConfig=undefined mEmbedActivityMode=undefined mPopOver=off mOverlappingWithCutout=false} s.12 ?fontWeightAdjustment ff=0 bf=-1 bts=-1 cst=0.0 nightDim=-1 themeSeq=0}
+      taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ffd7a06d
+        backgroundColor=fffcfcfc statusBarColor=0 navigationBarColor=0
+       backgroundColorFloating=fff3f0ee
+      launchFailed=false launchCount=0 lastLaunchTime=-1d0h58m12s231ms
+      launchCookie=android.os.BinderProxy@349b212
+      mHaveState=true mIcicle=Bundle[mParcelledData.dataSize=2064]
+      state=STOPPED delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true mNoDisplay=false immersive=false launchMode=2
+      mActivityType=recents
+      windows=[Window{696f39a u0 com.sec.android.app.launcher/com.android.quickstep.RecentsActivity}]
+      windowType=2
+      mOccludesParent=true
+      mStyleFillsParent=true
+      overrideOrientation=SCREEN_ORIENTATION_LOCKED
+      requestedOrientation=SCREEN_ORIENTATION_LOCKED
+      mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false
+      mAppStopped=true
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=false)
+      nowVisible=false lastVisibleTime=-1d0h26m15s337ms
+      resizeMode=RESIZE_MODE_RESIZEABLE
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsSizeChanges=SIZE_CHANGES_SUPPORTED_METADATA
+      configChanges=0xfb3
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      isTransparentPolicyRunning=false
+      areBoundsLetterboxed=false
+      isLetterboxRunning=false
+
+  * Task{2136f8 #1643 type=standard A=1000:com.android.settings.root U=0 visible=false visibleRequested=false mode=fullscreen translucent=false sz=2}
+    mLastDwBounds=LastDwBounds{bf8c52d null default=Rect(643, 225 - 2157, 1363) mExternal=Rect(0, 0 - 0, 0)}
+    mLastNonFullscreenBounds=Rect(980, 276 - 1820, 1537)
+    isSleeping=false
+    * TaskFragment{fce5546 mode=multi-window organizerUid=1000 organizerProc=com.android.settings adjacent=AdjacentSet{TaskFragment{bb27c6d mode=multi-window}, TaskFragment{fce5546 mode=multi-window}}}
+      mLastPausedActivity: ActivityRecord{177340561 u0 com.android.settings/.SubSettings t1643}
+      * Hist  #0: ActivityRecord{177340561 u0 com.android.settings/.SubSettings t1643}

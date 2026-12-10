@@ -1,0 +1,164 @@
+name: Android Release Build
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+      - 'V*.*.*'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  # ===== 最终构建 =====
+  build:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "Monica for Android"
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+
+      - name: Set up Rust Android toolchain
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+          cargo install cargo-ndk --version 4.1.2 --locked
+
+      - name: Build Rust JNI for release ABIs
+        shell: bash
+        run: |
+          (
+            cd rust-jni
+            cargo ndk \
+              -t arm64-v8a \
+              -t armeabi-v7a \
+              -o ../app/src/main/jniLibs \
+              build --release
+          )
+          test -f app/src/main/jniLibs/arm64-v8a/libmonica_rust_jni.so
+          test -f app/src/main/jniLibs/armeabi-v7a/libmonica_rust_jni.so
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Decode keystore
+        run: echo "${{ secrets.DEBUG_KEYSTORE_BASE64 }}" | base64 -d > $GITHUB_WORKSPACE/release.jks
+        env:
+          GITHUB_WORKSPACE: ${{ github.workspace }}
+
+      - name: Build Release APK (signed & obfuscated)
+        run: |
+          ./gradlew :app:assembleRelease --stacktrace \
+            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/release.jks \
+            -Pandroid.injected.signing.store.password=${{ secrets.DEBUG_STORE_PASSWORD }} \
+            -Pandroid.injected.signing.key.alias=${{ secrets.DEBUG_KEY_ALIAS }} \
+            -Pandroid.injected.signing.key.password=${{ secrets.DEBUG_KEY_PASSWORD }}
+        env:
+          GITHUB_WORKSPACE: ${{ github.workspace }}
+
+      - name: Verify Rust JNI is packaged
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find app/build/outputs/apk -type f -iname '*.apk' | sort)
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "::error title=APK verification failed::No APK was generated."
+            exit 1
+          fi
+
+          arm64_found=0
+          armv7_found=0
+          for apk in "${apks[@]}"; do
+            entries="$(unzip -Z1 "$apk")"
+            grep -qx 'lib/arm64-v8a/libmonica_rust_jni.so' <<< "$entries" && arm64_found=1
+            grep -qx 'lib/armeabi-v7a/libmonica_rust_jni.so' <<< "$entries" && armv7_found=1
+          done
+
+          test "$arm64_found" -eq 1 || {
+            echo "::error title=Rust JNI missing::arm64-v8a library was not packaged."
+            exit 1
+          }
+          test "$armv7_found" -eq 1 || {
+            echo "::error title=Rust JNI missing::armeabi-v7a library was not packaged."
+            exit 1
+          }
+
+      - name: Generate checksums
+        run: |
+          cd app/build/outputs/apk/release
+          apk_list="$(find . -maxdepth 1 -type f \( -iname '*.apk' \) -printf '%f\n' | sort)"
+          apk_count="$(printf '%s\n' "$apk_list" | sed '/^$/d' | wc -l | tr -d ' ')"
+
+          if [ "$apk_count" = "0" ]; then
+            echo "No release APK found for checksums"
+            ls -la
+            exit 1
+          fi
+
+          : > checksums.txt
+          printf '%s\n' "$apk_list" | sed '/^$/d' | while IFS= read -r apk_name; do
+            sha256sum "$apk_name" >> checksums.txt
+          done
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-apk-obfuscated
+          path: |
+            ${{ github.workspace }}/Monica for Android/app/build/outputs/apk/release/*.apk
+            ${{ github.workspace }}/Monica for Android/app/build/outputs/apk/release/*.APK
+            ${{ github.workspace }}/Monica for Android/app/build/outputs/apk/release/checksums.txt
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload ProGuard/R8 mapping
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapping-release
+          path: ${{ github.workspace }}/Monica for Android/app/build/outputs/mapping/release/mapping.txt
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Notify documentation repository about release
+        if: startsWith(github.ref, 'refs/tags/')
+        continue-on-error: true
+        uses: actions/github-script@v9
+        env:
+          DOCS_REPOSITORY: ${{ vars.DOCS_REPOSITORY }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        with:
+          github-token: ${{ secrets.DOCS_REPO_TOKEN }}
+          script: |
+            const configuredRepository = process.env.DOCS_REPOSITORY?.trim();
+            const repository = configuredRepository?.replace(/[\u2010-\u2015\u2212]/g, "-");
+            if (repository && repository !== configuredRepository) {
+              core.warning(`Normalized DOCS_REPOSITORY from '${configuredRepository}' to '${repository}'.`);
+            }
+            if (!repository || !/^[^/]+\/[^/]+$/.test(repository)) {
+              core.warning("DOCS_REPOSITORY is not configured as owner/repository; skipping docs release sync.");
+              return;
+            }
+
+            const [owner, repo] = repository.split("/", 2);
+            await github.rest.repos.createDispatchEvent({
+              owner,
+              repo,
+              event_type: "monica-release-published",
+              client_payload: {
+                source_repository: `${context.repo.owner}/${context.repo.repo}`,
+                release_tag: process.env.RELEASE_TAG,
+              },
+            });

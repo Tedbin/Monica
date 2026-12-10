@@ -1,0 +1,10 @@
+app_apk=app/build/outputs/apk/debug/Monica-Android-arm64-v8a-1.0.314-26092712-06.APK
+test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+1006cd6c37791bc5dde06a63491dc288da3d38e8b60baffddaa532b534fe48d1  app/build/outputs/apk/debug/Monica-Android-arm64-v8a-1.0.314-26092712-06.APK
+42b1df9765a5c82b86a34c4d78bde2e362ef6c670e8aaf26c611a3c6d3abd1f4  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+Archive:  app/build/outputs/apk/debug/Monica-Android-arm64-v8a-1.0.314-26092712-06.APK
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+   739520  1981-01-01 01:01   lib/arm64-v8a/libmonica_rust_jni.so
+---------                     -------
+   739520                     1 file

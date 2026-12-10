@@ -1,0 +1,3 @@
+# Keep Bitwarden Send Soft-Isolated in Local-Only Builds
+
+This branch uses local KeePass databases and has no enabled Bitwarden provider for Send, so Send should not appear in active navigation, setup, or detail actions. Keep its upstream models, backend declarations, and route contracts in place, and hide its entry points behind the existing Bitwarden feature flag to reduce merge conflicts. Standalone KeePass notes, password-linked note legacy IDs, embedded notes, and password-entry remarks are separate: standalone notes, embedded notes, and remarks remain usable; existing password-linked note IDs are preserved but their UI and operations are disabled.

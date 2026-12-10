@@ -1,0 +1,25 @@
+Printing with useUnmergedTree = 'true'
+Node #1 at (l=0.0, t=156.0, r=1280.0, b=2784.0)px
+ |-Node #2 at (l=0.0, t=156.0, r=1280.0, b=2784.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #3 at (l=0.0, t=156.0, r=1280.0, b=2784.0)px, Tag: 'kdx06a_active_root'
+       |-Node #148 at (l=0.0, t=156.0, r=1280.0, b=2784.0)px, Tag: 'kdx06a_active_locked'
+          |-Node #151 at (l=458.0, t=1320.0, r=822.0, b=1404.0)px
+          | Text = '[Vault locked]'
+          | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |-Node #153 at (l=107.0, t=1416.0, r=1174.0, b=1476.0)px
+          | Text = '[Content has been cleared. Reopen the vault to continue.]'
+          | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |-Node #155 at (l=505.0, t=1488.0, r=775.0, b=1536.0)px
+          | Text = '[SourceChanged]'
+          | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |-Node #157 at (l=520.0, t=1596.0, r=760.0, b=1716.0)px, Tag: 'kdx06a_active_exit'
+            Focused = 'false'
+            Role = 'Button'
+            Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+            Actions = [OnClick, RequestFocus]
+            MergeDescendants = 'true'
+             |-Node #159 at (l=592.0, t=1626.0, r=688.0, b=1686.0)px
+               Text = '[Back]'
+               Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]

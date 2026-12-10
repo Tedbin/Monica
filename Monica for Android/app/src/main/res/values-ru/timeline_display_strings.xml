@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timeline_display_content_summary">Сводка содержимого</string>
+    <string name="timeline_display_deleted_state">Статус удаления</string>
+    <string name="timeline_display_metadata">Метаданные</string>
+    <string name="mdbx_message_no_objects">Нет изменений объектов</string>
+    <string name="mdbx_message_no_fields">Нет изменений полей</string>
+    <string name="mdbx_message_object_preview">%1$s … (%2$d объектов)</string>
+    <string name="mdbx_message_field_preview">%1$s … (%2$d полей)</string>
+    <string name="mdbx_message_folder_exists">Папка MDBX с именем %1$s уже существует</string>
+</resources>

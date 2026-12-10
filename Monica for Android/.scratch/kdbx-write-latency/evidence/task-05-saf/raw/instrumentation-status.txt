@@ -1,0 +1,8 @@
+TASK-05-SAF instrumentation: NOT RUN (DEFERRED)
+Reason: No KeePass SAF DocumentsProvider fixture is present in app/src/androidTest. The connected device does not satisfy the controlled-provider requirement by itself.
+ADB device probe: PASS; see adb-devices.txt and android-info.txt.
+SAF instrumentation APK: built at app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk; not installed or executed.
+Provider failure injection: NOT RUN; no provider fixture available. No provider failure log was generated.
+AndroidRuntime: androidruntime-before-live.txt is a read-only pre-test snapshot, not SAF execution evidence.
+Source/candidate/recovery/failure KDBX inputs and revision/hash: NOT GENERATED; no provider-backed transaction was run.
+Scope exclusions honored: no KeePass Remote live validation; TASK-04G not created or started.

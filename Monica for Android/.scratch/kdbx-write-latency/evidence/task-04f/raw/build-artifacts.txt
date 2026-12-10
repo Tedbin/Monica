@@ -1,0 +1,7 @@
+git_sha=fa24598016536e63fdaa53701f4f3b2cbd0b44b9
+app_apk=app/build/outputs/apk/debug/Monica-Android-arm64-v8a-1.0.314-26092812-01.APK
+app_sha256=7a6426a183df9bb1ad8a2b387dc6cbab51cc4cbef278d124e0258b7244c8219f
+test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+test_apk_sha256=aec17c398ad0717e3457c74e7b7710730e838129130cf7d4fa7b54ad488019d5
+app_file_type=Android package (APK), with classes.dex, with APK Signing Block
+test_file_type=Android package (APK), with classes.dex, with APK Signing Block

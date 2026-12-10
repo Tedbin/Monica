@@ -1,0 +1,49 @@
+
+takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest:
+Error in providerSupportsRoundTripAndDeterministicWriteFaults(takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest):
+java.lang.AssertionError: java.io.FileNotFoundException: /data/user/0/takagi.ru.monica.test/files/task05-saf-acceptance.kdbx: open failed: ENOENT (No such file or directory)
+	at takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest.replaceSource(SafAcceptanceDocumentsProviderTest.java:80)
+	at takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest.providerSupportsRoundTripAndDeterministicWriteFaults(SafAcceptanceDocumentsProviderTest.java:37)
+	... 32 trimmed
+Caused by: java.io.FileNotFoundException: /data/user/0/takagi.ru.monica.test/files/task05-saf-acceptance.kdbx: open failed: ENOENT (No such file or directory)
+	at libcore.io.IoBridge.open(IoBridge.java:569)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+	at android.app.ContextImpl.openFileOutput(ContextImpl.java:53)
+	at takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest.replaceSource(SafAcceptanceDocumentsProviderTest.java:77)
+	... 34 more
+Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+	at libcore.io.Linux.open(Native Method)
+	at libcore.io.ForwardingOs.open(ForwardingOs.java:410)
+	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+	at libcore.io.ForwardingOs.open(ForwardingOs.java:410)
+	at android.app.AndroidForwardingOs.open(AndroidForwardingOs.java:15)
+	at libcore.io.IoBridge.open(IoBridge.java:555)
+	... 37 more
+
+
+Time: 0.04
+There was 1 failure:
+1) providerSupportsRoundTripAndDeterministicWriteFaults(takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest)
+java.lang.AssertionError: java.io.FileNotFoundException: /data/user/0/takagi.ru.monica.test/files/task05-saf-acceptance.kdbx: open failed: ENOENT (No such file or directory)
+	at takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest.replaceSource(SafAcceptanceDocumentsProviderTest.java:80)
+	at takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest.providerSupportsRoundTripAndDeterministicWriteFaults(SafAcceptanceDocumentsProviderTest.java:37)
+	... 32 trimmed
+Caused by: java.io.FileNotFoundException: /data/user/0/takagi.ru.monica.test/files/task05-saf-acceptance.kdbx: open failed: ENOENT (No such file or directory)
+	at libcore.io.IoBridge.open(IoBridge.java:569)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+	at android.app.ContextImpl.openFileOutput(ContextImpl.java:53)
+	at takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProviderTest.replaceSource(SafAcceptanceDocumentsProviderTest.java:77)
+	... 34 more
+Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+	at libcore.io.Linux.open(Native Method)
+	at libcore.io.ForwardingOs.open(ForwardingOs.java:410)
+	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+	at libcore.io.ForwardingOs.open(ForwardingOs.java:410)
+	at android.app.AndroidForwardingOs.open(AndroidForwardingOs.java:15)
+	at libcore.io.IoBridge.open(IoBridge.java:555)
+	... 37 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

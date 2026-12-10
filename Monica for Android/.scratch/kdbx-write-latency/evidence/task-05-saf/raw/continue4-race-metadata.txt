@@ -1,0 +1,3 @@
+device=R52N80SAVVT
+uri=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx
+scenario=Monica save while provider block-write; second test UID replaces source; blocked pipe released

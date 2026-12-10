@@ -1,0 +1,5 @@
+Timestamp: 2026-09-28T21:17:08+08:00
+$ android info
+sdk: /home/zyj/android-sdk
+version: 1.0.16406183
+launcher_version: 1.0.16406183

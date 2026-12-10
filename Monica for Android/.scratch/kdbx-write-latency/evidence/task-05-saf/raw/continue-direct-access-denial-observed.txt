@@ -1,0 +1,4 @@
+Continuation observation (direct provider access without picker grant)
+An out-of-band direct provider query attempted access to the controlled content URI without an ACTION_OPEN_DOCUMENT grant.
+Observed rejection: Permission Denial: reading the provider URI requires that you obtain access using ACTION_OPEN_DOCUMENT or related APIs.
+This is grant-enforcement evidence only; it is not a Monica picker grant.

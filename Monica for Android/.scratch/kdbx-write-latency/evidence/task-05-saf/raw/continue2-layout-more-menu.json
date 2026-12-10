@@ -1,0 +1,140 @@
+[
+  {
+    "class": "android.view.ViewGroup",
+    "resource-id": "android:id/content",
+    "bounds": "[904,208][1344,816]",
+    "center": "[1124,512]",
+    "children": [
+      {
+        "class": "android.view.View",
+        "bounds": "[904,208][1344,816]",
+        "center": "[1124,512]",
+        "children": [
+          {
+            "class": "android.view.View",
+            "bounds": "[904,208][1344,816]",
+            "center": "[1124,512]",
+            "children": [
+              {
+                "class": "android.view.View",
+                "bounds": "[904,208][1344,816]",
+                "center": "[1124,512]",
+                "children": [
+                  {
+                    "class": "android.widget.ScrollView",
+                    "bounds": "[904,224][1344,800]",
+                    "center": "[1124,512]",
+                    "children": [
+                      {
+                        "class": "android.view.View",
+                        "interactions": [
+                          "CLICKABLE",
+                          "FOCUSABLE"
+                        ],
+                        "bounds": "[904,224][1344,320]",
+                        "center": "[1124,272]",
+                        "children": [
+                          {
+                            "class": "android.widget.TextView",
+                            "text": "显示与分组",
+                            "bounds": "[1000,252][1137,292]",
+                            "center": "[1068,272]"
+                          }
+                        ]
+                      },
+                      {
+                        "class": "android.view.View",
+                        "interactions": [
+                          "CLICKABLE",
+                          "FOCUSABLE"
+                        ],
+                        "bounds": "[904,320][1344,416]",
+                        "center": "[1124,368]",
+                        "children": [
+                          {
+                            "class": "android.widget.TextView",
+                            "text": "扫描通行密钥二维码",
+                            "bounds": "[1000,348][1246,388]",
+                            "center": "[1123,368]"
+                          }
+                        ]
+                      },
+                      {
+                        "class": "android.view.View",
+                        "interactions": [
+                          "CLICKABLE",
+                          "FOCUSABLE"
+                        ],
+                        "bounds": "[904,416][1344,512]",
+                        "center": "[1124,464]",
+                        "children": [
+                          {
+                            "class": "android.widget.TextView",
+                            "text": "常用账号信息",
+                            "bounds": "[1000,444][1164,484]",
+                            "center": "[1082,464]"
+                          }
+                        ]
+                      },
+                      {
+                        "class": "android.view.View",
+                        "interactions": [
+                          "CLICKABLE",
+                          "FOCUSABLE"
+                        ],
+                        "bounds": "[904,512][1344,608]",
+                        "center": "[1124,560]",
+                        "children": [
+                          {
+                            "class": "android.widget.TextView",
+                            "text": "时间线",
+                            "bounds": "[1000,540][1083,580]",
+                            "center": "[1041,560]"
+                          }
+                        ]
+                      },
+                      {
+                        "class": "android.view.View",
+                        "interactions": [
+                          "CLICKABLE",
+                          "FOCUSABLE"
+                        ],
+                        "bounds": "[904,608][1344,704]",
+                        "center": "[1124,656]",
+                        "children": [
+                          {
+                            "class": "android.widget.TextView",
+                            "text": "回收站",
+                            "bounds": "[1000,636][1083,676]",
+                            "center": "[1041,656]"
+                          }
+                        ]
+                      },
+                      {
+                        "class": "android.view.View",
+                        "interactions": [
+                          "CLICKABLE",
+                          "FOCUSABLE"
+                        ],
+                        "bounds": "[904,704][1344,800]",
+                        "center": "[1124,752]",
+                        "children": [
+                          {
+                            "class": "android.widget.TextView",
+                            "text": "归档",
+                            "bounds": "[1000,732][1056,772]",
+                            "center": "[1028,752]"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

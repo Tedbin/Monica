@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timeline_display_content_summary">Resumen del contenido</string>
+    <string name="timeline_display_deleted_state">Estado de eliminación</string>
+    <string name="timeline_display_metadata">Metadatos</string>
+    <string name="mdbx_message_no_objects">Sin cambios en objetos</string>
+    <string name="mdbx_message_no_fields">Sin cambios en campos</string>
+    <string name="mdbx_message_object_preview">%1$s … (%2$d objetos)</string>
+    <string name="mdbx_message_field_preview">%1$s … (%2$d campos)</string>
+    <string name="mdbx_message_folder_exists">Ya existe una carpeta MDBX llamada %1$s</string>
+</resources>

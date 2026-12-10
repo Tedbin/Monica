@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="haptic_strength">Haptic strength</string>
+    <string name="haptic_strength_description">0 = Off · 1 = Light · 2 = Strong</string>
+    <string name="haptic_test">Test vibration</string>
+    <string name="haptic_unavailable">Vibration is unavailable on this device or was rejected by the system.</string>
+</resources>

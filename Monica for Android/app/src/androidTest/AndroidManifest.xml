@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      KDX-04-E-5 can target :ime with
+      ./gradlew :app:assembleDebugAndroidTest -Pkdx04e5TargetProcesses=:ime
+      so the runner survives a SIGKILL of the main process.
+    -->
+    <instrumentation
+        android:name="androidx.test.runner.AndroidJUnitRunner"
+        android:targetPackage="takagi.ru.monica"
+        android:targetProcesses="${kdx04e5TargetProcesses}"
+        android:functionalTest="false"
+        android:handleProfiling="false"
+        android:label="Tests for takagi.ru.monica" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries>
+        <package android:name="takagi.ru.monica.folderbackupreleasemain20261126" />
+        <package android:name="takagi.ru.monica.folderbackupreleasefd20261126" />
+    </queries>
+    <application android:label="Monica Icon Fixture" android:usesCleartextTraffic="true">
+        <activity android:name="takagi.ru.monica.ime.ImeClipboardFixtureActivity"
+            android:exported="true" android:process=":clipboard_fixture"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <provider android:name="takagi.ru.monica.backup.FolderBackupTestProvider"
+            android:authorities="${applicationId}.folder-backups" android:exported="true"
+            android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+        </provider>
+        <activity android:name="takagi.ru.monica.security.RecoveryBackupGrantActivity" android:exported="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <provider android:name="takagi.ru.monica.security.RecoveryBackupDocumentsProvider"
+            android:authorities="${applicationId}.recovery-backups" android:exported="true"
+            android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+        </provider>
+        <activity
+            android:name="takagi.ru.monica.transfer.DocumentUriGrantProbeActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <service
+            android:name="takagi.ru.monica.transfer.DocumentUriGrantProbeService"
+            android:exported="false" />
+        <provider android:name="takagi.ru.monica.util.PhotoPermissionDocumentsProvider"
+            android:authorities="${applicationId}.permission-photos" android:exported="true"
+            android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+        </provider>
+        <provider android:name="takagi.ru.monica.keepass.KeePassFileTestDocumentsProvider"
+            android:authorities="${applicationId}.kdbx-files" android:exported="true"
+            android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+        </provider>
+        <provider android:name="takagi.ru.monica.keepass.KdbxDeleteTestProvider"
+            android:authorities="${applicationId}.kdbx-delete"
+            android:exported="true" android:grantUriPermissions="true" />
+        <activity
+            android:name="takagi.ru.monica.ui.icons.IconPackFixtureActivity"
+            android:exported="true"
+            android:icon="@drawable/icon_fixture_star">
+            <intent-filter>
+                <action android:name="org.adw.launcher.THEMES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="takagi.ru.monica.autofill_ng.fixture.CoolapkLiveFormActivity"
+            android:exported="true"
+            android:process=":autofill_fixture"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name="takagi.ru.monica.autofill_ng.fixture.AutofillFormFixtureActivity"
+            android:exported="true"
+            android:process=":autofill_fixture"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <service
+            android:name="takagi.ru.monica.autofill_ng.fixture.AutofillFixtureInputMethodService"
+            android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:process=":autofill_fixture">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/autofill_fixture_input_method" />
+        </service>
+        <activity
+            android:name="takagi.ru.monica.keepass.saf.SafAcceptanceFixtureControlActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+        <provider
+            android:name="takagi.ru.monica.credentialexchange.TransferReceiverTestProvider"
+            android:authorities="${applicationId}.exchange-receiver"
+            android:process=":credential_exchange_receiver"
+            android:exported="true"
+            android:forceUriPermissions="true"
+            android:grantUriPermissions="true" />
+        <provider
+            android:name="takagi.ru.monica.repository.StaleSizeContentProvider"
+            android:authorities="${applicationId}.stale-size"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+        <provider
+            android:name="takagi.ru.monica.keepass.saf.SafAcceptanceDocumentsProvider"
+            android:authorities="takagi.ru.monica.test.saf-documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS"
+            android:readPermission="android.permission.MANAGE_DOCUMENTS"
+            android:writePermission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+        <provider
+            android:name="takagi.ru.monica.ui.cardwallet.CardFaceTestImageProvider"
+            android:authorities="${applicationId}.cardface.images"
+            android:exported="true" />
+        <!--
+          KDX-02-B test-only independent-process fixture. It is never merged into
+          the production manifest. AndroidJUnitRunner executes with the target
+          app UID while this test APK has a different UID, so exported=false
+          would make the provider unreachable. The provider enforces a
+          same-signature target-package caller check in code instead.
+        -->
+        <provider
+            android:name="takagi.ru.monica.keepass.kdx02b.Kdx02bTestVaultProvider"
+            android:authorities="${applicationId}.kdx02b.vault"
+            android:exported="true"
+            android:process=":kdx02b_vault" />
+        <!--
+          KDX-03-A test-only independent-process commit fixture. It is never
+          merged into the production manifest. The provider enforces a
+          same-signature target-package caller check in code.
+        -->
+        <provider
+            android:name="takagi.ru.monica.keepass.kdx03a.Kdx03aCommitTestProvider"
+            android:authorities="${applicationId}.kdx03a.commit"
+            android:exported="true"
+            android:process=":kdx03a_commit" />
+        <!--
+          KDX-03-B test-only independent-process credential-change fixture. It is
+          never merged into the production manifest. The provider enforces a
+          same-signature target-package caller check in code.
+        -->
+        <provider
+            android:name="takagi.ru.monica.keepass.kdx03b.Kdx03bCredentialTestProvider"
+            android:authorities="${applicationId}.kdx03b.credentials"
+            android:exported="true"
+            android:process=":kdx03b_credentials" />
+        <!--
+          KDX-04-B test-only independent-process authority bridge. It is never
+          merged into the production manifest. The provider holds no vault
+          content; it forwards to a Binder agent in the instrumentation process,
+          which owns the production authority. The provider enforces a
+          same-signature target-package caller check in code because
+          AndroidJUnitRunner runs with the target app UID.
+        -->
+        <provider
+            android:name="takagi.ru.monica.keepass.kdx04.Kdx04bTestAuthorityProvider"
+            android:authorities="${applicationId}.kdx04b.authority"
+            android:exported="true"
+            android:process=":kdx04b_authority" />
+        <provider
+            android:name="takagi.ru.monica.credentialexchange.TransferExportDocumentTestProvider"
+            android:authorities="${applicationId}.export-documents"
+            android:exported="true" android:forceUriPermissions="true" android:grantUriPermissions="true" />
+    </application>
+</manifest>

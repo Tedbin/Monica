@@ -1,0 +1,32 @@
+KDX-11-B device instrumentation (production bridge + real KDBX + real Room reads)
+
+Command:
+adb -s emulator-5554 shell am instrument -w \
+  -e class takagi.ru.monica.passkey.kdx11b.Kdx11bDeviceTest,takagi.ru.monica.passkey.kdx11a.Kdx11aDeviceTest \
+  takagi.ru.monica.test/androidx.test.runner.AndroidJUnitRunner
+
+Output:
+takagi.ru.monica.passkey.kdx11b.Kdx11bDeviceTest:.....
+takagi.ru.monica.passkey.kdx11a.Kdx11aDeviceTest:..
+Time: 2.273
+OK (7 tests)
+
+Covered:
+1. signsVerifiesAndPublishesWithinTheLiveSession
+   - active KDBX passkey signs; ECDSA assertion verifies with the credential public key
+   - rpIdHash, UP+UV flags and zero sign counter checked
+   - publish succeeds once; request completion rejects a late signature and late publication
+2. lockAfterBeginFailsClosedAndDoesNotPublish
+3. cancelAfterBeginFailsClosed
+4. vaultSwitchAfterBeginFailsClosed
+5. readOnlySourceSignsWithoutChangingSourceOrRoomStatistics
+   - source bytes unchanged
+   - Room passkey row count unchanged; no Room row for the KDBX credential
+
+KDX-11-A device regression (same install, same session):
+takagi.ru.monica.passkey.kdx11a.Kdx11aDeviceTest:..
+Included in the combined 7-test run above.
+
+AndroidRuntime FATAL EXCEPTION count after device runs and cold start: 0
+Cold start: process alive (pid observed), current focus
+  takagi.ru.monica/takagi.ru.monica.ModernVisibleLauncherAlias, no FATAL EXCEPTION.

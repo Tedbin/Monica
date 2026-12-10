@@ -1,0 +1,2 @@
+Warning: APK is unchanged, but performing a forced delta reinstall to ensure the app restarts on device.
+Delta Install: Sent 386.89 KB patch instead of 3.22 MB (1 APK, 88.28% savings)

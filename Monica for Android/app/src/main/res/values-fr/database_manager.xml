@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_open_database">Ouvrir les paramètres de la base</string>
+    <string name="manager_dual">Passer à un ou deux volets</string>
+    <string name="manager_databases">Bases de données</string>
+    <string name="manager_choose_destination">Choisir la destination</string>
+    <string name="manager_selection_destination">%1$d sélectionnés → %2$s</string>
+    <string name="manager_items_selected">%1$d éléments · %2$d sélectionnés</string>
+    <string name="manager_confirm_transfer">Transférer %1$d éléments de %2$s vers %3$s / %4$s ? La source est conservée jusqu’à la vérification de la destination.</string>
+    <string name="manager_result">Résultat du transfert</string>
+    <string name="manager_result_count">Terminés : %1$d · À vérifier : %2$d</string>
+    <string name="manager_technical_details">Détails techniques</string>
+    <string name="manager_select">Sélectionner cet élément</string>
+    <string name="manager_failure_format">Le format de destination ne conserve pas toutes les informations. La source est conservée. Choisissez le même format ; consultez les champs concernés dans les détails.</string>
+    <string name="manager_failure_changed">Les données ont changé ou la vérification a échoué. La source est conservée. Actualisez les deux volets et vérifiez la destination avant de réessayer.</string>
+    <string name="manager_failure_locked">Base verrouillée ou fichier original indisponible. Ouvrez-la dans les paramètres puis actualisez ce volet.</string>
+    <string name="manager_failure_general">Opération incomplète. Vérifiez les deux volets et les détails : la destination peut contenir des copies partielles.</string>
+    <string name="manager_clear_selection">Effacer la sélection</string>
+    <string name="manager_copy_left">← Copier</string>
+    <string name="manager_copy_right">Copier →</string>
+    <string name="manager_focused_location">Actif : %1$s · %2$s</string>
+    <string name="manager_focused_selection">Actif : %1$s · %2$d sélectionné</string>
+    <string name="manager_history_back">Retour</string>
+    <string name="manager_history_forward">Suivant</string>
+    <string name="manager_left_pane">Volet gauche</string>
+    <string name="manager_move_left">← Déplacer</string>
+    <string name="manager_move_right">Déplacer →</string>
+    <string name="manager_new_folder_short">Nouveau dossier</string>
+    <string name="manager_open_item">Ouvrir</string>
+    <string name="manager_parent">Haut</string>
+    <string name="manager_right_pane">Volet droit</string>
+    <string name="manager_switch_pane">Volet de commutation</string>
+    <string name="manager_resume_transfer">Reprendre le transfert</string>
+    <string name="mdbx_saved_pending_sync">Enregistré localement · Synchronisation en attente</string>
+    <string name="mdbx_saved_sync_failed">Enregistré localement · Échec de synchronisation</string>
+</resources>

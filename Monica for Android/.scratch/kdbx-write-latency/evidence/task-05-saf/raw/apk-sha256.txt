@@ -1,0 +1,2 @@
+8dd8d86cfc75eea9c37e45d4406805c28270fd778ddc0c940bffa0b78f482af2  app/build/outputs/apk/debug/Monica-Android-arm64-v8a-1.0.314-26092812-02.APK
+27dfd845c3ee4a2c1d68854fbc2f8301dc7c4cbf781a39a6d3b1fce46ada2516  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk

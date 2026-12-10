@@ -1,0 +1,9 @@
+app/src/androidTest/java/takagi/ru/monica/data/KeePassKeyFileMigrationTest.kt
+app/src/androidTest/java/takagi/ru/monica/data/KeePassWriteRecoveryMigrationTest.kt
+app/src/androidTest/java/takagi/ru/monica/rustcore/RustKeePassArgon2InstrumentedTest.kt
+app/src/androidTest/java/takagi/ru/monica/keepass/Task04cKdfCipherBenchmarkTest.kt
+app/src/androidTest/java/takagi/ru/monica/keepass/Task04cRetuningRecoveryTest.kt
+app/src/androidTest/java/takagi/ru/monica/keepass/Task04eInteropAcceptanceTest.kt
+app/src/androidTest/java/takagi/ru/monica/keepass/KeePassConflictMergeInstrumentedTest.kt
+app/src/androidTest/java/takagi/ru/monica/ui/screens/KeePassManagementUiTest.kt
+app/src/androidTest/java/takagi/ru/monica/ui/screens/KeePassConflictUiTest.kt

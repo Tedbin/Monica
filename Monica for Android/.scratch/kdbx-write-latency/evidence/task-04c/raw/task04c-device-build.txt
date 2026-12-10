@@ -1,0 +1,13 @@
+git_sha=2ca519834ea10792d9d66b347a0b5412c40b4c4c
+git_short=2ca51983
+android_cli=1.0.16406183
+manufacturer=samsung
+model=SM-X810
+device=gts9pwifi
+abi=arm64-v8a
+abilist=arm64-v8a,armeabi-v7a,armeabi
+android=16
+api=36
+qemu=0
+soc=SM8250
+board=kona

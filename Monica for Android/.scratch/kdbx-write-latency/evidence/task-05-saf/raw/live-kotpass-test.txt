@@ -1,0 +1,14 @@
+> Task :kotpass:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :kotpass:compileKotlin UP-TO-DATE
+> Task :kotpass:compileJava NO-SOURCE
+> Task :kotpass:processResources NO-SOURCE
+> Task :kotpass:classes UP-TO-DATE
+> Task :kotpass:jar UP-TO-DATE
+> Task :kotpass:compileTestKotlin UP-TO-DATE
+> Task :kotpass:compileTestJava NO-SOURCE
+> Task :kotpass:processTestResources NO-SOURCE
+> Task :kotpass:testClasses UP-TO-DATE
+> Task :kotpass:test UP-TO-DATE
+
+BUILD SUCCESSFUL in 772ms
+4 actionable tasks: 4 up-to-date

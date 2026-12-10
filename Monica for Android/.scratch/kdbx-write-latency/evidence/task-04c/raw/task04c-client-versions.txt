@@ -1,0 +1,11 @@
+[K2PA]
+    versionCode=251 minSdk=21 targetSdk=35
+    versionName=1.15-r3
+    lastUpdateTime=2026-08-23 17:40:51
+      firstInstallTime=2026-08-23 12:43:50
+
+[KeePassDX]
+    versionCode=45500 minSdk=19 targetSdk=36
+    versionName=4.5.5
+    lastUpdateTime=2026-09-27 17:32:07
+      firstInstallTime=2026-09-27 17:32:07

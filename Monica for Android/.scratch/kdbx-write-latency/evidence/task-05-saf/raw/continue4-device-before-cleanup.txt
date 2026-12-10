@@ -1,0 +1,6 @@
+2026-09-30T02:23:08+0800
+List of devices attached
+R52N80SAVVT            device product:gts9pwifixx model:SM_X810 device:gts9pwifi transport_id:1
+
+package:/data/app/~~5ixTwMmrZa69o8NdqTg4ow==/takagi.ru.monica-f50oc1razUv0h44IQIrH-w==/base.apk
+package:/data/app/~~ib-JBTq8dGiiElROrKq8iQ==/takagi.ru.monica.test-I6sbxNllwbzIqobBOwfNqg==/base.apk

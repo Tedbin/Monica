@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nfc_card_unlock_retap">Déverrouillez Monica, puis présentez à nouveau la carte.</string>
+    <string name="nfc_card_unsupported">Aucun numéro de carte bancaire exploitable n’a pu être lu. Maintenez la carte près du téléphone et réessayez ; certaines cartes ne donnent pas accès à ces informations.</string>
+    <string name="nfc_card_read_failed">Impossible de lire la carte. Maintenez-la près du téléphone et réessayez.</string>
+    <string name="nfc_card_new_title">Créer une carte bancaire ?</string>
+    <string name="nfc_card_new_message">Une carte bancaire a été lue, mais cette page concerne un autre type d\'élément. Ouvrir une nouvelle page de carte bancaire ? Votre contenu actuel sera conservé.</string>
+    <string name="nfc_card_replace_title">Remplacer les informations de carte existantes ?</string>
+    <string name="nfc_card_replace_message">Les informations lues diffèrent de celles du formulaire. Seuls le numéro, la date d\'expiration et les informations du titulaire fournis par la carte seront remplacés. Le reste du contenu sera conservé.</string>
+    <string name="nfc_card_busy">Terminez l\'opération en cours avant de lire une carte.</string>
+    <string name="nfc_card_new_action">Ouvrir une nouvelle carte</string>
+    <string name="nfc_card_replace_action">Remplacer</string>
+    <string name="nfc_card_type_select">Choisir le type de carte</string>
+</resources>

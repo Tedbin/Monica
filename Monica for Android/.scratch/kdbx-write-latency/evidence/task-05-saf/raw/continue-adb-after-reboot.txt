@@ -1,0 +1,6 @@
+Timestamp: 2026-09-28T21:17:08+08:00
+$ adb devices -l
+List of devices attached
+
+$ adb get-state
+error: no devices/emulators found

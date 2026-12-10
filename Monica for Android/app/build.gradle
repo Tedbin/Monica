@@ -1,0 +1,514 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.baseline.profile)
+    id 'kotlin-parcelize'
+}
+
+// Build the Rust JNI bridge as part of every Android build. The output stays under
+// build/ so generated native binaries never become source-controlled artifacts.
+def rustJniAbis = (project.findProperty('rustJniAbis') ?: 'arm64-v8a,armeabi-v7a,x86_64')
+        .toString()
+        .split(',')
+        .collect { it.trim() }
+        .findAll { it }
+        .unique()
+def rustJniOutputDir = file("${project.buildDir}/generated/rust-jni/jniLibs")
+def rustCargoExecutable = project.findProperty('cargoExecutable')?.toString() ?: 'cargo'
+
+android {
+    namespace 'takagi.ru.monica'
+    compileSdk 37
+
+    def previewVersionSuffix = project.findProperty('previewVersionSuffix')?.toString()?.trim()
+    // Intentionally frozen: same-signature sideloaded builds must remain mutually replaceable
+    // for emergency rollback. Do not increment this value for routine releases.
+    def appVersionCode = 12
+    def baseVersionName = previewVersionSuffix ? "1.0.334-${previewVersionSuffix}" : "1.0.334"
+    def normalizeTwoDigits = { raw ->
+        def value = raw?.toString()?.trim()?.replaceAll('\\D', '')
+        if (!value) {
+            return '01'
+        }
+        value = value.padLeft(2, '0')
+        value.length() > 2 ? value[-2..-1] : value
+    }
+
+    def sanitizeTag = { raw, fallback ->
+        def value = raw?.toString()?.trim()
+        if (!value) {
+            return fallback
+        }
+        def cleaned = value.replaceAll('[^0-9A-Za-z._+-]', '_')
+        cleaned ?: fallback
+    }
+
+    def resolveArchTag = { output ->
+        def manualArch = project.findProperty('apkArch')
+        if (manualArch?.toString()?.trim()) {
+            return sanitizeTag(manualArch, 'universal')
+        }
+
+        def abiFilter = output.filters.find {
+            it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+        }
+        if (abiFilter != null) {
+            return sanitizeTag(abiFilter.identifier, 'universal')
+        }
+
+        def configuredAbis = defaultConfig.ndk?.abiFilters
+        if (configuredAbis && !configuredAbis.isEmpty()) {
+            return sanitizeTag(configuredAbis.toList().sort().join('+'), 'universal')
+        }
+
+        'universal'
+    }
+
+    def findNextDailySeqForVersion = { String versionNameTag, String dateTag, String versionTag ->
+        def versionPrefix = "${versionNameTag}-${dateTag}${versionTag}"
+        def apkNamePattern = java.util.regex.Pattern.compile('^Monica-Android-.+-' + java.util.regex.Pattern.quote(versionPrefix) + '-(\\d{2})\\.[aA][pP][kK]$')
+        def maxSeq = 0
+
+        def outputsDir = file("$buildDir/outputs/apk")
+        if (outputsDir.exists()) {
+            outputsDir.eachFileRecurse { outputFile ->
+                if (!outputFile.isFile()) {
+                    return
+                }
+                def matcher = apkNamePattern.matcher(outputFile.name)
+                if (matcher.matches()) {
+                    def seq = matcher.group(1).toInteger()
+                    if (seq > maxSeq) {
+                        maxSeq = seq
+                    }
+                }
+            }
+        }
+
+        maxSeq + 1
+    }
+
+    def buildDateTag = new Date().format('yyMMdd', java.util.TimeZone.getTimeZone('Asia/Shanghai'))
+    def buildVersionTag = normalizeTwoDigits(project.findProperty('apkVersionTag') ?: appVersionCode)
+    def manualDailySeq = project.findProperty('dailySeq')
+    def buildDailySeq = manualDailySeq != null
+            ? normalizeTwoDigits(manualDailySeq)
+            : normalizeTwoDigits(findNextDailySeqForVersion(baseVersionName, buildDateTag, buildVersionTag))
+    def fullVersionName = "${baseVersionName}-${buildDateTag}${buildVersionTag}-${buildDailySeq}"
+
+    defaultConfig {
+        applicationId "takagi.ru.monica"
+        minSdk 33
+        targetSdk 34
+        versionCode appVersionCode
+        // Android system App Info and crash reports should expose the exact APK build.
+        versionName fullVersionName
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // KDX-04-E-5 acceptance can build the test APK with
+        // -Pkdx04e5TargetProcesses=:ime so the runner survives a main-process
+        // SIGKILL. Normal builds keep the instrumentation in the main process.
+        manifestPlaceholders = [
+            kdx04e5TargetProcesses: project.findProperty('kdx04e5TargetProcesses')
+                ?: 'takagi.ru.monica'
+        ]
+        vectorDrawables {
+            useSupportLibrary true
+        }
+
+        def gitSha = 'unknown'
+        try {
+            gitSha = ['git', 'rev-parse', '--short', 'HEAD'].execute([], rootDir).text.trim()
+        } catch (ignored) {}
+        buildConfigField 'String', 'GIT_SHA', "\"${gitSha}\""
+        buildConfigField 'String', 'BUILD_TIME', "\"${new Date().format('yyyy-MM-dd HH:mm:ss z')}\""
+        buildConfigField 'String', 'BASE_VERSION_NAME', "\"${baseVersionName}\""
+        buildConfigField 'String', 'FULL_VERSION_NAME', "\"${fullVersionName}\""
+        buildConfigField 'String', 'BUILD_DETAIL_TAG', "\"${buildDateTag}${buildVersionTag}-${buildDailySeq}\""
+        buildConfigField 'int', 'BW_DIAG_SCHEMA', '1'
+        
+    }
+
+    androidResources {
+        // Keep every app locale plus existing dependency regions for supported languages.
+        // AAPT filters exact qualifiers: bare zh/pt do not preserve Hant/HK/TW or pt-PT.
+        // Unqualified English resources and non-locale configurations remain available.
+        localeFilters += ['en', 'en-rAU', 'en-rCA', 'en-rGB', 'en-rIN', 'en-rXC',
+                          'de', 'es', 'es-rUS', 'b+es+419', 'fr', 'fr-rCA', 'it',
+                          'in', 'in-rID', 'id', 'id-rID', 'tr', 'tr-rTR', 'ar',
+                          'ja', 'ko', 'pl', 'pt', 'pt-rBR', 'pt-rPT', 'ru', 'vi',
+                          'zh', 'zh-rCN', 'zh-rHK', 'zh-rTW', 'b+zh+Hant', 'b+zh+Hant+TW',
+                          'zh-rNY', 'zh-rXB', 'b+lzh']
+    }
+
+    splits {
+        abi {
+            // 仅输出 ARM 64 位 APK，不生成 universal 包。
+            enable true
+            reset()
+            include 'arm64-v8a'
+            universalApk false
+        }
+    }
+
+    buildTypes {
+        release {
+            // Internal release builds use the standard Android debug keystore.
+            // This is not suitable for public distribution.
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            // AGP 9 rejects the legacy non-optimize baseline; keep the same effective
+            // behavior with an explicit -dontoptimize rule until the R8 issue is re-verified.
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                'proguard-dontoptimize.pro', 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        compose true
+        buildConfig true
+        aidl true
+    }
+
+    // Opt-in local Debug builds omit time/sequence inputs so unchanged code can reuse work.
+    // Keep the normal Debug and every Release/profiling variant's build identity unchanged.
+    def stableDebugBuild = project.providers.gradleProperty('stableDebugBuild')
+            .map { it.trim().equalsIgnoreCase('true') }.getOrElse(false)
+
+    // Keep the existing naming helpers while using AGP's public Variant API.
+    def components = project.extensions.getByName('androidComponents')
+    components.onVariants(components.selector().all()) { variant ->
+        if (variant.buildType == 'debug') {
+            // Compress DEX entries in Debug APKs only to reduce APK size (~206MB -> ~80MB)
+            // without affecting Release runtime mmap behavior.
+            variant.packaging.dex.useLegacyPackaging.set(true)
+        }
+        def stableDebug = stableDebugBuild && variant.buildType == 'debug'
+        if (stableDebug) {
+            def stableVersionName = "${baseVersionName}-local-stable".toString()
+            [
+                FULL_VERSION_NAME: stableVersionName,
+                BUILD_DETAIL_TAG: 'local-stable',
+                BUILD_TIME: 'local-stable (timestamp omitted)'
+            ].each { name, value ->
+                variant.buildConfigFields.put(name, new com.android.build.api.variant.BuildConfigField(
+                        'String', groovy.json.JsonOutput.toJson(value), 'Opt-in local Debug identity'))
+            }
+        }
+        variant.outputs.each { output ->
+            // 目标格式: Monica-Android-[架构]-[版本号]-yyMMddVV-SS.APK
+            def apkPrefix = 'Monica'
+            def archTag = resolveArchTag(output)
+            def versionNameTag = sanitizeTag(project.findProperty('apkVersionName') ?: baseVersionName, '0.0.0')
+            if (stableDebug) {
+                output.versionName.set("${baseVersionName}-local-stable".toString())
+                output.outputFileName.set("${apkPrefix}-Android-${archTag}-${versionNameTag}-local-stable.APK".toString())
+            } else {
+                def namePrefix = "${apkPrefix}-Android-${archTag}-${versionNameTag}-${buildDateTag}${buildVersionTag}"
+                output.outputFileName.set("${namePrefix}-${buildDailySeq}.APK".toString())
+            }
+        }
+    }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            // Argon2 KDF vectors need headroom; the safe KDF memory limit scales with heap.
+            maxHeapSize = '2g'
+            // Android 13+ (API 33+) baseline: only run Robolectric on supported SDKs (33, 34)
+            systemProperty 'robolectric.enabledSdks', '33,34'
+            // 屏蔽附近设备同步（LAN Sync）测试
+            exclude 'takagi/ru/monica/lansync/**'
+            // 屏蔽 Bitwarden 相关测试
+            exclude 'takagi/ru/monica/bitwarden/**'
+            exclude 'takagi/ru/monica/sync/Bitwarden*'
+            exclude 'takagi/ru/monica/attachments/**'
+            exclude 'takagi/ru/monica/ui/NoteBitwardenAutoSyncGuardTest*'
+            exclude 'takagi/ru/monica/steam/Bitwarden*'
+            exclude 'takagi/ru/monica/steam/SteamBitwardenSyncPolicyTest*'
+            exclude 'takagi/ru/monica/ui/cardwallet/CardWalletInitialStorageTargetTest*'
+            // 屏蔽 MDBX 相关测试
+            exclude 'takagi/ru/monica/repository/Mdbx*'
+            exclude 'takagi/ru/monica/ui/screens/Mdbx*'
+            exclude 'takagi/ru/monica/ui/password/Mdbx*'
+            exclude 'takagi/ru/monica/ui/PasswordListMdbxFilterTest*'
+            exclude 'takagi/ru/monica/viewmodel/Mdbx*'
+            exclude 'takagi/ru/monica/data/Mdbx*'
+            exclude 'takagi/ru/monica/workers/Mdbx*'
+            exclude 'takagi/ru/monica/utils/*Mdbx*'
+            exclude 'takagi/ru/monica/localization/Mdbx*'
+            // 屏蔽依赖已禁用后端的多后端联合回归测试
+            exclude 'takagi/ru/monica/viewmodel/MultiPasswordSaveRegressionGuardTest*'
+            exclude 'takagi/ru/monica/viewmodel/PasswordTotpCrossDatabaseBindingGuardTest*'
+            // 屏蔽上游未翻译新功能的多语言覆盖测试
+            exclude 'takagi/ru/monica/localization/*CoverageTest*'
+        }
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDir(rustJniOutputDir)
+        }
+        test {
+            java {
+                // Legacy autofill tests target removed APIs and currently block unit-test compilation.
+                // Keep them isolated until the Autofill test suite is rebuilt against current architecture.
+                exclude 'takagi/ru/monica/autofill/**'
+            }
+            kotlin {
+                exclude 'takagi/ru/monica/autofill/**'
+            }
+        }
+    }
+    lint {
+        baseline = file('lint-baseline.xml')
+        // Workaround: lint/lifecycle detector crashes with Kotlin 2.x analysis API in current toolchain.
+        disable 'NullSafeMutableLiveData',
+                'FrequentlyChangingValue',
+                'RememberInComposition',
+                'FlowOperatorInvokedInComposition',
+                'UnrememberedMutableState',
+                'AutoboxingStateCreation',
+                'CoroutineCreationDuringComposition',
+                'StateFlowValueCalledInComposition',
+                'ProduceStateDoesNotAssignValue',
+                'MissingTranslation'
+        // Avoid scanning dependency-provided lint registries; one of them intermittently
+        // crashes ASM migration with NegativeArraySizeException in lintVitalAnalyzeRelease.
+        checkDependencies false
+        // lintVital still loads dependency registries even when checkDependencies is false.
+        // Disable the broken release gate so Android Studio's normal assembleRelease works.
+        checkReleaseBuilds false
+    }
+    packaging {
+        jniLibs {
+            excludes += '**/libmdbx_ffi.so'
+        }
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+            excludes += 'META-INF/versions/9/OSGI-INF/MANIFEST.MF'
+        }
+    }
+}
+
+apply from: rootProject.file('gradle/monica-rust-jni.gradle')
+apply from: rootProject.file('gradle/verify-platform-xml.gradle')
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+    }
+}
+
+ksp {
+    // Preserve Room 2.6's Java generation while upgrading its KSP2 processor.
+    arg('room.generateKotlin', 'false')
+}
+
+dependencies {
+    implementation project(':hyperos-hooks')
+    implementation 'io.github.libxposed:service:102.0.0'
+    implementation 'io.github.libxposed:interface:102.0.0'
+    baselineProfile project(':baselineprofile')
+    // Offline phone parsing with country-specific numbering metadata (Apache-2.0).
+    implementation "com.googlecode.libphonenumber:libphonenumber:9.0.17"
+    // Align application runtimes without forcing the compiler/processor classpaths.
+    implementation platform("org.jetbrains.kotlin:kotlin-bom:${libs.versions.kotlin.get()}")
+    implementation platform("org.jetbrains.kotlinx:kotlinx-serialization-bom:${libs.versions.kotlinxSerialization.get()}")
+
+    // Core Android libraries
+    implementation project(':mdbx-engine')
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.core.splashscreen  // 添加splashscreen依赖
+    implementation libs.androidx.lifecycle.runtime.ktx
+    implementation "androidx.lifecycle:lifecycle-process:2.8.7"
+    implementation libs.androidx.activity.compose
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+    // Pin profileinstaller to the latest stable patch and avoid older transitive copies.
+    implementation "androidx.profileinstaller:profileinstaller:1.4.1"
+    
+    // Compose
+    implementation platform(libs.androidx.compose.bom)
+    implementation libs.androidx.ui
+    implementation libs.androidx.ui.graphics
+    implementation libs.androidx.ui.tooling.preview
+    implementation libs.androidx.material3
+    implementation libs.androidx.material3.window.size
+    // Already packaged transitively; declared for the posture API used by adaptive layouts.
+    implementation "androidx.window:window:1.5.0"
+    implementation "androidx.compose.animation:animation"
+    implementation "androidx.compose.animation:animation-graphics"
+    
+    // Navigation
+    implementation libs.androidx.navigation.compose
+    
+    // Room Database
+    implementation libs.androidx.room.runtime
+    implementation libs.androidx.room.ktx
+    ksp libs.androidx.room.compiler
+    kspAndroidTest libs.androidx.room.compiler
+    
+    // Biometric
+    implementation libs.androidx.biometric
+    
+    // Security
+    implementation libs.androidx.security.crypto
+    
+    // ViewModel
+    implementation libs.androidx.lifecycle.viewmodel.compose
+    implementation libs.androidx.lifecycle.runtime.compose
+    
+    // Coroutines
+    implementation libs.kotlin.coroutines.android
+    
+    // Material Icons Extended
+    implementation libs.androidx.material.icons.extended
+    
+    // Fragment and Material Components (for BottomSheet)
+    implementation libs.androidx.fragment.ktx
+    implementation libs.material
+    
+    // Autofill and Slice (for InlinePresentation)
+    implementation libs.androidx.autofill
+    implementation libs.androidx.slice.core
+    implementation libs.androidx.slice.builders
+    
+    // Credentials API (for Passkey support, Android 14+)
+    implementation "androidx.credentials:credentials:1.6.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+    implementation "androidx.credentials.providerevents:providerevents:1.0.0-beta01"
+    implementation "androidx.credentials.providerevents:providerevents-play-services:1.0.0-beta01"
+    
+    // Google Play Services Auth (for SMS Retriever API - OTP auto-read)
+    implementation libs.play.services.auth
+    
+    // DataStore
+    implementation libs.androidx.datastore.preferences
+    
+    // TOTP and QR Code (zxing 负责二维码/条码的生成与识别)
+    implementation libs.zxing.core
+    implementation libs.zxing.android.embedded
+    
+    // Camera
+    implementation libs.androidx.camera.core
+    implementation libs.androidx.camera.camera2
+    implementation libs.androidx.camera.lifecycle
+    implementation libs.androidx.camera.view
+    
+    // Permissions
+    implementation libs.accompanist.permissions
+    implementation libs.accompanist.drawablepainter
+    
+    // Kotlinx Serialization
+    implementation libs.kotlinx.serialization.json
+    
+    // WebDAV for cloud backup
+    implementation('com.github.thegrizzlylabs:sardine-android:0.8') {
+        // Sardine's Gradle metadata omits the XML exclusions present in its POM.
+        // Android provides XmlPullParser; packaging Xpp3 lets R8 rewrite that
+        // platform interface and breaks parsers returned by android.util.Xml.
+        exclude group: 'xpp3', module: 'xpp3'
+        exclude group: 'stax', module: 'stax'
+        exclude group: 'stax', module: 'stax-api'
+    }
+    
+    // KeePass KDBX library for KeePass compatibility
+    // 0.10.0 is the newest release compatible with the project's Kotlin 1.9 toolchain.
+    implementation project(':kotpass')
+    // Used by the whitespace-preserving KDBX XML adapter (same version as kotpass).
+    implementation 'org.redundent:kotlin-xml-builder:1.9.1'
+    
+    // WorkManager for auto backup
+    implementation libs.androidx.work.runtime.ktx
+
+    // Reorderable for drag-and-drop sorting
+    implementation libs.reorderable
+
+    // Markdown rendering
+    implementation libs.commonmark
+    implementation 'org.commonmark:commonmark-ext-gfm-tables:0.22.0'
+    implementation 'org.commonmark:commonmark-ext-gfm-strikethrough:0.22.0'
+    implementation 'org.commonmark:commonmark-ext-task-list-items:0.22.0'
+    
+    // Charts for ledger analytics
+    // TODO: Re-enable after resolving Kotlin version compatibility
+    // implementation libs.vico.compose.m3
+    
+    // Scrypt for Aegis decryption
+    implementation libs.scrypt
+
+    // Password strength analysis, same engine used by Keyguard
+    implementation 'com.nulab-inc:zxcvbn:1.9.0'
+    
+    // ==== Bitwarden Integration ====
+    // Retrofit for API calls
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-kotlinx-serialization:2.11.0'
+    
+    // OkHttp for networking
+    implementation 'com.google.re2j:re2j:1.8'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+    implementation 'com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0'
+
+    // Microsoft identity platform / OneDrive auth
+    implementation 'com.microsoft.identity.client:msal:8.3.2'
+    
+    // BouncyCastle for Argon2 (Bitwarden KDF support)
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
+    implementation 'org.bouncycastle:bcpg-jdk18on:1.78.1'
+    // Native Argon2 backend for Bitwarden Argon2id KDF. This keeps high-memory
+    // KDF work off the Android JVM heap.
+    implementation('com.lambdapioneer.argon2kt:argon2kt:1.6.0') {
+        exclude group: 'androidx.appcompat', module: 'appcompat'
+        exclude group: 'androidx.core', module: 'core-ktx'
+    }
+
+    // Brand icon loading now uses remote PNG assets from Stratum Auth app
+    
+    // Testing
+    testImplementation libs.junit
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+    // Host vault integration needs JNA's desktop bridge alongside the Android AAR.
+    testImplementation 'net.java.dev.jna:jna:5.17.0@jar'
+    testImplementation libs.kotlin.coroutines.test
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    testImplementation platform(libs.androidx.compose.bom)
+    testImplementation libs.androidx.ui.test.junit4
+    testImplementation 'org.bouncycastle:bcpkix-jdk18on:1.78.1'
+    androidTestImplementation libs.androidx.junit
+    androidTestImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    androidTestImplementation libs.androidx.espresso.core
+    androidTestImplementation platform(libs.androidx.compose.bom)
+    androidTestImplementation libs.androidx.ui.test.junit4
+    debugImplementation libs.androidx.ui.tooling
+    debugImplementation libs.androidx.ui.test.manifest
+}
+
+
+// Generation is explicit; normal builds consume reviewed rules without needing a device.
+baselineProfile {
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
+    mergeIntoMain = true
+    // Dependencies already supply their own profiles; keep generated rules scoped to Monica.
+    filter { include "takagi.ru.monica.**" }
+}
+
+// Synthetic profiling variants must never replace the user's normal installation.
+androidComponents.finalizeDsl { dsl ->
+    dsl.buildTypes.matching { it.name.startsWith('nonMinified') || it.name.startsWith('benchmark') }.configureEach {
+        applicationIdSuffix = '.benchmark'
+    }
+}

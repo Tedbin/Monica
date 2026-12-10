@@ -1,0 +1,161 @@
+[
+  {
+    "class": "android.widget.FrameLayout",
+    "bounds": "[0,0][2800,1752]",
+    "center": "[1400,876]",
+    "children": [
+      {
+        "class": "android.widget.LinearLayout",
+        "bounds": "[0,0][2800,1752]",
+        "center": "[1400,876]",
+        "children": [
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "android:id/content",
+            "bounds": "[0,0][2800,1752]",
+            "center": "[1400,876]",
+            "children": [
+              {
+                "class": "androidx.compose.ui.platform.ComposeView",
+                "bounds": "[0,0][2800,1752]",
+                "center": "[1400,876]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][2800,1752]",
+                    "center": "[1400,876]",
+                    "children": [
+                      {
+                        "class": "android.view.View",
+                        "bounds": "[0,0][2800,1752]",
+                        "center": "[1400,876]",
+                        "children": [
+                          {
+                            "class": "android.view.View",
+                            "bounds": "[0,0][2800,1752]",
+                            "center": "[1400,876]",
+                            "children": [
+                              {
+                                "class": "android.view.View",
+                                "bounds": "[0,0][2800,1752]",
+                                "center": "[1400,876]",
+                                "children": [
+                                  {
+                                    "class": "android.widget.TextView",
+                                    "text": "Monica",
+                                    "bounds": "[1294,549][1507,629]",
+                                    "center": "[1400,589]"
+                                  },
+                                  {
+                                    "class": "android.widget.TextView",
+                                    "text": "输入您的主密码",
+                                    "bounds": "[1292,661][1509,707]",
+                                    "center": "[1400,684]"
+                                  },
+                                  {
+                                    "class": "android.widget.EditText",
+                                    "interactions": [
+                                      "PASSWORD",
+                                      "CLICKABLE",
+                                      "LONG_CLICKABLE",
+                                      "FOCUSABLE",
+                                      "EDITABLE"
+                                    ],
+                                    "bounds": "[64,803][2736,931]",
+                                    "center": "[1400,867]",
+                                    "children": [
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "主密码",
+                                        "bounds": "[96,851][189,899]",
+                                        "center": "[142,875]"
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[96,828][2632,924]",
+                                        "center": "[1364,876]"
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[2640,827][2736,923]",
+                                        "center": "[2688,875]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "content-desc": "显示密码",
+                                            "bounds": "[2664,851][2712,899]",
+                                            "center": "[2688,875]"
+                                          },
+                                          {
+                                            "class": "android.widget.Button",
+                                            "bounds": "[2648,835][2728,915]",
+                                            "center": "[2688,875]"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "class": "android.view.View",
+                                    "interactions": [
+                                      "CLICKABLE"
+                                    ],
+                                    "bounds": "[64,979][2736,1075]",
+                                    "center": "[1400,1027]",
+                                    "children": [
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "解锁",
+                                        "bounds": "[1372,1007][1428,1047]",
+                                        "center": "[1400,1027]"
+                                      },
+                                      {
+                                        "class": "android.widget.Button",
+                                        "bounds": "[64,987][2736,1067]",
+                                        "center": "[1400,1027]"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "class": "android.view.View",
+                                    "interactions": [
+                                      "CLICKABLE",
+                                      "FOCUSABLE"
+                                    ],
+                                    "bounds": "[1308,1107][1493,1203]",
+                                    "center": "[1400,1155]",
+                                    "children": [
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "忘记密码？",
+                                        "bounds": "[1332,1135][1469,1175]",
+                                        "center": "[1400,1155]"
+                                      },
+                                      {
+                                        "class": "android.widget.Button",
+                                        "bounds": "[1308,1115][1493,1195]",
+                                        "center": "[1400,1155]"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

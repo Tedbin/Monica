@@ -1,0 +1,196 @@
+[
+  {
+    "class": "android.widget.FrameLayout",
+    "bounds": "[0,0][2800,1752]",
+    "center": "[1400,876]",
+    "children": [
+      {
+        "class": "android.widget.LinearLayout",
+        "bounds": "[0,0][2800,1752]",
+        "center": "[1400,876]",
+        "children": [
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "android:id/content",
+            "bounds": "[0,0][2800,1752]",
+            "center": "[1400,876]",
+            "children": [
+              {
+                "class": "androidx.compose.ui.platform.ComposeView",
+                "bounds": "[0,0][2800,1752]",
+                "center": "[1400,876]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][2800,1752]",
+                    "center": "[1400,876]",
+                    "children": [
+                      {
+                        "class": "android.view.View",
+                        "bounds": "[0,0][2800,1752]",
+                        "center": "[1400,876]",
+                        "children": [
+                          {
+                            "class": "android.view.View",
+                            "bounds": "[0,0][2800,1752]",
+                            "center": "[1400,876]",
+                            "children": [
+                              {
+                                "class": "android.view.View",
+                                "bounds": "[0,0][2800,1752]",
+                                "center": "[1400,876]",
+                                "children": [
+                                  {
+                                    "class": "android.view.View",
+                                    "bounds": "[0,188][2800,1752]",
+                                    "center": "[1400,970]",
+                                    "children": [
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "29 个数据库",
+                                        "bounds": "[40,212][328,294]",
+                                        "center": "[184,253]"
+                                      },
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "存储位置",
+                                        "bounds": "[64,342][174,382]",
+                                        "center": "[119,362]"
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[32,402][2768,536]",
+                                        "center": "[1400,469]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "本地数据库",
+                                            "bounds": "[144,426][299,472]",
+                                            "center": "[221,449]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "29 个数据库",
+                                            "bounds": "[144,476][274,512]",
+                                            "center": "[209,494]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[32,540][2768,668]",
+                                        "center": "[1400,604]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "WebDAV",
+                                            "bounds": "[144,565][273,603]",
+                                            "center": "[208,584]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "0 个数据库",
+                                            "bounds": "[144,607][260,643]",
+                                            "center": "[202,625]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "interactions": [
+                                          "CLICKABLE",
+                                          "FOCUSABLE"
+                                        ],
+                                        "bounds": "[32,672][2768,800]",
+                                        "center": "[1400,736]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "OneDrive",
+                                            "bounds": "[144,697][282,735]",
+                                            "center": "[213,716]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "0 个数据库",
+                                            "bounds": "[144,739][260,775]",
+                                            "center": "[202,757]"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "class": "android.view.View",
+                                    "bounds": "[0,0][2800,188]",
+                                    "center": "[1400,94]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[0,60][2800,188]",
+                                        "center": "[1400,124]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[8,76][104,172]",
+                                            "center": "[56,124]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "content-desc": "返回",
+                                                "bounds": "[32,100][80,148]",
+                                                "center": "[56,124]"
+                                              },
+                                              {
+                                                "class": "android.widget.Button",
+                                                "bounds": "[16,84][96,164]",
+                                                "center": "[56,124]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[112,76][421,172]",
+                                            "center": "[266,124]",
+                                            "children": [
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "KeePass 数据库",
+                                                "bounds": "[112,92][421,156]",
+                                                "center": "[266,124]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

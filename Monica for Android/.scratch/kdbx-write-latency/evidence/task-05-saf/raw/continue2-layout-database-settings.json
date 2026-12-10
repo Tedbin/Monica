@@ -1,0 +1,357 @@
+[
+  {
+    "class": "android.widget.FrameLayout",
+    "bounds": "[0,0][2800,1752]",
+    "center": "[1400,876]",
+    "children": [
+      {
+        "class": "android.widget.LinearLayout",
+        "bounds": "[0,0][2800,1752]",
+        "center": "[1400,876]",
+        "children": [
+          {
+            "class": "android.widget.FrameLayout",
+            "resource-id": "android:id/content",
+            "bounds": "[0,0][2800,1752]",
+            "center": "[1400,876]",
+            "children": [
+              {
+                "class": "androidx.compose.ui.platform.ComposeView",
+                "bounds": "[0,0][2800,1752]",
+                "center": "[1400,876]",
+                "children": [
+                  {
+                    "class": "android.view.View",
+                    "bounds": "[0,0][2800,1752]",
+                    "center": "[1400,876]",
+                    "children": [
+                      {
+                        "class": "android.view.View",
+                        "bounds": "[0,0][2800,1752]",
+                        "center": "[1400,876]",
+                        "children": [
+                          {
+                            "class": "android.view.View",
+                            "bounds": "[0,0][2800,1752]",
+                            "center": "[1400,876]",
+                            "children": [
+                              {
+                                "class": "android.view.View",
+                                "bounds": "[0,0][2800,1752]",
+                                "center": "[1400,876]",
+                                "children": [
+                                  {
+                                    "class": "android.widget.ScrollView",
+                                    "interactions": [
+                                      "SCROLLABLE"
+                                    ],
+                                    "bounds": "[0,188][2800,1752]",
+                                    "center": "[1400,970]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[32,220][2768,368]",
+                                        "center": "[1400,294]",
+                                        "children": [
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "数据库与备份",
+                                            "bounds": "[152,252][335,300]",
+                                            "center": "[243,276]"
+                                          },
+                                          {
+                                            "class": "android.widget.TextView",
+                                            "text": "管理数据库、文件夹与备份",
+                                            "bounds": "[152,300][438,336]",
+                                            "center": "[295,318]"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "常用同步",
+                                        "bounds": "[32,424][142,464]",
+                                        "center": "[87,444]"
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[32,488][2768,810]",
+                                        "center": "[1400,649]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[32,488][2768,648]",
+                                            "center": "[1400,568]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[64,520][160,616]",
+                                                "center": "[112,568]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "WebDAV 备份",
+                                                "bounds": "[192,526][388,574]",
+                                                "center": "[290,550]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "备份到 WebDAV 服务器",
+                                                "bounds": "[192,574][446,610]",
+                                                "center": "[319,592]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[32,650][2768,810]",
+                                            "center": "[1400,730]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[64,682][160,778]",
+                                                "center": "[112,730]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "OneDrive 备份",
+                                                "bounds": "[192,688][395,736]",
+                                                "center": "[293,712]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "把 Monica 数据备份到 OneDrive 文件夹，并从其中的备份文件恢复。",
+                                                "bounds": "[192,736][933,772]",
+                                                "center": "[562,754]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "数据库工具",
+                                        "bounds": "[32,850][169,890]",
+                                        "center": "[100,870]"
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[32,914][2768,1074]",
+                                        "center": "[1400,994]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[32,914][2768,1074]",
+                                            "center": "[1400,994]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[64,946][160,1042]",
+                                                "center": "[112,994]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "去重引擎",
+                                                "bounds": "[192,952][315,1000]",
+                                                "center": "[253,976]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "集中查看完全重复、跨库镜像和类型级冲突，并按建议治理",
+                                                "bounds": "[192,1000][811,1036]",
+                                                "center": "[501,1018]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "KeePass 工具",
+                                        "bounds": "[32,1114][205,1154]",
+                                        "center": "[118,1134]"
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[32,1178][2768,1338]",
+                                        "center": "[1400,1258]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[32,1178][2768,1338]",
+                                            "center": "[1400,1258]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[64,1210][160,1306]",
+                                                "center": "[112,1258]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "本地 KeePass 数据库",
+                                                "bounds": "[192,1216][489,1264]",
+                                                "center": "[340,1240]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "管理本地 .kdbx KeePass 数据库文件",
+                                                "bounds": "[192,1264][586,1300]",
+                                                "center": "[389,1282]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "class": "android.widget.TextView",
+                                        "text": "导入导出（低频）",
+                                        "bounds": "[32,1378][251,1418]",
+                                        "center": "[141,1398]"
+                                      },
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[32,1442][2768,1752]",
+                                        "center": "[1400,1597]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[32,1442][2768,1602]",
+                                            "center": "[1400,1522]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[64,1474][160,1570]",
+                                                "center": "[112,1522]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "导出数据",
+                                                "bounds": "[192,1480][315,1528]",
+                                                "center": "[253,1504]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "导出所有数据到CSV文件",
+                                                "bounds": "[192,1528][454,1564]",
+                                                "center": "[323,1546]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[32,1604][2768,1752]",
+                                            "center": "[1400,1678]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "bounds": "[64,1636][160,1732]",
+                                                "center": "[112,1684]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "导入数据",
+                                                "bounds": "[192,1642][315,1690]",
+                                                "center": "[253,1666]"
+                                              },
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "从CSV文件导入数据",
+                                                "bounds": "[192,1690][407,1726]",
+                                                "center": "[299,1708]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "class": "android.view.View",
+                                    "bounds": "[0,0][2800,188]",
+                                    "center": "[1400,94]",
+                                    "children": [
+                                      {
+                                        "class": "android.view.View",
+                                        "bounds": "[0,60][2800,188]",
+                                        "center": "[1400,124]",
+                                        "children": [
+                                          {
+                                            "class": "android.view.View",
+                                            "interactions": [
+                                              "CLICKABLE",
+                                              "FOCUSABLE"
+                                            ],
+                                            "bounds": "[8,76][104,172]",
+                                            "center": "[56,124]",
+                                            "children": [
+                                              {
+                                                "class": "android.view.View",
+                                                "content-desc": "返回",
+                                                "bounds": "[32,100][80,148]",
+                                                "center": "[56,124]"
+                                              },
+                                              {
+                                                "class": "android.widget.Button",
+                                                "bounds": "[16,84][96,164]",
+                                                "center": "[56,124]"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "class": "android.view.View",
+                                            "bounds": "[112,76][364,172]",
+                                            "center": "[238,124]",
+                                            "children": [
+                                              {
+                                                "class": "android.widget.TextView",
+                                                "text": "数据库与备份",
+                                                "bounds": "[112,92][364,156]",
+                                                "center": "[238,124]"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

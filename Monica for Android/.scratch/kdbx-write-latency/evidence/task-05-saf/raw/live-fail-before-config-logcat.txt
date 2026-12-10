@@ -1,0 +1,6 @@
+--------- beginning of main
+09-29 07:50:55.684 13588 13601 I Task05SafProvider: OPEN_WRITE mode=fail-before-once attempt=1 pfdMode=rw
+09-29 07:50:55.880 13588 13601 I Task05SafProvider: OPEN_WRITE mode=fail-before-once attempt=2 pfdMode=rw
+09-29 07:51:35.395 13588 13694 I Task05SafProvider: CONFIG mode=fail-before-once
+09-29 07:51:35.395 13588 13694 I Task05SafFixture: CONFIGURED mode=fail-before-once document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx
+09-29 07:51:35.395 13588 13694 I Task05SafFixture: CONTROL_SUCCESS mode=fail-before-once

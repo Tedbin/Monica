@@ -1,0 +1,25 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+}
+
+group = 'app.keemobile'
+version = '0.10.0-monica'
+
+compileKotlin {
+    kotlinOptions.jvmTarget = '11'
+}
+
+compileTestKotlin {
+    kotlinOptions.jvmTarget = '11'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+dependencies {
+    implementation 'org.redundent:kotlin-xml-builder:1.9.1'
+    implementation 'com.squareup.okio:okio:3.9.0'
+    testImplementation 'junit:junit:4.13.2'
+}

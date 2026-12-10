@@ -1,0 +1,23 @@
+09-30 02:08:06.475 16193 16193 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'Task05SafProvider' '*:S''
+09-30 02:08:06.542  5292  8882 D KeePassKdbxService: KDBX encode complete: db=29 bytes=1871 elapsedMs=52 kdf=AES_KDF rounds=100 memoryBytes=33554432 parallelism=1
+09-30 02:08:06.581 11983 14866 I Task05SafProvider: OPEN_WRITE mode=block-write attempt=1 pfdMode=wt
+09-30 02:08:06.592 11983 14866 I Task05SafProvider: OPEN_WRITE mode=block-write attempt=2 pfdMode=wt
+09-30 02:08:06.679 16193 16193 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'Task05SafProvider' '*:S''
+09-30 02:08:06.834 11983 19549 I Task05SafProvider: CONFIG mode=normal
+09-30 02:08:06.834 11983 19549 I Task05SafProvider: SOURCE_REPLACED bytes=1663
+09-30 02:08:06.836 11983 19549 I Task05SafFixture: SEEDED document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+09-30 02:08:06.836 11983 19549 I Task05SafFixture: CONTROL_SUCCESS mode=seed
+09-30 02:08:07.732 11983 19589 I Task05SafProvider: CONFIG mode=block-write
+09-30 02:08:07.732 11983 19589 I Task05SafFixture: CONFIGURED mode=block-write document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx
+09-30 02:08:07.732 11983 19589 I Task05SafFixture: CONTROL_SUCCESS mode=block-write
+09-30 02:08:08.543 16193 16193 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'Task05SafProvider' 'Task05SafFixture' 'KeePassKdbxService' 'KeePassWriteSession' '*:S''
+09-30 02:08:25.776 19615 19615 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+09-30 02:08:25.780 19615 19615 I AndroidRuntime: Using default boot image
+09-30 02:08:25.780 19615 19615 I AndroidRuntime: Leaving lock profiling enabled
+09-30 02:08:25.781 19615 19615 D AndroidRuntime: addProductProperty not brand or 7
+09-30 02:08:25.886 19615 19615 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+09-30 02:09:04.848 11983 19673 I Task05SafFixture: CONTROL_SUCCESS mode=release-write
+09-30 02:09:06.877 16193 16193 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'Task05SafProvider' 'Task05SafFixture' 'KeePassKdbxService' 'KeePassWriteSession' 'AndroidRuntime' '*:S''
+09-30 02:09:07.139 11983 19706 I Task05SafFixture: READ document=content://takagi.ru.monica.test.saf-documents/document/task05-saf-root/acceptance.kdbx bytes=1663 sha256=6ee76367d3c92265ae270351db225bf27796e7780cba81325706d973df2b091c
+09-30 02:09:07.139 11983 19706 I Task05SafFixture: CONTROL_SUCCESS mode=read
+09-30 02:09:08.172 16193 16193 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-s' 'Task05SafProvider' 'Task05SafFixture' '*:S''
