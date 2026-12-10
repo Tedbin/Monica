@@ -144,6 +144,7 @@ fun AddEditNoteScreen(
 ) {
     BackHandler(enabled = embeddedDraft == null, onBack = onNavigateBack)
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     takagi.ru.monica.lansync.DeviceSyncEditorLease()
     val draftStore = remember { NoteDraftStore.init(context) }
     val biometricHelper = remember { BiometricHelper(context) }
@@ -239,7 +240,7 @@ fun AddEditNoteScreen(
         if (targets.any { it is StorageTarget.Bitwarden } && editorState.noteImagePaths.isNotEmpty()) {
             Toast.makeText(
                 context,
-                context.getString(R.string.note_bitwarden_inline_image_disabled_toast),
+                screenStrings.get(R.string.note_bitwarden_inline_image_disabled_toast),
                 Toast.LENGTH_SHORT
             ).show()
             return
@@ -254,7 +255,7 @@ fun AddEditNoteScreen(
                 Log.w(ADD_EDIT_NOTE_SCREEN_TAG, "Skipped note image import because Bitwarden target is active")
                 Toast.makeText(
                     context,
-                    context.getString(R.string.note_bitwarden_inline_image_disabled_toast),
+                    screenStrings.get(R.string.note_bitwarden_inline_image_disabled_toast),
                     Toast.LENGTH_SHORT
                 ).show()
                 return
@@ -271,7 +272,7 @@ fun AddEditNoteScreen(
                 Log.w(ADD_EDIT_NOTE_SCREEN_TAG, "prepareImageImport returned null")
                 Toast.makeText(
                     context,
-                    context.getString(R.string.photo_save_failed),
+                    screenStrings.get(R.string.photo_save_failed),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -279,7 +280,7 @@ fun AddEditNoteScreen(
             Log.e(ADD_EDIT_NOTE_SCREEN_TAG, "Failed to prepare note image", e)
             Toast.makeText(
                 context,
-                context.getString(R.string.photo_process_failed, e.message ?: e.javaClass.simpleName),
+                screenStrings.get(R.string.photo_process_failed, e.message ?: e.javaClass.simpleName),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -292,7 +293,7 @@ fun AddEditNoteScreen(
                 clearPendingNoteImageImport(resetInsertionCursor = true)
                 Toast.makeText(
                     context,
-                    context.getString(R.string.note_bitwarden_inline_image_disabled_toast),
+                    screenStrings.get(R.string.note_bitwarden_inline_image_disabled_toast),
                     Toast.LENGTH_SHORT
                 ).show()
                 return
@@ -319,7 +320,7 @@ fun AddEditNoteScreen(
                 Log.w(ADD_EDIT_NOTE_SCREEN_TAG, "confirmPendingNoteImageImport returned null")
                 Toast.makeText(
                     context,
-                    context.getString(R.string.photo_save_failed),
+                    screenStrings.get(R.string.photo_save_failed),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -328,7 +329,7 @@ fun AddEditNoteScreen(
             Log.e(ADD_EDIT_NOTE_SCREEN_TAG, "confirmPendingNoteImageImport failed", e)
             Toast.makeText(
                 context,
-                context.getString(R.string.photo_process_failed, e.message ?: e.javaClass.simpleName),
+                screenStrings.get(R.string.photo_process_failed, e.message ?: e.javaClass.simpleName),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -381,7 +382,7 @@ fun AddEditNoteScreen(
                 if (!tempFile.exists() || tempFile.length() == 0L) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.photo_file_missing_or_empty),
+                        screenStrings.get(R.string.photo_file_missing_or_empty),
                         Toast.LENGTH_SHORT
                     ).show()
                     pendingImageInsertionCursor = -1
@@ -408,7 +409,7 @@ fun AddEditNoteScreen(
             Log.e(ADD_EDIT_NOTE_SCREEN_TAG, "Camera launch failed", error)
             Toast.makeText(
                 context,
-                context.getString(R.string.photo_process_failed, error.message ?: error.javaClass.simpleName),
+                screenStrings.get(R.string.photo_process_failed, error.message ?: error.javaClass.simpleName),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -424,7 +425,7 @@ fun AddEditNoteScreen(
             pendingCameraImagePath = null
             pendingCameraImageUri = null
             pendingImageInsertionCursor = -1
-            Toast.makeText(context, context.getString(R.string.camera_permission_required), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, screenStrings.get(R.string.camera_permission_required), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -682,7 +683,7 @@ fun AddEditNoteScreen(
         if (hasBitwardenTarget && currentState.noteImagePaths.isNotEmpty()) {
             Toast.makeText(
                 context,
-                context.getString(R.string.note_bitwarden_inline_image_disabled_toast),
+                screenStrings.get(R.string.note_bitwarden_inline_image_disabled_toast),
                 Toast.LENGTH_SHORT
             ).show()
             editorViewModel.stopSaving()
@@ -851,7 +852,7 @@ fun AddEditNoteScreen(
                             if (isBitwardenNoteTarget) {
                                 Toast.makeText(
                                     context,
-                                    context.getString(R.string.note_bitwarden_inline_image_disabled_toast),
+                                    screenStrings.get(R.string.note_bitwarden_inline_image_disabled_toast),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             } else {
@@ -902,7 +903,7 @@ fun AddEditNoteScreen(
                     if (isBitwardenNoteTarget) {
                         Toast.makeText(
                             context,
-                            context.getString(R.string.note_bitwarden_inline_image_disabled_toast),
+                            screenStrings.get(R.string.note_bitwarden_inline_image_disabled_toast),
                             Toast.LENGTH_SHORT
                         ).show()
                     } else {
@@ -1032,7 +1033,7 @@ fun AddEditNoteScreen(
                                             pendingImageInsertionCursor = -1
                                             Toast.makeText(
                                                 context,
-                                                context.getString(R.string.photo_process_failed, fallbackError.message ?: fallbackError.javaClass.simpleName),
+                                                screenStrings.get(R.string.photo_process_failed, fallbackError.message ?: fallbackError.javaClass.simpleName),
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         }
@@ -1041,7 +1042,7 @@ fun AddEditNoteScreen(
                                         pendingImageInsertionCursor = -1
                                         Toast.makeText(
                                             context,
-                                            context.getString(R.string.photo_process_failed, error.message ?: error.javaClass.simpleName),
+                                            screenStrings.get(R.string.photo_process_failed, error.message ?: error.javaClass.simpleName),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -1143,8 +1144,8 @@ fun AddEditNoteScreen(
             {
                 biometricHelper.authenticate(
                     activity = fragmentActivity,
-                    title = context.getString(R.string.verify_identity),
-                    subtitle = context.getString(R.string.verify_to_delete),
+                    title = screenStrings.get(R.string.verify_identity),
+                    subtitle = screenStrings.get(R.string.verify_to_delete),
                     onSuccess = { performDelete() },
                     onError = { error ->
                         android.widget.Toast.makeText(

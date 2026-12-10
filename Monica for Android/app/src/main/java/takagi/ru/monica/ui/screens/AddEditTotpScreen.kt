@@ -208,6 +208,7 @@ fun AddEditTotpScreen(
     }
     val keepassDatabases by (localKeePassViewModel?.allDatabases ?: kotlinx.coroutines.flow.flowOf(emptyList())).collectAsState(initial = localKeePassViewModel?.allDatabases?.value ?: emptyList())
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     takagi.ru.monica.lansync.DeviceSyncEditorLease()
     val coroutineScope = rememberCoroutineScope()
     val settingsManager = remember { SettingsManager(context) }
@@ -387,11 +388,11 @@ fun AddEditTotpScreen(
                 customIconType = PASSWORD_ICON_TYPE_UPLOADED
                 customIconValue = fileName
                 customIconUpdatedAt = System.currentTimeMillis()
-                Toast.makeText(context, context.getString(R.string.custom_icon_upload_success), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, screenStrings.get(R.string.custom_icon_upload_success), Toast.LENGTH_SHORT).show()
             }.onFailure { error ->
                 Toast.makeText(
                     context,
-                    context.getString(R.string.custom_icon_upload_failed, error.message ?: ""),
+                    screenStrings.get(R.string.custom_icon_upload_failed, error.message ?: ""),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -616,7 +617,7 @@ fun AddEditTotpScreen(
     fun importTotpFromUri(raw: String) {
         val value = raw.trim()
         if (value.isBlank()) {
-            Toast.makeText(context, context.getString(R.string.totp_import_uri_empty), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, screenStrings.get(R.string.totp_import_uri_empty), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -634,21 +635,21 @@ fun AddEditTotpScreen(
             is TotpScanParseResult.MigrationFailure -> {
                 Toast.makeText(
                     context,
-                    context.getString(migrationFailureMessageRes(scanResult.reason)),
+                    screenStrings.get(migrationFailureMessageRes(scanResult.reason)),
                     Toast.LENGTH_LONG
                 ).show()
             }
             TotpScanParseResult.UnsupportedPhoneFactor -> {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.qr_phonefactor_not_supported),
+                    screenStrings.get(R.string.qr_phonefactor_not_supported),
                     Toast.LENGTH_SHORT
                 ).show()
             }
             TotpScanParseResult.InvalidFormat -> {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.qr_invalid_authenticator),
+                    screenStrings.get(R.string.qr_invalid_authenticator),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -816,7 +817,7 @@ fun AddEditTotpScreen(
         onSave(title, notes, totpData, isFavorite, effectiveTargets) { saved ->
             if (!saved) {
                 isSaving = false
-                Toast.makeText(context, context.getString(R.string.save_failed), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, screenStrings.get(R.string.save_failed), Toast.LENGTH_SHORT).show()
                 return@onSave
             }
             isSaving = false
@@ -1330,7 +1331,7 @@ InfoCard(title = stringResource(R.string.section_notes)) {
                     isMigrationSaving = false
                     Toast.makeText(
                         context,
-                        context.getString(
+                        screenStrings.get(
                             R.string.qr_authenticator_migration_result,
                             result.importedCount,
                             result.duplicateCount,

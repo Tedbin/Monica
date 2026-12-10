@@ -29,8 +29,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import kotlinx.serialization.json.*
 import okhttp3.Protocol
 import okhttp3.mockwebserver.Dispatcher as HttpDispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -78,6 +77,85 @@ import takagi.ru.monica.security.SessionManager
 class BitwardenAuthenticatedRepositoryInstrumentedTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
+
+    @Suppress("DEPRECATION")
+    @Test fun syncPersistsFallbackIdentityBeforeUploadAndDoesNotMarkIncompletePullSuccessful(): Unit = runBlocking {
+        withFixture { f ->
+            val original = f.loginSuccessfully()
+            val database = PasswordDatabase.getDatabase(context)
+            val vaultDao = database.bitwardenVaultDao()
+            val entryDao = database.passwordEntryDao()
+            val id = "synthetic-pr202-login"
+            val firstRevision = "2026-12-01T00:00:00Z"
+            val nextRevision = "2026-12-02T00:00:00Z"
+            var cipher = buildJsonObject {
+                put("id", id); put("type", 1); put("name", f.encryptedCipherName); put("revisionDate", firstRevision)
+                putJsonObject("login") { put("username", f.encryptedCipherName); put("password", f.encryptedCipherName) }
+            }
+            var broken = false
+            var rejectUpdate = false
+            var identitySeenAtPut: String? = null
+            var puts = 0
+            f.additionalRequest = additional@{ request ->
+                fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
+                when (request.requestUrl?.encodedPath) {
+                    "/api/sync" -> ok(buildJsonObject {
+                        put("profile", f.profileDocument())
+                        putJsonArray("ciphers") {
+                            add(cipher)
+                            if (broken) add(JsonObject(cipher + mapOf("id" to JsonPrimitive("broken-pr202"), "name" to JsonPrimitive("2.corrupt|cipher|mac"))))
+                        }
+                    }.toString())
+                    "/api/ciphers/$id" -> if (request.method == "PUT") {
+                        identitySeenAtPut = runBlocking { f.row().userId }; puts++
+                        if (rejectUpdate) return@additional MockResponse().setResponseCode(503)
+                        val body = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+                        cipher = JsonObject(body + mapOf("id" to JsonPrimitive(id), "revisionDate" to JsonPrimitive(nextRevision)))
+                        ok(cipher.toString())
+                    } else ok(cipher.toString())
+                    else -> null
+                }
+            }
+            assertTrue(f.repository.sync(original.id) is BitwardenRepository.SyncResult.Success)
+            val saved = requireNotNull(entryDao.getByBitwardenCipherIdInVault(original.id, id))
+            entryDao.update(saved.copy(title = "Synthetic edited before pull", bitwardenLocalModified = true))
+            vaultDao.update(f.row().copy(userId = "  ", lastSyncAt = 123L))
+            val lastSuccess = f.repository.lastSyncTime
+            rejectUpdate = true
+            assertTrue(f.repository.sync(original.id) is BitwardenRepository.SyncResult.Error)
+            assertEquals(1, puts)
+            assertEquals(123L, f.row().lastSyncAt); assertEquals(lastSuccess, f.repository.lastSyncTime)
+            assertTrue(requireNotNull(entryDao.getPasswordEntryById(saved.id)).bitwardenLocalModified)
+            rejectUpdate = false
+            broken = true
+            assertTrue(f.repository.sync(original.id) is BitwardenRepository.SyncResult.Error)
+            assertEquals(2, puts); assertEquals(f.profileDocument().getValue("id").jsonPrimitive.content, identitySeenAtPut)
+            assertEquals(f.profileDocument().getValue("id").jsonPrimitive.content, f.row().userId); assertEquals(123L, f.row().lastSyncAt)
+            assertEquals(lastSuccess, f.repository.lastSyncTime)
+            val updated = requireNotNull(entryDao.getPasswordEntryById(saved.id))
+            assertEquals(nextRevision, updated.bitwardenRevisionDate); assertFalse(updated.bitwardenLocalModified)
+            assertEquals("Synthetic edited before pull", updated.title)
+            broken = false
+            assertTrue(f.repository.sync(original.id) is BitwardenRepository.SyncResult.Success)
+            assertEquals(2, puts); assertTrue(requireNotNull(f.row().lastSyncAt) > 123L)
+
+            // A valid UUID from another account must still revoke the old authenticated session.
+            val confirmed = f.row()
+            val retained = entryDao.getPasswordEntryById(saved.id)
+            f.additionalRequest = { request ->
+                if (request.requestUrl?.encodedPath == PROFILE) MockResponse()
+                    .setHeader("Content-Type", "application/json")
+                    .setBody(JsonObject(f.profileDocument() + ("id" to JsonPrimitive(UUID.randomUUID().toString()))).toString())
+                else null
+            }
+            assertTrue(f.repository.sync(original.id) is BitwardenRepository.SyncResult.Error)
+            assertFalse(f.repository.isVaultUnlocked(original.id))
+            val locked = f.row()
+            assertTrue(locked.isLocked); assertNull(locked.encryptedAccessToken)
+            assertEquals(confirmed.userId, locked.userId); assertEquals(confirmed.lastSyncAt, locked.lastSyncAt)
+            assertEquals(retained, entryDao.getPasswordEntryById(saved.id))
+        }
+    }
 
     @Test fun attachmentContextCanBePreparedFromMainWithoutQueryingRoomOnMain(): Unit = runBlocking {
         withFixture { f ->
@@ -245,8 +323,26 @@ class BitwardenAuthenticatedRepositoryInstrumentedTest {
         }
     }
 
-    internal suspend fun withFixture(block: suspend (Fixture) -> Unit) = withContext(Dispatchers.IO) {
-        val fixture = Fixture()
+    @Test fun modernAccountKeysSurviveLoginStoredRestoreAndPasswordUnlock(): Unit = runBlocking {
+        for (algorithm in listOf(-70000L, -70010L)) withFixture(algorithm) { f ->
+            val original = f.loginSuccessfully()
+            f.assertUserKey(original.id)
+            // A fresh Repository exercises the real encrypted durable columns, without a cached key.
+            val fresh = BitwardenRepository(context)
+            assertTrue(fresh.tryRestoreUnlockState(original.id))
+            val restored = requireNotNull(fresh.getCachedSymmetricKey(original.id))
+            try {
+                assertEquals(algorithm, restored.algorithm)
+                assertEquals("Synthetic API result", BitwardenCrypto.decryptToString(f.encryptedCipherName, restored))
+            } finally { restored.clear(); fresh.forceLock(original.id) }
+            f.repository.forceLock(original.id)
+            assertTrue(f.repository.unlock(original.id, PASSWORD) is BitwardenRepository.UnlockResult.Success)
+            f.assertUserKey(original.id)
+        }
+    }
+
+    internal suspend fun withFixture(algorithm: Long = 2L, block: suspend (Fixture) -> Unit) = withContext(Dispatchers.IO) {
+        val fixture = Fixture(algorithm)
         var failure: Throwable? = null
         try { fixture.initialize(); block(fixture) }
         catch (error: Throwable) { failure = error; throw error }
@@ -264,7 +360,7 @@ class BitwardenAuthenticatedRepositoryInstrumentedTest {
         fun awaitEntered() = assertTrue("Refresh never reached the owned TLS server", entered.await(25, TimeUnit.SECONDS))
     }
 
-    internal inner class Fixture {
+    internal inner class Fixture(algorithm: Long = 2L) {
         val repository = BitwardenRepository(context)
         private val database = PasswordDatabase.getDatabase(context)
         private val dao = database.bitwardenVaultDao()
@@ -280,7 +376,8 @@ class BitwardenAuthenticatedRepositoryInstrumentedTest {
         private val protectedReferences = CopyOnWriteArrayList<String>()
         private val userId = UUID.randomUUID().toString()
         private val email = "authenticated-repository-$userId@example.invalid"
-        private val userKey = SymmetricCryptoKey(ByteArray(32) { 37 }, ByteArray(32) { 73 })
+        private val userKey = if (algorithm == 2L) SymmetricCryptoKey(ByteArray(32) { 37 }, ByteArray(32) { 73 })
+            else SymmetricCryptoKey(ByteArray(32) { 37 }, byteArrayOf(), algorithm, ByteArray(16) { 19 }, setOf(3L, 4L))
         private val initialAccessToken = "synthetic-access-$userId-1"
         private val rotatedAccessToken = "synthetic-access-$userId-2"
         val initialRefreshToken = "synthetic-refresh-$userId-1"
@@ -291,6 +388,7 @@ class BitwardenAuthenticatedRepositoryInstrumentedTest {
         val refreshTokens = CopyOnWriteArrayList<String>()
         private val writes = CopyOnWriteArrayList<RecordedRequest>()
         @Volatile var oldRequestWave: CountDownLatch? = null
+        @Volatile var additionalRequest: ((RecordedRequest) -> MockResponse?)? = null
         @Volatile var alwaysUnauthorized = false
         @Volatile var heldRefresh: HeldRefresh? = null
         @Volatile var writeFailure = WriteFailure.SERVICE_UNAVAILABLE
@@ -331,26 +429,29 @@ class BitwardenAuthenticatedRepositoryInstrumentedTest {
             val stretched = BitwardenCrypto.stretchMasterKey(master)
             try {
                 passwordHash = BitwardenCrypto.deriveMasterPasswordHash(master, PASSWORD)
-                val bytes = userKey.encKey + userKey.macKey
+                val bytes = userKey.toEncoded()
                 try { wrappedUserKey = BitwardenCrypto.encrypt(bytes, stretched) } finally { bytes.fill(0) }
                 encryptedCipherName = BitwardenCrypto.encryptString("Synthetic API result", userKey)
             } finally { master.fill(0); stretched.clear() }
             server.dispatcher = object : HttpDispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     if (request.getHeader(HEADER_NAME) != HEADER_VALUE) return MockResponse().setResponseCode(403)
+                    additionalRequest?.invoke(request)?.let { return it }
                     return when (request.requestUrl?.encodedPath) {
                         PRELOGIN -> ok("{\"kdf\":0,\"kdfIterations\":$ITERATIONS}")
                         TOKEN -> token(request)
-                        PROFILE -> ok(buildJsonObject {
-                            put("id", userId); put("email", email); put("securityStamp", "synthetic-stamp-$userId")
-                            put("key", wrappedUserKey)
-                        }.toString())
+                        PROFILE -> ok(profileDocument().toString())
                         CIPHER -> cipher(request)
                         CIPHERS -> write(request)
                         else -> MockResponse().setResponseCode(404)
                     }
                 }
             }
+        }
+
+        fun profileDocument(): JsonObject = buildJsonObject {
+            put("id", userId); put("email", email); put("securityStamp", "synthetic-stamp-$userId")
+            put("key", wrappedUserKey)
         }
 
         private fun token(request: RecordedRequest): MockResponse {
@@ -463,7 +564,7 @@ class BitwardenAuthenticatedRepositoryInstrumentedTest {
 
         fun assertUserKey(vaultId: Long) {
             val key = requireNotNull(repository.getCachedSymmetricKey(vaultId))
-            try { assertArrayEquals(userKey.encKey, key.encKey); assertArrayEquals(userKey.macKey, key.macKey) }
+            try { assertEquals(userKey, key) }
             finally { key.clear() }
         }
 

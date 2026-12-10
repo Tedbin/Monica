@@ -34,6 +34,39 @@ internal object BitwardenCipherDocument {
     internal fun confirmsPasswordHistory(expected: JsonElement?, actual: JsonElement?): Boolean =
         runCatching { equalSection(expected, actual, "passwordHistory") }.getOrDefault(false)
 
+    /** On create the server can populate empty collections. They carry no remote-only data.
+     * Do not apply this rule to updates, where omission can mean "preserve existing". */
+    fun confirmsCreate(request: JsonObject, response: JsonObject): Boolean = runCatching {
+        // Older list moves represent the root by an empty ID. A server returns null for it.
+        val sent = canonical(request)
+        val actual = canonical(response)
+        val expected = if (sent["folderId"] == JsonPrimitive("") && !present(actual["folderId"])) JsonObject(sent - "folderId") else sent
+        fun normalizeEmpty(sent: JsonObject, got: JsonObject, keys: Set<String>) = JsonObject(got.filterNot { (key, value) ->
+            key in keys && !present(sent[key]) && value is JsonArray && value.isEmpty()
+        })
+        val normalized = normalizeEmpty(expected, actual, setOf("collectionIds", "attachments", "passwordHistory")).toMutableMap()
+        // Vaultwarden emits these unused alternate types even for a freshly created login.
+        // Any populated section or unrecognized key still has to match exactly.
+        for (name in listOf("bankAccount", "driversLicense", "passport")) {
+            if (name !in expected && actual[name] === JsonNull) normalized.remove(name)
+        }
+        val sentLogin = expected["login"] as? JsonObject
+        val gotLogin = actual["login"] as? JsonObject
+        if (sentLogin != null && gotLogin != null) {
+            val login = normalizeEmpty(sentLogin, gotLogin, setOf("fido2Credentials", "uris"))
+            val firstUri = ((sentLogin["uris"] as? JsonArray)?.firstOrNull() as? JsonObject)?.get("uri")
+            // Older clients read a scalar mirror of the first URI. Retain the full ordered list
+            // (including match rules and checksums) for the comparison below.
+            normalized["login"] = if (!present(sentLogin["uri"]) && present(firstUri) && login["uri"] == firstUri)
+                JsonObject(login - "uri") else login
+        }
+        (!present(actual["encryptedFor"]) || actual["encryptedFor"] == expected["encryptedFor"]) &&
+            equalSection(expected, JsonObject(normalized), "cipher")
+    }.getOrDefault(false)
+
+    fun confirmsCreatedHistory(expected: JsonElement?, actual: JsonElement?): Boolean =
+        (emptyFields(expected) && emptyFields(actual)) || confirmsPasswordHistory(expected, actual)
+
     private fun equalSection(expected: JsonElement?, actual: JsonElement?, section: String): Boolean {
         val schema = when (section) {
             "cipher" -> topNames
@@ -63,7 +96,7 @@ internal object BitwardenCipherDocument {
             else -> emptySet()
         }
         val required = when (section) {
-            "cipher" -> setOf("type", "name", "favorite", "reprompt")
+            "cipher" -> setOf("type", "favorite", "reprompt") + if (BitwardenSealedCipher.isSealedData(left["data"])) emptySet() else setOf("name")
             "fields", "secureNote" -> setOf("type")
             "attachments" -> setOf("id")
             else -> emptySet()
@@ -120,16 +153,21 @@ internal object BitwardenCipherDocument {
         return json.decodeFromJsonElement<SyncResponse>(JsonObject(document - "ciphers")).copy(ciphers = decoded)
     }
 
-    /** New/partial formats never enter the legacy projection or ordinary editor. */
+    fun project(cipher: CipherApiResponse, key: SymmetricCryptoKey): CipherApiResponse = BitwardenSealedCipher.project(cipher, key)
+
+    /** Supported full formats only; partial and unknown formats retain their original source. */
     fun canProject(cipher: CipherApiResponse): Boolean = projectionRejection(cipher) == null
 
     /** Fixed structural codes only: no field values, record identifiers or exception text. */
     internal enum class ProjectionRejection {
-        TYPE, NAME, LEGACY_SHAPE, LEGACY_MIRROR, PARTIAL, KEY_ID, TYPE_SECTION
+        TYPE, NAME, LEGACY_SHAPE, LEGACY_MIRROR, PARTIAL, KEY_ID, TYPE_SECTION, SEALED
     }
 
     internal fun projectionRejection(cipher: CipherApiResponse): ProjectionRejection? {
         if (cipher.type !in 1..5) return ProjectionRejection.TYPE
+        if (BitwardenSealedCipher.isSealed(cipher)) {
+            return if (runCatching { BitwardenSealedCipher.validateShape(cipher) }.isSuccess) null else ProjectionRejection.SEALED
+        }
         if (cipher.name.isNullOrBlank()) return ProjectionRejection.NAME
         if (present(cipher.data)) {
             if (parseLegacyData(cipher.data, cipher.type) == null) return ProjectionRejection.LEGACY_SHAPE
@@ -153,6 +191,8 @@ internal object BitwardenCipherDocument {
     fun update(source: JsonObject, request: CipherUpdateRequest, key: SymmetricCryptoKey? = null, archiveIntent: JsonElement? = null, historyIntent: JsonElement? = null, passwordRevisionDateIntent: String? = null): JsonObject {
         val original = canonical(source)
         val cipher = decode(source)
+        if (BitwardenSealedCipher.isSealed(cipher)) return BitwardenSealedCipher.update(source, request,
+            requireNotNull(key) { "Sealed cipher update requires its key" }, archiveIntent, historyIntent, passwordRevisionDateIntent)
         require(canProject(cipher)) { "Cipher format is not editable by this client" }
         require(BitwardenCipherRevisionGuard.matches(request.lastKnownRevisionDate, cipher.revisionDate)) { "Cipher baseline changed" }
         if (key != null) BitwardenCustomFieldRecovery.requireReadableForUpdate(cipher.fields, key)

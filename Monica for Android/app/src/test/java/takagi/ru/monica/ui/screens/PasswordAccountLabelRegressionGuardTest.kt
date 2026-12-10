@@ -24,7 +24,8 @@ class PasswordAccountLabelRegressionGuardTest {
 
         assertTrue(
             "The add/edit page must label the primary account identifier as Account.",
-            addEditSource.contains("label = { Text(stringResource(R.string.field_account)) }")
+            addEditSource.contains("val fieldAccountLabel = stringResource(R.string.field_account)") &&
+                addEditSource.contains("label = { Text(fieldAccountLabel) }")
         )
         assertTrue(
             "The detail page must use the same Account label when username separation is disabled.",

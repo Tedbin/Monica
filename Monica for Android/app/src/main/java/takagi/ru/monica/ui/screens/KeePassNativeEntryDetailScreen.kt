@@ -63,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -78,8 +79,10 @@ import takagi.ru.monica.data.SecureItem
 import takagi.ru.monica.data.model.OtpType
 import takagi.ru.monica.data.model.TotpData
 import takagi.ru.monica.ui.components.TotpCodeCard
+import takagi.ru.monica.ui.haptic.hapticClick
 import takagi.ru.monica.utils.SettingsManager
 import java.time.Instant
+import java.util.Locale
 import takagi.ru.monica.keepass.KeePassFieldChange
 import takagi.ru.monica.keepass.KeePassNativeAttachmentRecord
 import takagi.ru.monica.keepass.KeePassNativeEntryRecord
@@ -309,7 +312,7 @@ internal fun NativeEntryDetailScreen(
                                 val expired = !expiry.isAfter(Instant.now())
                                 Text(stringResource(
                                     if (expired) R.string.keepass_entry_expired_at else R.string.keepass_entry_expires_at,
-                                    formatNativeEntryTime(expiry, context.resources.configuration.locales[0]),
+                                    formatNativeEntryTime(expiry, LocalConfiguration.current.locales[0] ?: Locale.ROOT),
                                 ), color = if (expired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -571,7 +574,7 @@ private fun NativeDetailFieldRow(
             trailingContent = {
                 Row {
                     if (protected) {
-                        IconButton(onClick = onReveal) {
+                        IconButton(onClick = hapticClick(onReveal)) {
                             Icon(
                                 if (revealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                 contentDescription = stringResource(if (revealed) R.string.hide else R.string.show),
@@ -584,7 +587,7 @@ private fun NativeDetailFieldRow(
                         }
                     }
                     if (field.value.isNotBlank()) {
-                        IconButton(onClick = onCopy) {
+                        IconButton(onClick = hapticClick(onCopy)) {
                             Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.copy))
                         }
                     }

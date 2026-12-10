@@ -26,7 +26,7 @@ android {
     // Intentionally frozen: same-signature sideloaded builds must remain mutually replaceable
     // for emergency rollback. Do not increment this value for routine releases.
     def appVersionCode = 12
-    def baseVersionName = previewVersionSuffix ? "1.0.334-${previewVersionSuffix}" : "1.0.334"
+    def baseVersionName = previewVersionSuffix ? "1.0.335-${previewVersionSuffix}" : "1.0.335"
     def normalizeTwoDigits = { raw ->
         def value = raw?.toString()?.trim()?.replaceAll('\\D', '')
         if (!value) {
@@ -223,6 +223,8 @@ android {
     testOptions {
         unitTests.includeAndroidResources = true
         unitTests.all {
+            // Release old Robolectric sandboxes between groups; keep production KDF headroom checks intact.
+            forkEvery = 64
             // Argon2 KDF vectors need headroom; the safe KDF memory limit scales with heap.
             maxHeapSize = '2g'
             // Android 13+ (API 33+) baseline: only run Robolectric on supported SDKs (33, 34)
@@ -378,6 +380,7 @@ dependencies {
     // Fragment and Material Components (for BottomSheet)
     implementation libs.androidx.fragment.ktx
     implementation libs.material
+    implementation libs.materialkolor.utilities
     
     // Autofill and Slice (for InlinePresentation)
     implementation libs.androidx.autofill
@@ -467,6 +470,8 @@ dependencies {
     
     // BouncyCastle for Argon2 (Bitwarden KDF support)
     implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
+    // Already used by AndroidX Security; declared directly for the reviewed XChaCha20 primitive.
+    implementation 'com.google.crypto.tink:tink-android:1.8.0'
     implementation 'org.bouncycastle:bcpg-jdk18on:1.78.1'
     // Native Argon2 backend for Bitwarden Argon2id KDF. This keeps high-memory
     // KDF work off the Android JVM heap.

@@ -1465,21 +1465,10 @@ class TotpViewModel internal constructor(
     ) {
         viewModelScope.launch {
             try {
-                saveTotpItemInternal(
-                    expectedMdbxRef = expectedMdbxRef,
-                    id = id,
-                    title = title,
-                    notes = notes,
-                    totpData = totpData,
-                    isFavorite = isFavorite,
-                    categoryId = categoryId,
-                    keepassDatabaseId = keepassDatabaseId,
-                    keepassGroupPath = keepassGroupPath,
-                    mdbxDatabaseId = mdbxDatabaseId,
-                    mdbxFolderId = mdbxFolderId,
-                    bitwardenVaultId = bitwardenVaultId,
-                    bitwardenFolderId = bitwardenFolderId,
-                    followBoundPasswordStorage = totpData.boundPasswordId != null
+                saveTotpItemAwait(
+                    id, title, notes, totpData, isFavorite,
+                    categoryId, keepassDatabaseId, keepassGroupPath, mdbxDatabaseId, mdbxFolderId,
+                    bitwardenVaultId, bitwardenFolderId, expectedMdbxRef
                 )
             } catch (e: Exception) {
                 Log.e(
@@ -1490,6 +1479,37 @@ class TotpViewModel internal constructor(
             }
         }
     }
+
+    internal suspend fun saveTotpItemAwait(
+        id: Long?,
+        title: String,
+        notes: String,
+        totpData: TotpData,
+        isFavorite: Boolean = false,
+        categoryId: Long? = null,
+        keepassDatabaseId: Long? = null,
+        keepassGroupPath: String? = null,
+        mdbxDatabaseId: Long? = null,
+        mdbxFolderId: String? = null,
+        bitwardenVaultId: Long? = null,
+        bitwardenFolderId: String? = null,
+        expectedMdbxRef: String? = null
+    ): Long? = saveTotpItemInternal(
+        expectedMdbxRef = expectedMdbxRef,
+        id = id,
+        title = title,
+        notes = notes,
+        totpData = totpData,
+        isFavorite = isFavorite,
+        categoryId = categoryId,
+        keepassDatabaseId = keepassDatabaseId,
+        keepassGroupPath = keepassGroupPath,
+        mdbxDatabaseId = mdbxDatabaseId,
+        mdbxFolderId = mdbxFolderId,
+        bitwardenVaultId = bitwardenVaultId,
+        bitwardenFolderId = bitwardenFolderId,
+        followBoundPasswordStorage = totpData.boundPasswordId != null
+    )
 
     fun saveTotpAcrossTargets(
         id: Long?,
@@ -2747,6 +2767,7 @@ class TotpViewModel internal constructor(
         item: SecureItem,
         categoryId: Long?
     ): Long? {
+        takagi.ru.monica.bitwarden.service.BitwardenTransferGuard.requirePortable(applicationContext, item)
         if (item.itemType != ItemType.TOTP || item.hasOwnershipConflict()) return null
         val totpData = parseStoredTotpData(item) ?: return null
         val detachedTotpData = totpData.copy(
@@ -2954,6 +2975,7 @@ class TotpViewModel internal constructor(
         forcePendingWhenKeepingCipher: Boolean,
         abortOnQueueFailure: Boolean
     ) = SecureItemBitwardenTransitionResolver.resolve(
+        context = applicationContext,
         tag = "TotpViewModel",
         existingItem = existingItem,
         targetVaultId = targetVaultId,

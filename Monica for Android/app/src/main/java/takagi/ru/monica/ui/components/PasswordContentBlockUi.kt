@@ -28,6 +28,7 @@ import kotlinx.coroutines.withContext
 import takagi.ru.monica.R
 import takagi.ru.monica.data.model.PasswordContentBlocks
 import takagi.ru.monica.data.model.PasswordContentBlocks.Kind
+import takagi.ru.monica.ui.haptic.hapticClick
 import takagi.ru.monica.utils.ClipboardUtils
 
 fun Kind.labelRes() = when (this) {
@@ -59,7 +60,7 @@ internal fun fieldLabel(key: String) = when (key) {
     "content" -> R.string.content_block_content
     else -> R.string.notes
 }
-private fun secretField(key: String) = key in setOf("key", "token", "privateKey", "privateKeyOpenSsh", "content")
+internal fun secretField(key: String) = key in setOf("key", "token", "privateKey", "privateKeyOpenSsh", "content")
 
 @Composable
 fun PasswordContentBlockCard(stored: PasswordContentBlocks.Stored, actions: EntryContentActions? = null,
@@ -129,8 +130,12 @@ internal fun java.io.InputStream.readBytesLimited(limit: Int): ByteArray {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PasswordContentBlockDetail(stored: PasswordContentBlocks.Stored, onDismiss: () -> Unit) {
-    val context = LocalContext.current
     val block = stored.block
+    if (block != null && block.kind == Kind.QR_CODE) {
+        PasswordQrCodeDetailSheet(stored = stored, block = block, onDismiss = onDismiss)
+        return
+    }
+    val context = LocalContext.current
     var exportValue by remember(stored.token) { mutableStateOf("") }
     var error by remember(stored.token) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -149,7 +154,6 @@ fun PasswordContentBlockDetail(stored: PasswordContentBlocks.Stored, onDismiss: 
                 style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(12.dp))
             if (block == null) Text(stringResource(R.string.content_block_preserved), Modifier.padding(12.dp))
             block?.let {
-                if (it.kind == Kind.QR_CODE) PasswordQrBarcodePreview(it)
                 val displayKeys = PasswordContentBlocks.editableKeys(it.kind).filter { key -> it.value(key).isNotEmpty() }
                 displayKeys.forEachIndexed { index, key ->
                     var revealed by remember(stored.token, key) { mutableStateOf(false) }
@@ -164,11 +168,11 @@ fun PasswordContentBlockDetail(stored: PasswordContentBlocks.Stored, onDismiss: 
                             Text(if (secretField(key) && !revealed) "••••••••" else value, maxLines = if (revealed) Int.MAX_VALUE else 4,
                                 overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
                             DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.copy)) }, onClick = {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.copy)) }, onClick = hapticClick {
                                     ClipboardUtils.copyToClipboard(context, value, label, sensitive = true); menu = false
                                 })
                                 DropdownMenuItem(text = { Text(stringResource(if (revealed) R.string.hide_password else R.string.show_password)) },
-                                    onClick = { revealed = !revealed; menu = false })
+                                    onClick = hapticClick { revealed = !revealed; menu = false })
                                 if (key.contains("Key")) DropdownMenuItem(text = { Text(stringResource(R.string.content_block_export)) }, onClick = {
                                     exportValue = value; exporter.launch(if (key.contains("private", true)) "private-key.txt" else "public-key.txt"); menu = false
                                 })

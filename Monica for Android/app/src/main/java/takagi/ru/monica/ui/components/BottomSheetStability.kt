@@ -10,6 +10,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalOverscrollConfiguration
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ripple
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,7 +73,11 @@ internal fun MonicaModalBottomSheet(
     } else {
         containerColor.copy(alpha = if (isDark) 0.94f else 0.97f)
     }
-
+    val contentIndication = LocalIndication.current
+    // Material 3 wraps the handle in a rectangular clickable/tooltip hit target. Its
+    // bounded state layer paints a square on hover/focus; retain the official handle
+    // actions while giving that hit target a round Material ripple instead.
+    CompositionLocalProvider(LocalIndication provides ripple(bounded = false, radius = 24.dp)) {
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -90,9 +96,13 @@ internal fun MonicaModalBottomSheet(
             null
         },
         content = {
-            CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
+            CompositionLocalProvider(
+                LocalOverscrollConfiguration provides null,
+                LocalIndication provides contentIndication,
+            ) {
                 content()
             }
         }
     )
+    }
 }

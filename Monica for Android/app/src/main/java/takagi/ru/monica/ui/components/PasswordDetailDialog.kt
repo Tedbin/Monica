@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -21,9 +22,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import takagi.ru.monica.data.PasswordEntry
 import takagi.ru.monica.data.linkedAppBindings
+import takagi.ru.monica.ui.haptic.hapticClick
 import takagi.ru.monica.utils.ClipboardUtils
 import takagi.ru.monica.utils.FieldValidation
 import takagi.ru.monica.ui.icons.MonicaIcons
+import takagi.ru.monica.ui.screens.rememberScreenStrings
 import takagi.ru.monica.R
 
 /**
@@ -64,6 +67,7 @@ fun PasswordDetailDialog(
     onAddPassword: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val scrollState = rememberScrollState()
     
     // 折叠面板状态
@@ -102,26 +106,26 @@ fun PasswordDetailDialog(
                             IconButton(onClick = onAddPassword) {
                                 Icon(
                                     Icons.Default.Add,
-                                    contentDescription = context.getString(R.string.add_password),
+                                    contentDescription = stringResource(R.string.add_password),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
                         // 编辑按钮
                         IconButton(onClick = onEdit) {
-                            Icon(Icons.Default.Edit, contentDescription = context.getString(R.string.edit))
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
                         }
                         // 删除按钮
                         IconButton(onClick = onDelete) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = context.getString(R.string.delete),
+                                contentDescription = stringResource(R.string.delete),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
                         // 关闭按钮
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = context.getString(R.string.close))
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -138,42 +142,42 @@ fun PasswordDetailDialog(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // 基本信息
-                    InfoSection(title = context.getString(R.string.basic_info)) {
+                    InfoSection(title = stringResource(R.string.basic_info)) {
                         if (passwordEntry.website.isNotEmpty()) {
-                            InfoItem(label = context.getString(R.string.website), value = passwordEntry.website)
+                            InfoItem(label = stringResource(R.string.website), value = passwordEntry.website)
                         }
                         if (passwordEntry.username.isNotEmpty()) {
                             InfoItemWithCopy(
-                                label = context.getString(R.string.username),
+                                label = stringResource(R.string.username),
                                 value = passwordEntry.username,
                                 context = context
                             )
                         }
                         PasswordItem(
-                            label = context.getString(R.string.password),
+                            label = screenStrings.get(R.string.password),
                             value = passwordEntry.password,
                             context = context
                         )
                         if (passwordEntry.notes.isNotEmpty()) {
-                            InfoItem(label = context.getString(R.string.notes), value = passwordEntry.notes)
+                            InfoItem(label = stringResource(R.string.notes), value = passwordEntry.notes)
                         }
                         val linkedApps = passwordEntry.linkedAppBindings()
                         if (linkedApps.isNotEmpty()) {
                             linkedApps.forEach { app ->
                                 InfoItem(
-                                    label = context.getString(R.string.linked_app),
+                                    label = stringResource(R.string.linked_app),
                                     value = app.appName.ifBlank { app.packageName }
                                 )
                             }
                         } else if (passwordEntry.appName.isNotEmpty()) {
-                            InfoItem(label = context.getString(R.string.linked_app), value = passwordEntry.appName)
+                            InfoItem(label = stringResource(R.string.linked_app), value = passwordEntry.appName)
                         }
                     }
                     
                     // 个人信息（如果有）
                     if (hasPersonalInfo(passwordEntry)) {
                         CollapsibleInfoSection(
-                            title = context.getString(R.string.personal_info),
+                            title = stringResource(R.string.personal_info),
                             icon = MonicaIcons.General.person,
                             expanded = personalInfoExpanded,
                             onToggle = { personalInfoExpanded = !personalInfoExpanded },
@@ -181,14 +185,14 @@ fun PasswordDetailDialog(
                         ) {
                             if (passwordEntry.email.isNotEmpty()) {
                                 InfoItemWithCopy(
-                                    label = context.getString(R.string.email),
+                                    label = stringResource(R.string.email),
                                     value = passwordEntry.email,
                                     context = context
                                 )
                             }
                             if (passwordEntry.phone.isNotEmpty()) {
                                 InfoItemWithCopy(
-                                    label = context.getString(R.string.phone),
+                                    label = stringResource(R.string.phone),
                                     value = FieldValidation.formatPhone(passwordEntry.phone),
                                     context = context
                                 )
@@ -199,14 +203,14 @@ fun PasswordDetailDialog(
                     // 地址信息（如果有）
                     if (hasAddressInfo(passwordEntry)) {
                         CollapsibleInfoSection(
-                            title = context.getString(R.string.address_info),
+                            title = stringResource(R.string.address_info),
                             icon = Icons.Default.Home,
                             expanded = addressInfoExpanded,
                             onToggle = { addressInfoExpanded = !addressInfoExpanded },
                             context = context
                         ) {
                             if (passwordEntry.addressLine.isNotEmpty()) {
-                                InfoItem(label = context.getString(R.string.address_line), value = passwordEntry.addressLine)
+                                InfoItem(label = stringResource(R.string.address_line), value = passwordEntry.addressLine)
                             }
                             
                             // 城市和省份
@@ -217,12 +221,12 @@ fun PasswordDetailDialog(
                                 ) {
                                     if (passwordEntry.city.isNotEmpty()) {
                                         Box(modifier = Modifier.weight(1f)) {
-                                            InfoItem(label = context.getString(R.string.city), value = passwordEntry.city)
+                                            InfoItem(label = stringResource(R.string.city), value = passwordEntry.city)
                                         }
                                     }
                                     if (passwordEntry.state.isNotEmpty()) {
                                         Box(modifier = Modifier.weight(1f)) {
-                                            InfoItem(label = context.getString(R.string.state), value = passwordEntry.state)
+                                            InfoItem(label = stringResource(R.string.state), value = passwordEntry.state)
                                         }
                                     }
                                 }
@@ -236,12 +240,12 @@ fun PasswordDetailDialog(
                                 ) {
                                     if (passwordEntry.zipCode.isNotEmpty()) {
                                         Box(modifier = Modifier.weight(1f)) {
-                                            InfoItem(label = context.getString(R.string.zip_code), value = passwordEntry.zipCode)
+                                            InfoItem(label = stringResource(R.string.zip_code), value = passwordEntry.zipCode)
                                         }
                                     }
                                     if (passwordEntry.country.isNotEmpty()) {
                                         Box(modifier = Modifier.weight(1f)) {
-                                            InfoItem(label = context.getString(R.string.country), value = passwordEntry.country)
+                                            InfoItem(label = stringResource(R.string.country), value = passwordEntry.country)
                                         }
                                     }
                                 }
@@ -252,7 +256,7 @@ fun PasswordDetailDialog(
                     // 支付信息（如果有）
                     if (hasPaymentInfo(passwordEntry)) {
                         CollapsibleInfoSection(
-                            title = context.getString(R.string.payment_info),
+                            title = stringResource(R.string.payment_info),
                             icon = MonicaIcons.Data.creditCard,
                             expanded = paymentInfoExpanded,
                             onToggle = { paymentInfoExpanded = !paymentInfoExpanded },
@@ -260,14 +264,14 @@ fun PasswordDetailDialog(
                         ) {
                             if (passwordEntry.creditCardNumber.isNotEmpty()) {
                                 InfoItemWithCopy(
-                                    label = context.getString(R.string.credit_card_number),
+                                    label = stringResource(R.string.credit_card_number),
                                     value = FieldValidation.maskCreditCard(passwordEntry.creditCardNumber),
                                     copyValue = passwordEntry.creditCardNumber,
                                     context = context
                                 )
                             }
                             if (passwordEntry.creditCardHolder.isNotEmpty()) {
-                                InfoItem(label = context.getString(R.string.card_holder), value = passwordEntry.creditCardHolder)
+                                InfoItem(label = stringResource(R.string.card_holder), value = passwordEntry.creditCardHolder)
                             }
                             
                             // 有效期和CVV
@@ -278,13 +282,13 @@ fun PasswordDetailDialog(
                                 ) {
                                     if (passwordEntry.creditCardExpiry.isNotEmpty()) {
                                         Box(modifier = Modifier.weight(1f)) {
-                                            InfoItem(label = context.getString(R.string.expiry_date), value = passwordEntry.creditCardExpiry)
+                                            InfoItem(label = stringResource(R.string.expiry_date), value = passwordEntry.creditCardExpiry)
                                         }
                                     }
                                     if (passwordEntry.creditCardCVV.isNotEmpty()) {
                                         Box(modifier = Modifier.weight(1f)) {
                                             PasswordItem(
-                                                label = context.getString(R.string.cvv),
+                                                label = screenStrings.get(R.string.cvv),
                                                 value = passwordEntry.creditCardCVV,
                                                 context = context
                                             )
@@ -307,7 +311,7 @@ fun PasswordDetailDialog(
                                     tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                                 )
                                 Text(
-                                    context.getString(R.string.credit_card_encrypted),
+                                    stringResource(R.string.credit_card_encrypted),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
@@ -475,7 +479,7 @@ private fun InfoItemWithCopy(
                 modifier = Modifier.weight(1f)
             )
             IconButton(
-                onClick = {
+                onClick = hapticClick {
                     ClipboardUtils.copyToClipboard(context, copyValue, label)
                     Toast.makeText(context, context.getString(R.string.copied, label), Toast.LENGTH_SHORT).show()
                 }
@@ -530,7 +534,7 @@ private fun PasswordItem(
                 // 显示/隐藏按钮
                 if (hasPasswordValue) {
                     IconButton(
-                        onClick = { passwordVisible = !passwordVisible }
+                        onClick = hapticClick { passwordVisible = !passwordVisible }
                     ) {
                         Icon(
                             if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
@@ -541,10 +545,10 @@ private fun PasswordItem(
                 }
                 // 复制按钮
                 IconButton(
-                    onClick = {
+                    onClick = hapticClick {
                         if (!hasPasswordValue) {
                             Toast.makeText(context, context.getString(R.string.permission_status_unavailable), Toast.LENGTH_SHORT).show()
-                            return@IconButton
+                            return@hapticClick
                         }
                         ClipboardUtils.copyToClipboard(context, value, label)
                         Toast.makeText(context, context.getString(R.string.copied, label), Toast.LENGTH_SHORT).show()

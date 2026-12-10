@@ -5,13 +5,18 @@ import takagi.ru.monica.ui.components.animateMonicaContentSize
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import takagi.ru.monica.ui.haptic.switchClick
+import takagi.ru.monica.ui.haptic.hapticSwitchToggleable
+import takagi.ru.monica.update.updateCheckSubtitle
 
 import takagi.ru.monica.ui.haptic.MonicaSwitch as Switch
 
 import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import takagi.ru.monica.ui.common.layout.readableWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,14 +41,21 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
@@ -52,8 +64,10 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
+import kotlinx.coroutines.flow.first
 import takagi.ru.monica.BuildConfig
 import takagi.ru.monica.R
+import takagi.ru.monica.ui.components.localExpressiveMotionEnabled
 import takagi.ru.monica.ui.components.MonicaExpandableContent
 import takagi.ru.monica.ui.components.BottomNavConfigRow
 import takagi.ru.monica.ui.components.MonicaExpansionChevron
@@ -116,7 +130,11 @@ internal fun settingsSectionItemShape(index: Int, totalItems: Int): RoundedCorne
 private fun visibleSettingsIndex(vararg precedingItems: Boolean): Int =
     precedingItems.count { it }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalSharedTransitionApi::class,
+    ExperimentalLayoutApi::class,
+)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
@@ -134,6 +152,7 @@ fun SettingsScreen(
     onNavigateToDeveloperSettings: () -> Unit = {},
     onNavigateToPermissionManagement: () -> Unit = {},
     onNavigateToOpenSourceLicenses: () -> Unit = {},
+    onNavigateToSupportAuthor: () -> Unit = {},
     onNavigateToMonicaPlus: () -> Unit = {},
     onNavigateToExtensions: () -> Unit = {},
     onNavigateToPageCustomization: () -> Unit = {},
@@ -142,6 +161,7 @@ fun SettingsScreen(
     showTopBar: Boolean = true  // 添加参数控制是否显示顶栏
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val openExternalLink: (String) -> Unit = { url ->
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
@@ -149,7 +169,7 @@ fun SettingsScreen(
         } catch (e: Exception) {
             Toast.makeText(
                 context,
-                context.getString(R.string.cannot_open_browser),
+                screenStrings.get(R.string.cannot_open_browser),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -178,8 +198,11 @@ fun SettingsScreen(
     var previewFeaturesExpanded by remember { mutableStateOf(false) }
     var developerPasswordInput by remember { mutableStateOf("") }
     var developerPasswordError by remember { mutableStateOf(false) }
+    var settingsSearchOpen by rememberSaveable { mutableStateOf(false) }
     var settingsSearchQuery by rememberSaveable { mutableStateOf("") }
-    var settingsSearchFocused by remember { mutableStateOf(false) }
+    var requestKeyboardOnOpen by remember { mutableStateOf(false) }
+    val resultsListState = rememberLazyListState()
+    val blurState = rememberSettingsBackdropBlurState()
 
     val startUpdateCheck: () -> Unit = { updateController?.checkManually() }
 
@@ -224,10 +247,10 @@ fun SettingsScreen(
         developerBiometric = prompt
         prompt.authenticate(
             activity = owner,
-            title = context.getString(R.string.biometric_login_title),
-            subtitle = context.getString(R.string.biometric_login_subtitle),
-            description = context.getString(R.string.biometric_login_description),
-            negativeButtonText = context.getString(R.string.use_master_password),
+            title = screenStrings.get(R.string.biometric_login_title),
+            subtitle = screenStrings.get(R.string.biometric_login_subtitle),
+            description = screenStrings.get(R.string.biometric_login_description),
+            negativeButtonText = screenStrings.get(R.string.use_master_password),
             onSuccess = {
                 if (developerBiometric === prompt) completeDeveloperVerification(request)
             },
@@ -235,14 +258,14 @@ fun SettingsScreen(
                 if (developerBiometric === prompt && currentDeveloperRequest(request)) {
                     developerBiometric = null
                     showDeveloperVerifyDialog = true
-                    Toast.makeText(context, context.getString(R.string.biometric_auth_error, errorMessage), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, screenStrings.get(R.string.biometric_auth_error, errorMessage), Toast.LENGTH_SHORT).show()
                 }
             },
             onCancel = {
                 if (developerBiometric === prompt && currentDeveloperRequest(request)) {
                     developerBiometric = null
                     showDeveloperVerifyDialog = true
-                    Toast.makeText(context, context.getString(R.string.use_master_password), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, screenStrings.get(R.string.use_master_password), Toast.LENGTH_SHORT).show()
                 }
             },
         )
@@ -274,13 +297,13 @@ fun SettingsScreen(
         return Modifier
     }
 
-    val securityTitle = context.getString(R.string.security)
-    val masterPasswordLockingTitle = context.getString(R.string.kdx07_unlock_and_security)
-    val masterPasswordLockingDescription = context.getString(R.string.kdx07_unlock_and_security_description)
-    val dataManagementTitle = context.getString(R.string.data_management)
-    val appearanceTitle = context.getString(R.string.theme)
-    val aboutTitle = context.getString(R.string.about)
-    val developerTitle = context.getString(R.string.developer_settings)
+    val securityTitle = screenStrings.get(R.string.security)
+    val masterPasswordLockingTitle = screenStrings.get(R.string.kdx07_unlock_and_security)
+    val masterPasswordLockingDescription = screenStrings.get(R.string.kdx07_unlock_and_security_description)
+    val dataManagementTitle = screenStrings.get(R.string.data_management)
+    val appearanceTitle = screenStrings.get(R.string.theme)
+    val aboutTitle = screenStrings.get(R.string.about)
+    val developerTitle = screenStrings.get(R.string.developer_settings)
     val installedVersion = BuildConfig.VERSION_NAME
         .ifBlank { BuildConfig.FULL_VERSION_NAME }
         .let { version ->
@@ -290,21 +313,21 @@ fun SettingsScreen(
     val autoLockSubtitle = getAutoLockDisplayName(settings.autoLockMinutes, context)
     val trashSubtitle = if (settings.trashEnabled) {
         if (settings.trashAutoDeleteDays > 0) {
-            context.getString(R.string.trash_status_enabled_auto_clear, settings.trashAutoDeleteDays)
+            screenStrings.get(R.string.trash_status_enabled_auto_clear, settings.trashAutoDeleteDays)
         } else {
-            context.getString(R.string.trash_status_enabled_no_auto_clear)
+            screenStrings.get(R.string.trash_status_enabled_no_auto_clear)
         }
     } else {
-        context.getString(R.string.trash_status_disabled_permanent_delete)
+        screenStrings.get(R.string.trash_status_disabled_permanent_delete)
     }
     val themeSubtitle = getAppearanceDisplayName(
         theme = settings.themeMode,
         oledPureBlackEnabled = settings.oledPureBlackEnabled,
         context = context
     )
-    val colorSchemeSubtitle = context.getString(settings.colorScheme.titleResource)
+    val colorSchemeSubtitle = screenStrings.get(settings.colorScheme.titleResource)
     val normalizedInterfaceScalePercent = InterfaceScale.resolveSystemPercent(settings.interfaceScalePercent, settings.interfaceScaleDisplayPercent)
-    val interfaceScaleSubtitle = context.getString(
+    val interfaceScaleSubtitle = screenStrings.get(
         R.string.interface_scale_current,
         InterfaceScale.displayPercent(normalizedInterfaceScalePercent).roundToInt(),
         InterfaceScale.calculateEffectiveDpi(
@@ -315,15 +338,40 @@ fun SettingsScreen(
     val languageSubtitle = getLanguageDisplayName(settings.language, context)
 
     val searchNavigation = LocalSettingsSearchNavigation.current
-    val searchFocusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    val searchKeyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    val isSettingsSearchActive = settingsSearchFocused || settingsSearchQuery.isNotEmpty()
-    val closeSettingsSearch: () -> Unit = {
-        settingsSearchQuery = ""
-        searchFocusManager.clearFocus()
-        searchKeyboard?.hide()
+    val searchFocusManager = LocalFocusManager.current
+    val searchKeyboard = LocalSoftwareKeyboardController.current
+    val motionEnabled = localExpressiveMotionEnabled() && !settings.reduceAnimations
+    val expandProgress = animateFloatAsState(
+        targetValue = if (settingsSearchOpen) 1f else 0f,
+        animationSpec = if (motionEnabled) {
+            tween(durationMillis = 180, easing = FastOutSlowInEasing)
+        } else {
+            snap()
+        },
+        label = "settingsSearchExpand",
+    )
+    val openSettingsSearch: () -> Unit = {
+        if (!settingsSearchOpen) {
+            settingsSearchQuery = ""
+        }
+        requestKeyboardOnOpen = true
+        settingsSearchOpen = true
     }
-    BackHandler(enabled = isSettingsSearchActive, onBack = closeSettingsSearch)
+    val closeSettingsSearch: () -> Unit = {
+        requestKeyboardOnOpen = false
+        searchFocusManager.clearFocus(force = true)
+        searchKeyboard?.hide()
+        settingsSearchOpen = false
+    }
+    BackHandler(enabled = settingsSearchOpen, onBack = closeSettingsSearch)
+
+    LaunchedEffect(settingsSearchOpen) {
+        if (!settingsSearchOpen) {
+            snapshotFlow { expandProgress.value <= 0.001f }.first { it }
+            settingsSearchQuery = ""
+        }
+    }
+
     val searchLocale = LocalConfiguration.current.locales.toLanguageTags()
     val searchEntries = remember(context, searchLocale, settings.isPlusActivated) {
         settingsSearchEntries(context, settings.isPlusActivated)
@@ -331,8 +379,11 @@ fun SettingsScreen(
     val searchResults = remember(settingsSearchQuery, searchEntries) {
         searchSettings(searchEntries, settingsSearchQuery)
     }
+    val groupedSearchResults = remember(searchResults) {
+        groupSettingsSearchResults(searchResults)
+    }
     val showMonicaPlusCard = !settings.isPlusActivated
-    val showSecurityAnalysisCard = settingsSearchQuery.isBlank()
+    val showSecurityAnalysisCard = settings.isPlusActivated
     val showMasterPasswordLockingItem = true
     val showScreenshotProtectionItem = true
     val showPermissionManagementItem = true
@@ -358,7 +409,7 @@ fun SettingsScreen(
     val securityItemCount = 3
     val dataManagementItemCount = 5
     val appearanceItemCount = 7
-    val aboutItemCount = 3
+    val aboutItemCount = 4
     val developerItemCount = 2
     val density = LocalDensity.current
     val securityPullTriggerDistance = remember(density) {
@@ -368,17 +419,40 @@ fun SettingsScreen(
         with(density) { SecurityAnalysisPullMaxDistance.toPx() }
     }
     val securityPullState = rememberPullToActionState(
-        enabled = settingsSearchQuery.isBlank(),
+        enabled = settings.isPlusActivated && !settingsSearchOpen,
         triggerDistance = securityPullTriggerDistance,
         maxDragDistance = securityPullMaxDistance,
         onTriggered = onSecurityAnalysis,
         canStartPull = { scrollState.value == 0 }
     )
 
+    val hostBottomInsetPx = remember { mutableFloatStateOf(0f) }
+    val navigationBars = WindowInsets.navigationBars
+    val dockPadding = rememberSettingsSearchDockPadding(
+        searchOpen = settingsSearchOpen,
+        expandProgress = expandProgress,
+        hostBottomInset = hostBottomInsetPx,
+        navigationBars = navigationBars,
+    )
+    val homeBottomPadding = remember(density, navigationBars, hostBottomInsetPx) {
+        SettingsSearchVerticalPadding {
+            val remainingPx = (navigationBars.getBottom(density) - hostBottomInsetPx.floatValue).coerceAtLeast(0f)
+            with(density) { remainingPx.toDp() }
+        }
+    }
+    val blurInvalidationRead: () -> Int = {
+        val homeTick = scrollState.value
+        val resultsTick = resultsListState.firstVisibleItemIndex * 100_000 + resultsListState.firstVisibleItemScrollOffset
+        val queryTick = if (settingsSearchQuery.isBlank()) 0 else {
+            settingsSearchQuery.hashCode() * 31 + (expandProgress.value * 1000f).toInt()
+        }
+        homeTick xor resultsTick xor queryTick
+    }
+
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = if (showTopBar) {
-            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
         } else {
             WindowInsets(0, 0, 0, 0)
         },
@@ -398,26 +472,31 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = {
-                            if (isSettingsSearchActive) closeSettingsSearch() else onNavigateBack()
+                            if (settingsSearchOpen) closeSettingsSearch() else onNavigateBack()
                         }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = context.getString(R.string.back))
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                         }
-                        
+
                         Text(
-                            text = context.getString(R.string.settings_title),
+                            text = stringResource(R.string.settings_title),
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(start = 8.dp)
                         )
-                        
-                        // 安全分析图标
-                        IconButton(onClick = onSecurityAnalysis) {
-                            Icon(
-                                Icons.Default.Shield,
-                                contentDescription = context.getString(R.string.security_analysis),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
+
+                        // 安全分析图标（仅 Plus 激活态且非搜索态显示）
+                        if (settings.isPlusActivated && !settingsSearchOpen) {
+                            IconButton(
+                                onClick = onSecurityAnalysis,
+                                modifier = Modifier.testTag("settings_toolbar_security_analysis")
+                            ) {
+                                Icon(
+                                    Icons.Default.Shield,
+                                    contentDescription = stringResource(R.string.security_analysis),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
                 }
@@ -426,62 +505,67 @@ fun SettingsScreen(
             {}
         }
     ) { paddingValues ->
-        Column(
+        val topInset = paddingValues.calculateTopPadding()
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .readableWidth()
-                .nestedScroll(securityPullState.nestedScrollConnection)
-                .verticalScroll(scrollState)
-        ) {
-            // Top padding spacer for edge-to-edge scrolling
-            Spacer(modifier = Modifier.height(paddingValues.calculateTopPadding()))
-
-            if (showSecurityAnalysisCard) {
-                SecurityAnalysisPullCard(
-                    pullOffset = securityPullState.currentOffset,
-                    triggerDistance = securityPullTriggerDistance,
-                    isArmed = securityPullState.isArmed,
-                    onOpen = onSecurityAnalysis,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .then(getSharedModifier("security_analysis_card"))
-                )
-            }
-
-            SettingsSearchField(
-                query = settingsSearchQuery,
-                onQueryChange = { settingsSearchQuery = it },
-                active = isSettingsSearchActive,
-                onClose = closeSettingsSearch,
-                modifier = Modifier.onFocusChanged { settingsSearchFocused = it.isFocused }
-            )
-
-            if (settingsSearchQuery.isNotBlank()) {
-                SettingsSearchResults(searchResults) { result ->
-                    searchFocusManager.clearFocus()
-                    searchKeyboard?.hide()
-                    checkNotNull(searchNavigation) { "Settings search requires navigation" }.open(result)
+                .onGloballyPositioned { coords ->
+                    val root = coords.findRootCoordinates()
+                    val measured = (root.size.height - coords.boundsInRoot().bottom).coerceAtLeast(0f)
+                    if (kotlin.math.abs(measured - hostBottomInsetPx.floatValue) > 0.5f) {
+                        hostBottomInsetPx.floatValue = measured
+                    }
                 }
-            } else {
-            batchDeleteProgress?.let { progress ->
-                PasswordBatchDeleteProgressCard(progress = progress)
-            }
+        ) {
+            // Layer 1: Scrollable settings home & search results recorded into offscreen GraphicsLayer for API 31+ blur.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .recordSettingsBackdropForBlur(blurState)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .readableWidth()
+                        .nestedScroll(securityPullState.nestedScrollConnection)
+                        .verticalScroll(scrollState, enabled = !settingsSearchOpen)
+                        .then(if (settingsSearchOpen) Modifier.clearAndSetSemantics { } else Modifier)
+                ) {
+                    // Top padding spacer for edge-to-edge scrolling
+                    Spacer(modifier = Modifier.height(topInset + 4.dp))
 
-            batchTransferProgress?.let { progress ->
-                PasswordBatchTransferProgressCard(progress = progress)
-            }
+                    // Single top hero slot: exclusively Security Analysis (Plus active) OR Monica Plus card (Plus inactive).
+                    if (showSecurityAnalysisCard) {
+                        SecurityAnalysisPullCard(
+                            pullOffset = securityPullState.currentOffset,
+                            triggerDistance = securityPullTriggerDistance,
+                            isArmed = securityPullState.isArmed,
+                            onOpen = onSecurityAnalysis,
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .testTag("settings_analysis_card")
+                                .then(getSharedModifier("security_analysis_card"))
+                        )
+                    } else if (showMonicaPlusCard) {
+                        takagi.ru.monica.ui.components.MonicaPlusCard(
+                            isPlusActivated = settings.isPlusActivated,
+                            onClick = {
+                                android.util.Log.d("SettingsScreen", "Monica Plus card clicked")
+                                onNavigateToMonicaPlus()
+                            },
+                            modifier = Modifier
+                                .testTag("settings_plus_card")
+                                .then(getSharedModifier("monica_plus_card"))
+                        )
+                    }
 
-            // Monica Plus card is moved to Extensions page after activation.
-            if (showMonicaPlusCard) {
-                takagi.ru.monica.ui.components.MonicaPlusCard(
-                    isPlusActivated = settings.isPlusActivated,
-                    onClick = {
-                        android.util.Log.d("SettingsScreen", "Monica Plus card clicked")
-                        onNavigateToMonicaPlus()
-                    },
-                    modifier = getSharedModifier("monica_plus_card")
-                )
-            }
+                    batchDeleteProgress?.let { progress ->
+                        PasswordBatchDeleteProgressCard(progress = progress)
+                    }
+
+                    batchTransferProgress?.let { progress ->
+                        PasswordBatchTransferProgressCard(progress = progress)
+                    }
 
             if (showSecuritySection) {
                 SettingsSection(title = securityTitle) {
@@ -732,11 +816,7 @@ fun SettingsScreen(
                         SettingsItem(
                             icon = Icons.Default.Update,
                             setting = Setting.UPDATE_CHECK_TITLE,
-                            subtitle = if (isCheckingUpdate) {
-                                context.getString(R.string.update_check_checking)
-                            } else {
-                                context.getString(R.string.update_check_subtitle)
-                            },
+                            subtitle = updateCheckSubtitle(updateState),
                             onClick = startUpdateCheck,
                             trailingContent = {
                                 if (isCheckingUpdate) {
@@ -761,10 +841,18 @@ fun SettingsScreen(
                     SettingsItemWithSwitch(
                         icon = Icons.Default.Update,
                         setting = Setting.UPDATE_AUTO_CHECK,
+                        subtitle = null,
                         checked = updateState.preferences.autoCheckEnabled,
                         enabled = updateState.loaded,
                         onCheckedChange = { updateController?.setAutoCheckEnabled(it) },
                         sectionShape = settingsSectionItemShape(2, aboutItemCount),
+                    )
+                    SettingsItem(
+                        icon = Icons.Default.Favorite,
+                        setting = Setting.SUPPORT_AUTHOR,
+                        subtitle = null,
+                        onClick = onNavigateToSupportAuthor,
+                        sectionShape = settingsSectionItemShape(3, aboutItemCount),
                     )
                 }
             }
@@ -815,7 +903,7 @@ fun SettingsScreen(
                                         )
                                         Toast.makeText(
                                             context,
-                                            context.getString(R.string.use_master_password),
+                                            screenStrings.get(R.string.use_master_password),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                         showDeveloperVerifyDialog = true
@@ -831,7 +919,7 @@ fun SettingsScreen(
                                         if (biometricEnabled) {
                                             Toast.makeText(
                                                 context,
-                                                context.getString(R.string.biometric_not_available),
+                                                screenStrings.get(R.string.biometric_not_available),
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         }
@@ -844,12 +932,65 @@ fun SettingsScreen(
                 }
             }
 
-            } // Regular settings are hidden while search results are displayed.
+                    Spacer(modifier = Modifier.padding(homeBottomPadding).height(96.dp))
+                }
 
-            Spacer(modifier = Modifier.height(112.dp))
-            
-            // Bottom padding spacer for edge-to-edge scrolling
-            Spacer(modifier = Modifier.height(paddingValues.calculateBottomPadding()))
+                // Gentle focus scrim when search dock is open with empty query; tapping dismisses search.
+                if (settingsSearchOpen && settingsSearchQuery.isBlank()) {
+                    val scrimInteraction = remember { MutableInteractionSource() }
+                    val scrimColor = MaterialTheme.colorScheme.scrim
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .drawBehind { drawRect(scrimColor.copy(alpha = 0.08f * expandProgress.value)) }
+                            .testTag("settings_search_scrim")
+                            .clickable(
+                                interactionSource = scrimInteraction,
+                                indication = null,
+                                onClick = closeSettingsSearch,
+                            ),
+                    )
+                }
+
+                // Record the moving results into the same backdrop sampled by the search dock.
+                SettingsSearchResultsPanel(
+                    searchOpen = settingsSearchOpen,
+                    query = settingsSearchQuery,
+                    groupedSections = groupedSearchResults,
+                    listState = resultsListState,
+                    topContentPadding = topInset,
+                    dockPadding = dockPadding,
+                    motionEnabled = motionEnabled,
+                    onSelectResult = select@{ result ->
+                        if (!settingsSearchOpen) return@select
+                        if (result.setting == Setting.SECURITY_ANALYSIS && !settings.isPlusActivated) {
+                            return@select
+                        }
+                        searchFocusManager.clearFocus(force = true)
+                        searchKeyboard?.hide()
+                        checkNotNull(searchNavigation) { "Settings search requires navigation" }.open(result)
+                    },
+                )
+            }
+
+            // Layer 2: Floating Search FAB <-> Gaussian-Blurred Bottom Search Dock.
+            SettingsFloatingSearchDock(
+                searchOpen = settingsSearchOpen,
+                expandProgress = expandProgress,
+                query = settingsSearchQuery,
+                blurState = blurState,
+                requestKeyboardOnOpen = requestKeyboardOnOpen,
+                onKeyboardRequested = { requestKeyboardOnOpen = false },
+                drawInvalidationRead = blurInvalidationRead,
+                onOpenSearch = openSettingsSearch,
+                onQueryChange = { settingsSearchQuery = it },
+                onCloseSearch = closeSettingsSearch,
+                onSubmitSearch = { searchKeyboard?.hide() },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .readableWidth()
+                    .padding(dockPadding),
+            )
         }
     }
     
@@ -975,7 +1116,7 @@ fun SettingsScreen(
             manager = manager,
             requirePassword = !settings.disablePasswordVerification,
             destructiveConfirm = true,
-            confirmText = context.getString(R.string.reset_all_data),
+            confirmText = stringResource(R.string.reset_all_data),
             isRequestCurrent = { showClearDataDialog && verifying },
             onDismiss = { verifying = false },
             onSuccess = { clearSelectedData() },
@@ -1140,7 +1281,7 @@ internal fun ScreenshotProtectionSettingsItem(
 fun SettingsItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     setting: Setting,
-    subtitle: String = setting.summary(),
+    subtitle: String? = setting.summary(),
     onClick: () -> Unit,
     iconTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
     trailingContent: (@Composable () -> Unit)? = null,
@@ -1183,11 +1324,13 @@ fun SettingsItem(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge
                 )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = subtitleColor
-                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = subtitleColor
+                    )
+                }
             }
             
             if (trailingContent != null) {
@@ -1210,7 +1353,7 @@ fun SettingsItem(
 fun SettingsItemWithSwitch(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     setting: Setting,
-    subtitle: String = setting.summary(),
+    subtitle: String? = setting.summary(),
     checked: Boolean,
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
@@ -1221,6 +1364,7 @@ fun SettingsItemWithSwitch(
     val isInSection = LocalSettingsSectionContent.current
     val itemGlass = takagi.ru.monica.ui.glass.GlassTints.frostedCard()
     val itemShape = if (isInSection) RoundedCornerShape(10.dp) else RoundedCornerShape(16.dp)
+    val singleLine = subtitle == null
     Card(
         modifier = Modifier
             .fillMaxWidth().settingsSearchAnchor(title)
@@ -1239,7 +1383,11 @@ fun SettingsItemWithSwitch(
             modifier = Modifier
                 .fillMaxWidth()
                 .animateMonicaContentSize()
-                .padding(16.dp),
+                .then(if (singleLine) Modifier
+                    .hapticSwitchToggleable(checked, enabled = enabled, onValueChange = onCheckedChange)
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                else Modifier.padding(16.dp)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -1261,20 +1409,22 @@ fun SettingsItemWithSwitch(
                         LocalContentColor.current.copy(alpha = 0.38f)
                     }
                 )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (enabled) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                    }
-                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (enabled) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                        }
+                    )
+                }
             }
             
             Switch(
                 checked = checked,
-                onCheckedChange = onCheckedChange,
+                onCheckedChange = if (singleLine) null else onCheckedChange,
                 enabled = enabled
             )
         }
@@ -1358,11 +1508,11 @@ fun AppearanceSelectionSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = context.getString(R.string.theme),
+                text = stringResource(R.string.theme),
                 style = MaterialTheme.typography.headlineSmall
             )
             Text(
-                text = context.getString(R.string.appearance_sheet_description),
+                text = stringResource(R.string.appearance_sheet_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1395,7 +1545,7 @@ fun AppearanceSelectionSheet(
                                 Text(getThemeDisplayName(theme, context))
                                 if (theme == ThemeMode.DARK) {
                                     Text(
-                                        text = context.getString(R.string.oled_pure_black_dark_mode_hint),
+                                        text = stringResource(R.string.oled_pure_black_dark_mode_hint),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1422,12 +1572,12 @@ fun AppearanceSelectionSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = context.getString(R.string.oled_pure_black),
+                            text = stringResource(R.string.oled_pure_black),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = context.getString(R.string.oled_pure_black_description),
+                            text = stringResource(R.string.oled_pure_black_description),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1445,7 +1595,7 @@ fun AppearanceSelectionSheet(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp)
             ) {
-                Text(context.getString(R.string.close))
+                Text(stringResource(R.string.close))
             }
         }
     }
@@ -1474,7 +1624,7 @@ fun AutoLockSelectionSheet(
                 .padding(bottom = 32.dp)
         ) {
             Text(
-                text = context.getString(R.string.auto_lock),
+                text = stringResource(R.string.auto_lock),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                 color = MaterialTheme.colorScheme.onSurface
@@ -1589,7 +1739,6 @@ fun BottomNavSettingsScreen(
     viewModel: SettingsViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val context = LocalContext.current
     val settings by viewModel.settings.collectAsState()
     val bottomNavVisibility = settings.bottomNavVisibility
     val listState = rememberLazyListState()
@@ -1625,12 +1774,12 @@ fun BottomNavSettingsScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(text = context.getString(R.string.bottom_nav_settings)) },
+                title = { Text(text = stringResource(R.string.bottom_nav_settings)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = context.getString(R.string.back)
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 },
@@ -1647,7 +1796,7 @@ fun BottomNavSettingsScreen(
                 .padding(paddingValues)
         ) {
             Text(
-                text = context.getString(R.string.bottom_nav_reorder_hint),
+                text = stringResource(R.string.bottom_nav_reorder_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -1686,7 +1835,7 @@ fun BottomNavSettingsScreen(
                         BottomNavConfigRow(
                             icon = tab.toIcon(),
                             setting = bottomNavSetting(tab),
-                            subtitle = context.getString(R.string.bottom_nav_toggle_subtitle),
+                            subtitle = stringResource(R.string.bottom_nav_toggle_subtitle),
                             checked = isVisible,
                             switchEnabled = switchEnabled,
                             onCheckedChange = { checked ->
@@ -1724,7 +1873,7 @@ fun ProgressBarStyleDialog(
     
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(context.getString(R.string.validator_progress_bar_style)) },
+        title = { Text(stringResource(R.string.validator_progress_bar_style)) },
         text = {
             Column {
                 takagi.ru.monica.data.ProgressBarStyle.values().forEach { style ->
@@ -1749,7 +1898,7 @@ fun ProgressBarStyleDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(context.getString(R.string.ok))
+                Text(stringResource(R.string.ok))
             }
         }
     )
@@ -1922,6 +2071,7 @@ private fun SettingsItemWithTrashConfig(
 @Composable
 private fun CommonAccountCard() {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val coroutineScope = rememberCoroutineScope()
     val commonAccountPreferences = remember { takagi.ru.monica.data.CommonAccountPreferences(context) }
     
@@ -1963,14 +2113,14 @@ private fun CommonAccountCard() {
                 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = context.getString(R.string.common_account_title),
+                        text = stringResource(R.string.common_account_title),
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Text(
                         text = if (commonInfo.hasAnyInfo()) 
-                            context.getString(R.string.common_account_configured) 
+                            screenStrings.get(R.string.common_account_configured)
                         else 
-                            context.getString(R.string.common_account_not_configured),
+                            screenStrings.get(R.string.common_account_not_configured),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1993,7 +2143,7 @@ private fun CommonAccountCard() {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = context.getString(R.string.common_account_description),
+                            text = stringResource(R.string.common_account_description),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -2002,7 +2152,7 @@ private fun CommonAccountCard() {
                         OutlinedTextField(
                             value = email,
                             onValueChange = { email = it },
-                            label = { Text(context.getString(R.string.common_account_email)) },
+                            label = { Text(stringResource(R.string.common_account_email)) },
                             placeholder = { Text("name@example.com") },
                             leadingIcon = { Icon(Icons.Default.Email, null) },
                             modifier = Modifier.fillMaxWidth(),
@@ -2014,7 +2164,7 @@ private fun CommonAccountCard() {
                         OutlinedTextField(
                             value = phone,
                             onValueChange = { if (it.all { c -> c.isDigit() } && it.length <= 15) phone = it },
-                            label = { Text(context.getString(R.string.common_account_phone)) },
+                            label = { Text(stringResource(R.string.common_account_phone)) },
                             placeholder = { Text("13800000000") },
                             leadingIcon = { Icon(Icons.Default.Phone, null) },
                             modifier = Modifier.fillMaxWidth(),
@@ -2027,8 +2177,8 @@ private fun CommonAccountCard() {
                         OutlinedTextField(
                             value = username,
                             onValueChange = { username = it },
-                            label = { Text(context.getString(R.string.common_account_username)) },
-                            placeholder = { Text(context.getString(R.string.common_account_username_hint)) },
+                            label = { Text(stringResource(R.string.common_account_username)) },
+                            placeholder = { Text(stringResource(R.string.common_account_username_hint)) },
                             leadingIcon = { Icon(Icons.Default.AccountCircle, null) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
@@ -2049,11 +2199,11 @@ private fun CommonAccountCard() {
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = context.getString(R.string.common_account_auto_fill),
+                                    text = stringResource(R.string.common_account_auto_fill),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                                 Text(
-                                    text = context.getString(R.string.common_account_auto_fill_desc),
+                                    text = stringResource(R.string.common_account_auto_fill_desc),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -2068,13 +2218,13 @@ private fun CommonAccountCard() {
                                     commonAccountPreferences.setDefaultPhone(phone)
                                     commonAccountPreferences.setDefaultUsername(username)
                                     commonAccountPreferences.setAutoFillEnabled(autoFillEnabled)
-                                    Toast.makeText(context, context.getString(R.string.common_account_saved), Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, screenStrings.get(R.string.common_account_saved), Toast.LENGTH_SHORT).show()
                                 }
                             },
                             modifier = Modifier.align(Alignment.End),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text(context.getString(R.string.save))
+                            Text(stringResource(R.string.save))
                         }
                     }
                 }

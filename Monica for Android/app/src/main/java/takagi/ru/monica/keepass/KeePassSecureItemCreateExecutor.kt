@@ -23,6 +23,9 @@ class KeePassSecureItemCreateExecutor(
         }
 
         val id = insertItem(item)
+        // Room can return -1 when an insert was ignored. Never mirror or report a
+        // nonexistent row. MDBX returns its own native identity.
+        if (item.mdbxDatabaseId == null && id <= 0L) return null
         if (KeePassMonicaPasswordStore.isUiId(id)) return id
         if (databaseId == null) return id
         if (keepassBridge == null) return id

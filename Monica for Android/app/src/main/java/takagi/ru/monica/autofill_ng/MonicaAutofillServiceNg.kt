@@ -110,6 +110,7 @@ class MonicaAutofillServiceNg : AutofillService() {
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                IdentityAutofillContinuation.clear()
                 fillReadEpoch.incrementAndGet()
                 passwordMemoryByPackage.clear()
                 ActiveVaultAutofillState.invalidateAll()
@@ -523,7 +524,8 @@ class MonicaAutofillServiceNg : AutofillService() {
             packageName, webDomain, parsed.webView, parsed.webScheme,
         )
         val structuredTargetCount = fillableTargets.size - loginTargetCount
-        val structuredDecision = evaluateStructuredConfidence(fillableTargets)
+        val identityEnhancementEnabled = autofillPreferences.isIdentityEnhancementEnabled.first()
+        val structuredDecision = evaluateStructuredConfidence(fillableTargets, identityEnhancementEnabled)
         if (!isManualRequest && loginTargetCount == 0 && !structuredDecision.highConfidence) {
             AutofillLogger.i(
                 "AF",
@@ -886,7 +888,10 @@ class MonicaAutofillServiceNg : AutofillService() {
         else -> 0
     }
 
-    private fun evaluateStructuredConfidence(targets: List<ParsedItem>): StructuredConfidenceDecision {
+    private fun evaluateStructuredConfidence(targets: List<ParsedItem>, identityEnhancementEnabled: Boolean = false): StructuredConfidenceDecision {
+        if (IdentityAutofillPolicy.acceptsSingle(identityEnhancementEnabled, targets)) {
+            return StructuredConfidenceDecision(true, "explicit_single_identity_field", 1, 0, 1, 1, 1, 1)
+        }
         if (targets.isEmpty()) {
             return StructuredConfidenceDecision(
                 highConfidence = false,

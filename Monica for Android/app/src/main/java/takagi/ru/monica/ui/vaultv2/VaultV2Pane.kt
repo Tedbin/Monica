@@ -131,6 +131,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import takagi.ru.monica.R
 import takagi.ru.monica.ui.screens.key
+import takagi.ru.monica.ui.screens.rememberScreenStrings
 import takagi.ru.monica.ui.screens.toTrashScopeFilter
 import takagi.ru.monica.bitwarden.repository.BitwardenRepository
 import takagi.ru.monica.bitwarden.sync.isUserVisibleSyncInProgress
@@ -1687,6 +1688,11 @@ fun VaultV2Pane(
 	var showDeleteConfirmDialog by remember { mutableStateOf(false) }
 	var categoryFolderTransferRunning by remember { mutableStateOf(false) }
 	var categoryFolderTransferFailure by remember { mutableStateOf<Triple<Int, Int, String>?>(null) }
+	// U7/R8：删源前降级确认门宿主状态（本窗格全部批量移动路径共享渲染）。
+	val mappingDegradationGate = remember { takagi.ru.monica.ui.password.MappingDegradationGate() }
+	// 移动中止/删源失败的提示文案在组合期读取（配置感知），供失败分支的 Toast 使用。
+	val moveAbortedSourcesPreservedText = stringResource(R.string.entry_mapping_move_aborted_sources_preserved)
+	val moveSourceDeleteFailedText = stringResource(R.string.entry_mapping_move_source_delete_failed)
 	var pendingFolderScrollRestore by remember {
 		mutableStateOf<VaultV2FolderNavigationEntry?>(null)
 	}
@@ -1710,6 +1716,7 @@ fun VaultV2Pane(
 		initialFirstVisibleItemScrollOffset = state.scrollOffset
 	)
 	val context = LocalContext.current
+	val screenStrings = rememberScreenStrings()
 	val quickStatusTransferState by PasswordBatchTransferProgressTracker.progress.collectAsState()
 	val quickStatusDeleteState by PasswordBatchDeleteProgressTracker.progress.collectAsState()
 	val actualDatabase = database ?: remember(context) { PasswordDatabase.getDatabase(context) }
@@ -1801,7 +1808,7 @@ fun VaultV2Pane(
 		if (categoryFolderTransferRunning) {
 			Toast.makeText(
 				context,
-				context.getString(R.string.category_folder_transfer_running),
+				screenStrings.get(R.string.category_folder_transfer_running),
 				Toast.LENGTH_SHORT,
 			).show()
 			return
@@ -1848,6 +1855,7 @@ fun VaultV2Pane(
 							total = total,
 						)
 					},
+					sourceDeleteGate = mappingDegradationGate.asSourceDeleteGate(),
 				)
 				if (result.isCompleteSuccess) {
 					PasswordBatchTransferProgressTracker.complete(
@@ -1857,7 +1865,7 @@ fun VaultV2Pane(
 					)
 					Toast.makeText(
 						context,
-						context.getString(
+						screenStrings.get(
 							R.string.category_folder_transfer_success,
 							result.folderCount,
 							result.successCount,
@@ -1874,10 +1882,12 @@ fun VaultV2Pane(
 				}
 			} catch (error: Exception) {
 				PasswordBatchTransferProgressTracker.clear()
+				// U7/R8/R-C：确认取消/再核验中止与删源失败呈现"源保留"类文案。
+				val failureDetail = passwordMoveFailureDetail(context, error)
 				categoryFolderTransferFailure = Triple(
 					0,
 					0,
-					error.message ?: error::class.java.simpleName,
+					failureDetail,
 				)
 			} finally {
 				categoryFolderTransferRunning = false
@@ -3626,7 +3636,7 @@ fun VaultV2Pane(
 										}.onFailure { error ->
 											Toast.makeText(
 												context,
-												context.getString(R.string.save_failed_with_error, error.message ?: ""),
+												screenStrings.get(R.string.save_failed_with_error, error.message ?: ""),
 												Toast.LENGTH_SHORT
 											).show()
 										}
@@ -3646,7 +3656,7 @@ fun VaultV2Pane(
 												}.onFailure { error ->
 													Toast.makeText(
 														context,
-														context.getString(R.string.save_failed_with_error, error.message ?: ""),
+														screenStrings.get(R.string.save_failed_with_error, error.message ?: ""),
 														Toast.LENGTH_SHORT
 													).show()
 												}
@@ -3662,14 +3672,14 @@ fun VaultV2Pane(
 											is StorageTarget.KeePass -> {
 												Toast.makeText(
 													context,
-													context.getString(R.string.save_failed_with_error, context.getString(R.string.legacy_ui_move_category_keepass_unsupported)),
+													screenStrings.get(R.string.save_failed_with_error, screenStrings.get(R.string.legacy_ui_move_category_keepass_unsupported)),
 													Toast.LENGTH_SHORT
 												).show()
 											}
 											is StorageTarget.Mdbx -> {
 												Toast.makeText(
 													context,
-													context.getString(R.string.save_failed_with_error, context.getString(R.string.legacy_ui_move_category_mdbx_unsupported)),
+													screenStrings.get(R.string.save_failed_with_error, screenStrings.get(R.string.legacy_ui_move_category_mdbx_unsupported)),
 													Toast.LENGTH_SHORT
 												).show()
 											}
@@ -3689,7 +3699,7 @@ fun VaultV2Pane(
 										}.onFailure { error ->
 											Toast.makeText(
 												context,
-												context.getString(R.string.save_failed_with_error, error.message ?: ""),
+												screenStrings.get(R.string.save_failed_with_error, error.message ?: ""),
 												Toast.LENGTH_SHORT,
 											).show()
 										}
@@ -3771,15 +3781,15 @@ fun VaultV2Pane(
 										mdbxViewModel.createQuickSnapshot(selectedMdbxDatabaseId) { result ->
 											val message = result.fold(
 												onSuccess = { snapshot ->
-													context.getString(
+													screenStrings.get(
 														R.string.mdbx_quick_snapshot_created,
 														snapshot.name
 													)
 												},
 												onFailure = { error ->
-													context.getString(
+													screenStrings.get(
 														R.string.mdbx_quick_snapshot_failed,
-														error.message ?: context.getString(R.string.mdbx_snapshot_unavailable)
+														error.message ?: screenStrings.get(R.string.mdbx_snapshot_unavailable)
 													)
 												}
 											)
@@ -4069,7 +4079,7 @@ fun VaultV2Pane(
 							result.exceptionOrNull()?.let { error ->
 								Toast.makeText(
 									context,
-									context.getString(R.string.save_failed_with_error, error.message ?: ""),
+									screenStrings.get(R.string.save_failed_with_error, error.message ?: ""),
 									Toast.LENGTH_SHORT
 								).show()
 							}
@@ -4086,171 +4096,25 @@ fun VaultV2Pane(
 			)
 		}
 
-		if (showBitwardenUnlockDialog && selectedBitwardenVault != null) {
-			UnlockVaultDialog(
-				email = selectedBitwardenVault.email,
-				onUnlock = { masterPassword ->
-					showBitwardenUnlockDialog = false
-					scope.launch {
-						when (val result = bitwardenRepository.unlock(
-							selectedBitwardenVault.id,
-							masterPassword
-						)) {
-							is BitwardenRepository.UnlockResult.Success -> {
-								Toast.makeText(
-									context,
-									context.getString(R.string.current_database_unlocked),
-									Toast.LENGTH_SHORT
-								).show()
-							}
-
-							is BitwardenRepository.UnlockResult.Error -> {
-								Toast.makeText(
-									context,
-									result.message,
-									Toast.LENGTH_SHORT
-								).show()
-							}
-						}
-					}
-				},
-				onDismiss = { showBitwardenUnlockDialog = false }
-			)
-		}
-
-		if (showClearBitwardenCacheDialog && selectedBitwardenVaultId != null && clearCacheRiskSummary != null) {
-			val vaultId = selectedBitwardenVaultId
-			val riskSummary = clearCacheRiskSummary!!
-			val hasRisk = riskSummary.hasRisk
-			val resetDialogState: () -> Unit = {
+		VaultV2BitwardenMaintenanceDialogs(
+			showBitwardenUnlockDialog = showBitwardenUnlockDialog,
+			onDismissBitwardenUnlockDialog = { showBitwardenUnlockDialog = false },
+			selectedBitwardenVault = selectedBitwardenVault,
+			selectedBitwardenVaultId = selectedBitwardenVaultId,
+			showClearBitwardenCacheDialog = showClearBitwardenCacheDialog,
+			clearCacheRiskSummary = clearCacheRiskSummary,
+			onResetClearCacheDialog = {
 				showClearBitwardenCacheDialog = false
 				clearCacheRiskSummary = null
-			}
-
-			AlertDialog(
-				onDismissRequest = {
-					if (!isBitwardenMaintenanceActionRunning) {
-						resetDialogState()
-					}
-				},
-				title = { Text(stringResource(R.string.bitwarden_clear_cache_confirm_title)) },
-				text = {
-					Text(
-						if (hasRisk) {
-							context.getString(
-								R.string.bitwarden_clear_cache_confirm_message_with_risk,
-								riskSummary.pendingOperationCount,
-								riskSummary.passwordLocalModifiedCount,
-								riskSummary.secureItemLocalModifiedCount,
-								riskSummary.unresolvedConflictCount
-							)
-						} else {
-							context.getString(R.string.bitwarden_clear_cache_confirm_message)
-						}
-					)
-				},
-				confirmButton = {
-					TextButton(
-						enabled = !isBitwardenMaintenanceActionRunning,
-						onClick = {
-							scope.launch {
-								isBitwardenMaintenanceActionRunning = true
-								runCatching {
-									passwordViewModel.clearBitwardenVaultLocalCache(
-										vaultId = vaultId,
-										mode = if (hasRisk) {
-											BitwardenRepository.CacheClearMode.SAFE_ONLY_SYNCED
-										} else {
-											BitwardenRepository.CacheClearMode.FULL_FORCE
-										}
-									)
-								}.onSuccess { result ->
-									val message = if (hasRisk) {
-										context.getString(
-											R.string.bitwarden_clear_cache_success_safe,
-											result.totalClearedCount,
-											result.protectedCipherCount
-										)
-									} else {
-										context.getString(
-											R.string.bitwarden_clear_cache_success,
-											result.totalClearedCount
-										)
-									}
-									Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-									resetDialogState()
-								}.onFailure { error ->
-									Toast.makeText(
-										context,
-										context.getString(
-											R.string.bitwarden_clear_cache_failed,
-											error.message ?: ""
-										),
-										Toast.LENGTH_SHORT
-									).show()
-								}
-								isBitwardenMaintenanceActionRunning = false
-							}
-						}
-					) {
-						Text(
-							stringResource(
-								if (hasRisk) R.string.bitwarden_clear_cache_action_safe
-								else R.string.bitwarden_clear_cache_action
-							)
-						)
-					}
-				},
-				dismissButton = {
-					Row {
-						if (hasRisk) {
-							TextButton(
-								enabled = !isBitwardenMaintenanceActionRunning,
-								onClick = {
-									scope.launch {
-										isBitwardenMaintenanceActionRunning = true
-										runCatching {
-											passwordViewModel.clearBitwardenVaultLocalCache(
-												vaultId = vaultId,
-												mode = BitwardenRepository.CacheClearMode.FULL_FORCE
-											)
-										}.onSuccess { result ->
-											Toast.makeText(
-												context,
-												context.getString(
-													R.string.bitwarden_clear_cache_force_success,
-													result.totalClearedCount
-												),
-												Toast.LENGTH_SHORT
-											).show()
-											resetDialogState()
-										}.onFailure { error ->
-											Toast.makeText(
-												context,
-												context.getString(
-													R.string.bitwarden_clear_cache_failed,
-													error.message ?: ""
-												),
-												Toast.LENGTH_SHORT
-											).show()
-										}
-										isBitwardenMaintenanceActionRunning = false
-									}
-								}
-							) {
-								Text(stringResource(R.string.bitwarden_clear_cache_action_force))
-							}
-						}
-						TextButton(
-							enabled = !isBitwardenMaintenanceActionRunning,
-							onClick = { resetDialogState() }
-						) {
-							Text(stringResource(R.string.cancel))
-						}
-					}
-				}
-			)
-		}
+			},
+			isBitwardenMaintenanceActionRunning = isBitwardenMaintenanceActionRunning,
+			onMaintenanceActionRunningChange = { isBitwardenMaintenanceActionRunning = it },
+			bitwardenRepository = bitwardenRepository,
+			passwordViewModel = passwordViewModel,
+			scope = scope,
+			context = context,
+			screenStrings = screenStrings,
+		)
 
 		categoryFolderTransferFailure?.let { (successCount, failedCount, details) ->
 			AlertDialog(
@@ -4569,6 +4433,8 @@ fun VaultV2Pane(
 			}
 
             val selectedNativeTokens = selectedItems.mapNotNull { it.nativeToken }
+            // NativeTokenBatchMoveSheet 仅承载 MDBX 原生令牌的同格式移动/复制（目标限定 RUST_MDBX2 库/文件夹），
+            // 经 U6 审计有意不入条目字段映射注册中心范围（语义归位表"绑定 SecureItem / Passkey 反向引用"行）。
             if (mdbxViewModel != null) {
                 takagi.ru.monica.ui.screens.NativeTokenBatchMoveSheet(
                     visible = showVaultMoveSheet && selectedNativeTokens.isNotEmpty(), viewModel = mdbxViewModel, entries = selectedNativeTokens,
@@ -4579,14 +4445,336 @@ fun VaultV2Pane(
                             plan.passwordEntries, plan.aggregateSelection, categories, keepassDatabases,
                             localKeePassViewModel, securityManager, passwordViewModel,
                             PasswordBatchMoveViewModels(totpViewModel, bankCardViewModel, documentViewModel,
-                                billingAddressViewModel, noteViewModel, passkeyViewModel), bitwardenRepository)
+                                billingAddressViewModel, noteViewModel, passkeyViewModel), bitwardenRepository,
+                            sourceDeleteGate = mappingDegradationGate.asSourceDeleteGate())
                         result.successCount to result.failedCount
                     })
             }
 			// 移动/复制到其他文件夹/数据库
-			UnifiedMoveToCategoryBottomSheet(
+			VaultV2UnifiedBatchMoveSheet(
 				visible = showVaultMoveSheet && selectedNativeTokens.isEmpty(),
 				onDismiss = { showVaultMoveSheet = false },
+				storageSelection = storageSelection,
+				selectedItems = selectedItems.toList(),
+				onClearSelectedKeys = { selectedKeys.clear() },
+				categories = categories,
+				keepassDatabases = keepassDatabases,
+				mdbxDatabases = mdbxDatabases,
+				bitwardenVaults = bitwardenVaults,
+				passwordViewModel = passwordViewModel,
+				localKeePassViewModel = localKeePassViewModel,
+				totpViewModel = totpViewModel,
+				bankCardViewModel = bankCardViewModel,
+				documentViewModel = documentViewModel,
+				billingAddressViewModel = billingAddressViewModel,
+				noteViewModel = noteViewModel,
+				passkeyViewModel = passkeyViewModel,
+				securityManager = securityManager,
+				bitwardenRepository = bitwardenRepository,
+				mappingDegradationGate = mappingDegradationGate,
+				moveAbortedSourcesPreservedText = moveAbortedSourcesPreservedText,
+				moveSourceDeleteFailedText = moveSourceDeleteFailedText,
+				context = context,
+				screenStrings = screenStrings,
+			)
+			}
+
+	}
+
+	// U7/R8：降级确认门对话框宿主（onDismissRequest 与取消按钮都 complete(false)）。
+	MappingDegradationGateHost(mappingDegradationGate)
+
+	if (showCreateCategoryDialog) {
+		val currentSelection = state.toUnifiedCategoryFilterSelection()
+		val initialLocalParentPath = (currentSelection as? UnifiedCategoryFilterSelection.Custom)?.let { filter ->
+			categories.firstOrNull { it.id == filter.categoryId }?.name
+		}
+		val (initialDialogTarget, initialDialogKeePassDbId, initialDialogBitwardenVaultId) = when (val filter = currentSelection) {
+			is UnifiedCategoryFilterSelection.KeePassDatabaseFilter -> Triple(CreateDialogTarget.KeePass, filter.databaseId, null)
+			is UnifiedCategoryFilterSelection.KeePassGroupFilter -> Triple(CreateDialogTarget.KeePass, filter.databaseId, null)
+			is UnifiedCategoryFilterSelection.KeePassDatabaseStarredFilter -> Triple(CreateDialogTarget.KeePass, filter.databaseId, null)
+			is UnifiedCategoryFilterSelection.KeePassDatabaseUncategorizedFilter -> Triple(CreateDialogTarget.KeePass, filter.databaseId, null)
+			is UnifiedCategoryFilterSelection.MdbxDatabaseFilter -> Triple(CreateDialogTarget.Mdbx, filter.databaseId, null)
+			is UnifiedCategoryFilterSelection.MdbxFolderFilter -> Triple(CreateDialogTarget.Mdbx, filter.databaseId, null)
+			is UnifiedCategoryFilterSelection.BitwardenVaultFilter -> Triple(CreateDialogTarget.Bitwarden, null, filter.vaultId)
+			is UnifiedCategoryFilterSelection.BitwardenFolderFilter -> Triple(CreateDialogTarget.Bitwarden, null, filter.vaultId)
+			is UnifiedCategoryFilterSelection.BitwardenVaultStarredFilter -> Triple(CreateDialogTarget.Bitwarden, null, filter.vaultId)
+			is UnifiedCategoryFilterSelection.BitwardenVaultUncategorizedFilter -> Triple(CreateDialogTarget.Bitwarden, null, filter.vaultId)
+			else -> Triple(null, null, null)
+		}
+		CreateCategoryDialog(
+			visible = true,
+			onDismiss = { showCreateCategoryDialog = false },
+			categories = categories,
+			keepassDatabases = keepassDatabases,
+			mdbxDatabases = mdbxDatabases,
+			bitwardenVaults = bitwardenVaults,
+			getKeePassGroups = localKeePassViewModel::getGroups,
+			getMdbxFolders = passwordViewModel::getMdbxFolders,
+			onCreateCategoryWithName = { name -> passwordViewModel.addCategory(name) },
+			onCreateBitwardenFolder = { vaultId, name ->
+				scope.launch {
+					val result = bitwardenRepository.createFolder(vaultId, name)
+					result.exceptionOrNull()?.let { error ->
+						Toast.makeText(
+							context,
+							screenStrings.get(R.string.save_failed_with_error, error.message ?: ""),
+							Toast.LENGTH_SHORT
+						).show()
+					}
+				}
+			},
+			onCreateKeePassGroup = { databaseId, parentPath, name ->
+				localKeePassViewModel.createGroup(
+					databaseId = databaseId,
+					groupName = name,
+					parentPath = parentPath
+				) { result ->
+					result.exceptionOrNull()?.let { error ->
+						Toast.makeText(
+							context,
+							screenStrings.get(R.string.save_failed_with_error, error.message ?: ""),
+							Toast.LENGTH_SHORT
+						).show()
+					}
+				}
+			},
+			initialMdbxParentFolderId = (storageSelection as? UnifiedCategoryFilterSelection.MdbxFolderFilter)?.folderId,
+			onCreateMdbxProject = { databaseId, parentFolderId, name ->
+				scope.launch {
+					passwordViewModel.createMdbxFolder(databaseId, name, parentFolderId ?: "root") { result ->
+						result.exceptionOrNull()?.let { error ->
+							Toast.makeText(
+								context,
+								screenStrings.get(R.string.save_failed_with_error, error.message ?: ""),
+								Toast.LENGTH_SHORT
+							).show()
+						}
+					}
+				}
+			},
+			initialLocalParentPath = initialLocalParentPath,
+			initialTarget = initialDialogTarget,
+			initialKeePassDbId = initialDialogKeePassDbId,
+			initialKeePassParentPath = (currentSelection as? UnifiedCategoryFilterSelection.KeePassGroupFilter)?.groupPath,
+			initialMdbxDbId = selectedMdbxDatabaseId,
+			initialBitwardenVaultId = initialDialogBitwardenVaultId
+		)
+	}
+}
+
+@Composable
+private fun VaultV2BitwardenMaintenanceDialogs(
+	showBitwardenUnlockDialog: Boolean,
+	onDismissBitwardenUnlockDialog: () -> Unit,
+	selectedBitwardenVault: takagi.ru.monica.data.bitwarden.BitwardenVault?,
+	selectedBitwardenVaultId: Long?,
+	showClearBitwardenCacheDialog: Boolean,
+	clearCacheRiskSummary: BitwardenRepository.VaultCacheRiskSummary?,
+	onResetClearCacheDialog: () -> Unit,
+	isBitwardenMaintenanceActionRunning: Boolean,
+	onMaintenanceActionRunningChange: (Boolean) -> Unit,
+	bitwardenRepository: BitwardenRepository,
+	passwordViewModel: PasswordViewModel,
+	scope: kotlinx.coroutines.CoroutineScope,
+	context: android.content.Context,
+	screenStrings: takagi.ru.monica.utils.StringResolver,
+) {
+	if (!takagi.ru.monica.data.FeatureFlags.ENABLE_BITWARDEN) return
+		if (showBitwardenUnlockDialog && selectedBitwardenVault != null) {
+			UnlockVaultDialog(
+				email = selectedBitwardenVault.email,
+				onUnlock = { masterPassword ->
+					onDismissBitwardenUnlockDialog()
+					scope.launch {
+						when (val result = bitwardenRepository.unlock(
+							selectedBitwardenVault.id,
+							masterPassword
+						)) {
+							is BitwardenRepository.UnlockResult.Success -> {
+								Toast.makeText(
+									context,
+									screenStrings.get(R.string.current_database_unlocked),
+									Toast.LENGTH_SHORT
+								).show()
+							}
+
+							is BitwardenRepository.UnlockResult.Error -> {
+								Toast.makeText(
+									context,
+									result.message,
+									Toast.LENGTH_SHORT
+								).show()
+							}
+						}
+					}
+				},
+				onDismiss = { onDismissBitwardenUnlockDialog() }
+			)
+		}
+
+		if (showClearBitwardenCacheDialog && selectedBitwardenVaultId != null && clearCacheRiskSummary != null) {
+			val vaultId = selectedBitwardenVaultId
+			val riskSummary = clearCacheRiskSummary!!
+			val hasRisk = riskSummary.hasRisk
+			val resetDialogState: () -> Unit = onResetClearCacheDialog
+
+			AlertDialog(
+				onDismissRequest = {
+					if (!isBitwardenMaintenanceActionRunning) {
+						resetDialogState()
+					}
+				},
+				title = { Text(stringResource(R.string.bitwarden_clear_cache_confirm_title)) },
+				text = {
+					Text(
+						if (hasRisk) {
+							screenStrings.get(
+								R.string.bitwarden_clear_cache_confirm_message_with_risk,
+								riskSummary.pendingOperationCount,
+								riskSummary.passwordLocalModifiedCount,
+								riskSummary.secureItemLocalModifiedCount,
+								riskSummary.unresolvedConflictCount
+							)
+						} else {
+							screenStrings.get(R.string.bitwarden_clear_cache_confirm_message)
+						}
+					)
+				},
+				confirmButton = {
+					TextButton(
+						enabled = !isBitwardenMaintenanceActionRunning,
+						onClick = {
+							scope.launch {
+								onMaintenanceActionRunningChange(true)
+								runCatching {
+									passwordViewModel.clearBitwardenVaultLocalCache(
+										vaultId = vaultId,
+										mode = if (hasRisk) {
+											BitwardenRepository.CacheClearMode.SAFE_ONLY_SYNCED
+										} else {
+											BitwardenRepository.CacheClearMode.FULL_FORCE
+										}
+									)
+								}.onSuccess { result ->
+									val message = if (hasRisk) {
+										screenStrings.get(
+											R.string.bitwarden_clear_cache_success_safe,
+											result.totalClearedCount,
+											result.protectedCipherCount
+										)
+									} else {
+										screenStrings.get(
+											R.string.bitwarden_clear_cache_success,
+											result.totalClearedCount
+										)
+									}
+									Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+									resetDialogState()
+								}.onFailure { error ->
+									Toast.makeText(
+										context,
+										screenStrings.get(
+											R.string.bitwarden_clear_cache_failed,
+											error.message ?: ""
+										),
+										Toast.LENGTH_SHORT
+									).show()
+								}
+								onMaintenanceActionRunningChange(false)
+							}
+						}
+					) {
+						Text(
+							stringResource(
+								if (hasRisk) R.string.bitwarden_clear_cache_action_safe
+								else R.string.bitwarden_clear_cache_action
+							)
+						)
+					}
+				},
+				dismissButton = {
+					Row {
+						if (hasRisk) {
+							TextButton(
+								enabled = !isBitwardenMaintenanceActionRunning,
+								onClick = {
+									scope.launch {
+										onMaintenanceActionRunningChange(true)
+										runCatching {
+											passwordViewModel.clearBitwardenVaultLocalCache(
+												vaultId = vaultId,
+												mode = BitwardenRepository.CacheClearMode.FULL_FORCE
+											)
+										}.onSuccess { result ->
+											Toast.makeText(
+												context,
+												screenStrings.get(
+													R.string.bitwarden_clear_cache_force_success,
+													result.totalClearedCount
+												),
+												Toast.LENGTH_SHORT
+											).show()
+											resetDialogState()
+										}.onFailure { error ->
+											Toast.makeText(
+												context,
+												screenStrings.get(
+													R.string.bitwarden_clear_cache_failed,
+													error.message ?: ""
+												),
+												Toast.LENGTH_SHORT
+											).show()
+										}
+										onMaintenanceActionRunningChange(false)
+									}
+								}
+							) {
+								Text(stringResource(R.string.bitwarden_clear_cache_action_force))
+							}
+						}
+						TextButton(
+							enabled = !isBitwardenMaintenanceActionRunning,
+							onClick = { resetDialogState() }
+						) {
+							Text(stringResource(R.string.cancel))
+						}
+					}
+				}
+			)
+		}
+}
+
+@Composable
+private fun VaultV2UnifiedBatchMoveSheet(
+	visible: Boolean,
+	onDismiss: () -> Unit,
+	storageSelection: UnifiedCategoryFilterSelection,
+	selectedItems: List<VaultV2Item>,
+	onClearSelectedKeys: () -> Unit,
+	categories: List<Category>,
+	keepassDatabases: List<LocalKeePassDatabase>,
+	mdbxDatabases: List<LocalMdbxDatabase>,
+	bitwardenVaults: List<takagi.ru.monica.data.bitwarden.BitwardenVault>,
+	passwordViewModel: PasswordViewModel,
+	localKeePassViewModel: LocalKeePassViewModel,
+	totpViewModel: TotpViewModel,
+	bankCardViewModel: BankCardViewModel,
+	documentViewModel: DocumentViewModel,
+	billingAddressViewModel: takagi.ru.monica.viewmodel.BillingAddressViewModel,
+	noteViewModel: NoteViewModel,
+	passkeyViewModel: PasskeyViewModel,
+	securityManager: SecurityManager,
+	bitwardenRepository: BitwardenRepository,
+	mappingDegradationGate: takagi.ru.monica.ui.password.MappingDegradationGate,
+	moveAbortedSourcesPreservedText: String,
+	moveSourceDeleteFailedText: String,
+	context: android.content.Context,
+	screenStrings: takagi.ru.monica.utils.StringResolver,
+) {
+			UnifiedMoveToCategoryBottomSheet(
+				visible = visible,
+				onDismiss = onDismiss,
 				initialSource = storageSelection.toUnifiedMoveInitialSource(),
 				categories = categories,
 				keepassDatabases = keepassDatabases,
@@ -4599,10 +4787,10 @@ fun VaultV2Pane(
 				allowMove = true,
 				allowArchiveTarget = false,
 				onTargetSelected = { target, requestedAction ->
-					showVaultMoveSheet = false
+					onDismiss()
 					val movePlan = buildVaultV2BatchMovePlan(selectedItems.toList())
 					if (movePlan.totalCount <= 0) {
-						selectedKeys.clear()
+						onClearSelectedKeys()
 					} else {
 						val targetLabel = buildMoveTargetLabel(
 							context = context,
@@ -4657,26 +4845,37 @@ fun VaultV2Pane(
 							)
 						}
 						onProgressUpdate(0, movePlan.totalCount)
-						selectedKeys.clear()
+						onClearSelectedKeys()
 						passwordViewModel.viewModelScope.launch {
-							runCatching {
-								executeMixedPasswordBatchMove(
-									context = context,
-									action = effectiveAction,
-									target = target,
-									selectedEntries = movePlan.passwordEntries,
-									aggregateSelection = movePlan.aggregateSelection,
-									categories = categories,
-									keepassDatabases = keepassDatabases,
-									localKeePassViewModel = localKeePassViewModel,
-									securityManager = securityManager,
-									viewModel = passwordViewModel,
-									aggregateViewModels = aggregateViewModels,
-									bitwardenRepository = bitwardenRepository,
-									onProgress = onProgressUpdate,
+							val result = try {
+								Result.success(
+									executeMixedPasswordBatchMove(
+										context = context,
+										action = effectiveAction,
+										target = target,
+										selectedEntries = movePlan.passwordEntries,
+										aggregateSelection = movePlan.aggregateSelection,
+										categories = categories,
+										keepassDatabases = keepassDatabases,
+										localKeePassViewModel = localKeePassViewModel,
+										securityManager = securityManager,
+										viewModel = passwordViewModel,
+										aggregateViewModels = aggregateViewModels,
+										bitwardenRepository = bitwardenRepository,
+										onProgress = onProgressUpdate,
+										sourceDeleteGate = mappingDegradationGate.asSourceDeleteGate(),
+										onCopyDegradations = { report ->
+											takagi.ru.monica.ui.showPasswordBatchCopyDegradationToast(context, report)
+										},
+									)
 								)
-							}.onSuccess { result ->
-								if (result.successCount > 0) {
+							} catch (cancelled: CancellationException) {
+								throw cancelled
+							} catch (error: Exception) {
+								Result.failure(error)
+							}
+							result.onSuccess { result ->
+								if (result.successCount > 0 && !result.terminatedEarly) {
 									PasswordBatchTransferProgressTracker.complete(
 										action = effectiveAction,
 										targetLabel = targetLabel,
@@ -4692,121 +4891,68 @@ fun VaultV2Pane(
 									successCount = result.successCount,
 									failedCount = result.failedCount,
 								)
-								if (result.failedCount > 0) {
+								if (result.failedCount > 0 || result.terminatedEarly) {
+									val sourceOutcomeText = takagi.ru.monica.ui.mixedPasswordBatchMoveSourceOutcomeText(context, result)
+									val resultMessage = buildString {
+										append(
+											screenStrings.get(
+												R.string.password_batch_transfer_partial_result,
+												result.successCount,
+												result.failedCount,
+											)
+										)
+										if (!sourceOutcomeText.isNullOrBlank()) {
+											append("\n\n")
+											append(sourceOutcomeText)
+										}
+									}
 									Toast.makeText(
 										context,
-										context.getString(
-											R.string.password_batch_transfer_partial_result,
-											result.successCount,
-											result.failedCount,
-										),
+										resultMessage,
 										Toast.LENGTH_SHORT,
 									).show()
 								}
 							}.onFailure { error ->
 								Log.e("VaultV2BatchMove", "Unified vault move failed", error)
 								PasswordBatchTransferProgressTracker.clear()
-								PasswordBatchTransferNotificationHelper.showCompleted(
-									context = context,
-									notificationId = notificationId,
-									action = effectiveAction,
-									successCount = 0,
-									failedCount = movePlan.totalCount,
-								)
+								// U7/R8/R-C：确认取消/再核验中止走取消呈现；删源失败呈现"源保留"。
+								val abortedSourcesPreserved =
+									error is takagi.ru.monica.ui.password.PasswordMoveAbortedSourcesPreservedException
+								if (abortedSourcesPreserved) {
+									PasswordBatchTransferNotificationHelper.cancel(context, notificationId)
+								} else {
+									PasswordBatchTransferNotificationHelper.showCompleted(
+										context = context,
+										notificationId = notificationId,
+										action = effectiveAction,
+										successCount = 0,
+										failedCount = movePlan.totalCount,
+									)
+								}
 								Toast.makeText(
 									context,
-									context.getString(
-										R.string.webdav_operation_failed,
-										error.message.orEmpty(),
-									),
+									when (error) {
+										is takagi.ru.monica.ui.password.PasswordMoveAbortedSourcesPreservedException ->
+											moveAbortedSourcesPreservedText
+											is takagi.ru.monica.ui.password.PasswordMoveSourceDeleteFailedException ->
+												moveSourceDeleteFailedText
+											is takagi.ru.monica.ui.password.PasswordMoveRollbackIncompleteException ->
+												passwordMoveFailureDetail(context, error)
+											is takagi.ru.monica.ui.password.PasswordMoveSourceStateUnknownException,
+											is takagi.ru.monica.repository.MdbxNativeCommitStateUnknownException ->
+												passwordMoveFailureDetail(context, error)
+											else -> screenStrings.get(
+											R.string.webdav_operation_failed,
+											error.message.orEmpty(),
+										)
+									},
 									Toast.LENGTH_SHORT,
 								).show()
 							}
 						}
 					}
 				}
-			)
-		}
-
-	}
-
-	if (showCreateCategoryDialog) {
-		val currentSelection = state.toUnifiedCategoryFilterSelection()
-		val initialLocalParentPath = (currentSelection as? UnifiedCategoryFilterSelection.Custom)?.let { filter ->
-			categories.firstOrNull { it.id == filter.categoryId }?.name
-		}
-		val (initialDialogTarget, initialDialogKeePassDbId, initialDialogBitwardenVaultId) = when (val filter = currentSelection) {
-			is UnifiedCategoryFilterSelection.KeePassDatabaseFilter -> Triple(CreateDialogTarget.KeePass, filter.databaseId, null)
-			is UnifiedCategoryFilterSelection.KeePassGroupFilter -> Triple(CreateDialogTarget.KeePass, filter.databaseId, null)
-			is UnifiedCategoryFilterSelection.KeePassDatabaseStarredFilter -> Triple(CreateDialogTarget.KeePass, filter.databaseId, null)
-			is UnifiedCategoryFilterSelection.KeePassDatabaseUncategorizedFilter -> Triple(CreateDialogTarget.KeePass, filter.databaseId, null)
-			is UnifiedCategoryFilterSelection.MdbxDatabaseFilter -> Triple(CreateDialogTarget.Mdbx, filter.databaseId, null)
-			is UnifiedCategoryFilterSelection.MdbxFolderFilter -> Triple(CreateDialogTarget.Mdbx, filter.databaseId, null)
-			is UnifiedCategoryFilterSelection.BitwardenVaultFilter -> Triple(CreateDialogTarget.Bitwarden, null, filter.vaultId)
-			is UnifiedCategoryFilterSelection.BitwardenFolderFilter -> Triple(CreateDialogTarget.Bitwarden, null, filter.vaultId)
-			is UnifiedCategoryFilterSelection.BitwardenVaultStarredFilter -> Triple(CreateDialogTarget.Bitwarden, null, filter.vaultId)
-			is UnifiedCategoryFilterSelection.BitwardenVaultUncategorizedFilter -> Triple(CreateDialogTarget.Bitwarden, null, filter.vaultId)
-			else -> Triple(null, null, null)
-		}
-		CreateCategoryDialog(
-			visible = true,
-			onDismiss = { showCreateCategoryDialog = false },
-			categories = categories,
-			keepassDatabases = keepassDatabases,
-			mdbxDatabases = mdbxDatabases,
-			bitwardenVaults = bitwardenVaults,
-			getKeePassGroups = localKeePassViewModel::getGroups,
-			getMdbxFolders = passwordViewModel::getMdbxFolders,
-			onCreateCategoryWithName = { name -> passwordViewModel.addCategory(name) },
-			onCreateBitwardenFolder = { vaultId, name ->
-				scope.launch {
-					val result = bitwardenRepository.createFolder(vaultId, name)
-					result.exceptionOrNull()?.let { error ->
-						Toast.makeText(
-							context,
-							context.getString(R.string.save_failed_with_error, error.message ?: ""),
-							Toast.LENGTH_SHORT
-						).show()
-					}
-				}
-			},
-			onCreateKeePassGroup = { databaseId, parentPath, name ->
-				localKeePassViewModel.createGroup(
-					databaseId = databaseId,
-					groupName = name,
-					parentPath = parentPath
-				) { result ->
-					result.exceptionOrNull()?.let { error ->
-						Toast.makeText(
-							context,
-							context.getString(R.string.save_failed_with_error, error.message ?: ""),
-							Toast.LENGTH_SHORT
-						).show()
-					}
-				}
-			},
-			initialMdbxParentFolderId = (storageSelection as? UnifiedCategoryFilterSelection.MdbxFolderFilter)?.folderId,
-			onCreateMdbxProject = { databaseId, parentFolderId, name ->
-				scope.launch {
-					passwordViewModel.createMdbxFolder(databaseId, name, parentFolderId ?: "root") { result ->
-						result.exceptionOrNull()?.let { error ->
-							Toast.makeText(
-								context,
-								context.getString(R.string.save_failed_with_error, error.message ?: ""),
-								Toast.LENGTH_SHORT
-							).show()
-						}
-					}
-				}
-			},
-			initialLocalParentPath = initialLocalParentPath,
-			initialTarget = initialDialogTarget,
-			initialKeePassDbId = initialDialogKeePassDbId,
-			initialKeePassParentPath = (currentSelection as? UnifiedCategoryFilterSelection.KeePassGroupFilter)?.groupPath,
-			initialMdbxDbId = selectedMdbxDatabaseId,
-			initialBitwardenVaultId = initialDialogBitwardenVaultId
-		)
-	}
+				)
 }
 
 @Composable

@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.AlternateEmail
@@ -25,8 +21,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import takagi.ru.monica.R
+import takagi.ru.monica.ui.haptic.hapticClick
 import takagi.ru.monica.ui.icons.MonicaIcons
 
 internal val LocalCompactCredentialFields = staticCompositionLocalOf { false }
@@ -64,47 +62,112 @@ internal fun DetailField(
     leadingIcon: ImageVector? = null,
     showDescription: String = stringResource(R.string.show),
     hideDescription: String = stringResource(R.string.hide),
+    stateKey: Any = label,
 ) {
     val menu = rememberPasswordFieldActionMenuState()
-    BoxWithConstraints(Modifier.fillMaxWidth().animateMonicaContentSize()) {
+    val revealMotion = if (protected) {
+        rememberSecretRevealMotion(expanded = visible, stateKey = stateKey)
+    } else {
+        null
+    }
+    val containerModifier = if (protected) {
+        Modifier.fillMaxWidth()
+    } else {
+        Modifier.fillMaxWidth().animateMonicaContentSize()
+    }
+    BoxWithConstraints(containerModifier) {
         if (LocalCompactCredentialFields.current) {
-            val interactions = remember { MutableInteractionSource() }
-            var press by remember { mutableStateOf<Offset?>(null) }
-            LaunchedEffect(interactions) {
-                interactions.interactions.collect { interaction ->
-                    when (interaction) {
-                        is PressInteraction.Press -> press = interaction.pressPosition
-                        is PressInteraction.Cancel -> press = null
+            PasswordFieldActionMenuHost(
+                state = menu,
+                label = label,
+                value = value,
+                displayValue = displayValue,
+                context = context,
+                includeVisibilityToggle = protected,
+                isVisible = visible,
+                onToggleVisibility = onToggleVisibility,
+                onCreateSend = onCreateSend,
+                onCopy = onCopy,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .touchFieldMenuTrigger(
+                        label = label,
+                        onOpen = { anchor -> menu.openAt(anchor) },
+                    )
+                    .testTag("compact_credential_field"),
+                verticalAlignment = if (protected) Alignment.Top else Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = if (protected) Icons.Default.Key else Icons.Default.AlternateEmail,
+                    contentDescription = null,
+                    modifier = if (protected) {
+                        Modifier.padding(top = 12.dp).size(24.dp)
+                    } else {
+                        Modifier.size(24.dp)
+                    },
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(
+                    modifier = Modifier.weight(1f).padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (protected && revealMotion != null) {
+                        ExpandableSecretSlot(
+                            revealed = visible,
+                            motion = revealMotion,
+                            stateKey = stateKey,
+                            collapsedContent = {
+                                SingleLineSecretMaskText(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                                )
+                            },
+                            expandedContent = {
+                                Text(
+                                    text = displayValue,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontWeight = FontWeight.Medium,
+                                        fontFamily = FontFamily.Monospace,
+                                        textDirection = TextDirection.Ltr,
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            },
+                        )
+                    } else {
+                        Text(
+                            text = displayValue,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = Int.MAX_VALUE,
+                        )
                     }
                 }
-            }
-            PasswordFieldActionMenuHost(menu, label, value, displayValue, context,
-                includeVisibilityToggle = protected, isVisible = visible,
-                onToggleVisibility = onToggleVisibility, onCreateSend = onCreateSend, onCopy = onCopy)
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                .clickable(interactionSource = interactions, indication = LocalIndication.current) {
-                    menu.openAt(press); press = null
-                }.testTag("compact_credential_field"), verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (protected) Icons.Default.Key else Icons.Default.AlternateEmail, null,
-                    Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        text = displayValue,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = if (protected) FontFamily.Monospace else null,
-                        maxLines = if (protected && !visible) 1 else Int.MAX_VALUE,
-                        modifier = if (protected) Modifier.testTag("kdx06a_active_password_value") else Modifier,
+                if (protected && onToggleVisibility != null) {
+                    IconButton(onClick = hapticClick(onToggleVisibility)) {
+                        Icon(
+                            imageVector = if (visible) MonicaIcons.Security.visibilityOff else MonicaIcons.Security.visibility,
+                            contentDescription = if (visible) hideDescription else showDescription,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+                IconButton(onClick = hapticClick(onCopy)) {
+                    Icon(
+                        imageVector = MonicaIcons.Action.copy,
+                        contentDescription = stringResource(R.string.copy),
+                        modifier = Modifier.size(20.dp),
                     )
-                }
-                if (protected && onToggleVisibility != null) IconButton(onClick = onToggleVisibility) {
-                    Icon(if (visible) MonicaIcons.Security.visibilityOff else MonicaIcons.Security.visibility,
-                        if (visible) hideDescription else showDescription, Modifier.size(20.dp))
-                }
-                IconButton(onClick = onCopy) {
-                    Icon(MonicaIcons.Action.copy, stringResource(R.string.copy), Modifier.size(20.dp))
                 }
             }
             return@BoxWithConstraints
@@ -113,7 +176,7 @@ internal fun DetailField(
         val actions: @Composable () -> Unit = {
             FlowRow(horizontalArrangement = Arrangement.End) {
                 if (protected && onToggleVisibility != null) {
-                    IconButton(onClick = onToggleVisibility, modifier = Modifier.size(48.dp)) {
+                    IconButton(onClick = hapticClick(onToggleVisibility), modifier = Modifier.size(48.dp)) {
                         Icon(
                             if (visible) MonicaIcons.Security.visibilityOff else MonicaIcons.Security.visibility,
                             if (visible) hideDescription else showDescription,
@@ -121,7 +184,7 @@ internal fun DetailField(
                         )
                     }
                 }
-                IconButton(onClick = onCopy, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = hapticClick(onCopy), modifier = Modifier.size(48.dp)) {
                     Icon(MonicaIcons.Action.copy, stringResource(R.string.copy),
                         Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -147,18 +210,51 @@ internal fun DetailField(
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!separateActions) actions()
             }
-            Text(
-                text = displayValue,
-                modifier = Modifier.fillMaxWidth()
-                    .then(if (protected) Modifier.testTag("kdx06a_active_password_value") else Modifier)
-                    .clip(RoundedCornerShape(4.dp))
-                    .clickable { menu.open() }.padding(vertical = 6.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                fontFamily = if (protected && !visible) FontFamily.Monospace else null,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = if (protected && !visible) 1 else Int.MAX_VALUE,
-            )
+            val valueTriggerModifier = Modifier
+                .fillMaxWidth()
+                .then(if (protected) Modifier.testTag("kdx06a_active_password_value") else Modifier)
+                .clip(RoundedCornerShape(4.dp))
+                .touchFieldMenuTrigger(
+                    label = label,
+                    onOpen = { anchor -> menu.openAt(anchor) },
+                )
+                .padding(vertical = 6.dp)
+            if (protected && revealMotion != null) {
+                Box(modifier = valueTriggerModifier) {
+                    ExpandableSecretSlot(
+                        revealed = visible,
+                        motion = revealMotion,
+                        stateKey = stateKey,
+                        collapsedContent = {
+                            SingleLineSecretMaskText(
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                            )
+                        },
+                        expandedContent = {
+                            Text(
+                                text = displayValue,
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontWeight = FontWeight.Medium,
+                                    fontFamily = FontFamily.Monospace,
+                                    textDirection = TextDirection.Ltr,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                    )
+                }
+            } else {
+                Text(
+                    text = displayValue,
+                    modifier = valueTriggerModifier,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = Int.MAX_VALUE,
+                )
+            }
             if (separateActions) Box(Modifier.align(Alignment.End)) { actions() }
         }
     }

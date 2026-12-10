@@ -101,8 +101,9 @@ class VaultV2BatchMovePlanTest {
     fun `vault move reuses the unified batch executor and publishes breadcrumb progress`() {
         val source = source("ui/vaultv2/VaultV2Pane.kt")
         val moveHandler = source
-            .substringAfter("onTargetSelected = { target, _ ->")
-            .substringBefore("if (showCreateCategoryDialog)")
+            .substringAfter("private fun VaultV2UnifiedBatchMoveSheet(")
+            .substringAfter("onTargetSelected = { target, requestedAction ->")
+            .substringBefore("internal fun VaultV2List(")
 
         assertTrue(moveHandler.contains("buildVaultV2BatchMovePlan(selectedItems.toList())"))
         assertTrue(moveHandler.contains("executeMixedPasswordBatchMove("))

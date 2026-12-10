@@ -4,13 +4,14 @@ import java.io.StringReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import android.app.Application
+import android.util.Xml
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.xmlpull.v1.XmlPullParserFactory
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [33], application = Application::class)
 class InstalledIconPackParserTest {
     @Test
     fun readsDrawableCatalogAndIgnoresCategoriesAndDuplicates() {
@@ -50,7 +51,7 @@ class InstalledIconPackParserTest {
     }
 
     private fun parse(xml: String): Set<String> {
-        val parser = XmlPullParserFactory.newInstance().newPullParser()
+        val parser = Xml.newPullParser()
         parser.setInput(StringReader(xml))
         return readIconPackDrawableNames(parser)
     }

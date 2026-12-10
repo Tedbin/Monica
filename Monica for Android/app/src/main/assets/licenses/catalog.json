@@ -194,6 +194,19 @@
     ]
   },
   {
+    "id": "com.materialkolor:material-color-utilities",
+    "name": "MaterialKolor – Material Color Utilities",
+    "version": "5.0.1",
+    "author": "Jordon de Hoog and Google LLC",
+    "description": "Material HCT color arithmetic for authored and customized palettes.",
+    "url": "https://github.com/jordond/MaterialKolor/tree/5.0.1/material-color-utilities",
+    "license": "MIT, Apache-2.0",
+    "texts": [
+      "licenses/third-party/materialkolor.txt",
+      "licenses/ImageToolbox-Apache-2.0.txt"
+    ]
+  },
+  {
     "id": "com.microsoft.identity.client:msal",
     "name": "Microsoft Authentication Library",
     "version": "8.3.2",
@@ -416,6 +429,18 @@
     "author": "Ralf Kistner",
     "description": "Barcode scanner library for Android, based on the ZXing decoder",
     "url": "https://github.com/journeyapps/zxing-android-embedded",
+    "license": "Apache-2.0",
+    "texts": [
+      "licenses/ImageToolbox-Apache-2.0.txt"
+    ]
+  },
+  {
+    "id": "com.google.crypto.tink:tink-android",
+    "name": "Tink",
+    "version": "1.8.0",
+    "author": "Google",
+    "description": "Cryptographic library; XChaCha20-Poly1305 for Bitwarden Type 7 records.",
+    "url": "https://github.com/tink-crypto/tink",
     "license": "Apache-2.0",
     "texts": [
       "licenses/ImageToolbox-Apache-2.0.txt"

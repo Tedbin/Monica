@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import takagi.ru.monica.ui.glass.GlassTints
 import takagi.ru.monica.ui.glass.liquidGlassSurface
+import takagi.ru.monica.ui.haptic.hapticClick
 import takagi.ru.monica.ui.theme.LocalPowerSavePolicy
 
 data class ActionStripItem(
@@ -58,7 +59,7 @@ fun ActionStrip(
         ) {
             actions.forEach { action ->
                 IconButton(
-                    onClick = action.onClick,
+                    onClick = hapticClick(action.onClick),
                     enabled = action.enabled,
                     modifier = if (action.testTag != null) Modifier.testTag(action.testTag) else Modifier,
                 ) {

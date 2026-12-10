@@ -128,6 +128,7 @@ import takagi.ru.monica.data.model.isEmpty
 import takagi.ru.monica.ui.components.LocalExpansionAnimationsEnabled
 import takagi.ru.monica.ui.components.MonicaExpressiveFilterChip
 import takagi.ru.monica.ui.components.OutlinedTextField
+import takagi.ru.monica.ui.haptic.hapticClick
 
 private data class TemplateTypeStyle(
     val icon: ImageVector,
@@ -146,6 +147,7 @@ fun CommonAccountTemplatesScreen(
     onNavigateBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val scope = rememberCoroutineScope { Dispatchers.Main.immediate }
     val preferences = remember { CommonAccountPreferences(context) }
     val templates by preferences.templatesFlow.collectAsState(initial = emptyList())
@@ -223,14 +225,14 @@ fun CommonAccountTemplatesScreen(
                 if (resolvedAddress == null || resolvedAddress.isEmpty()) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.common_account_billing_location_failed),
+                        screenStrings.get(R.string.common_account_billing_location_failed),
                         Toast.LENGTH_SHORT,
                     ).show()
                 } else {
                     consumer(resolvedAddress)
                     Toast.makeText(
                         context,
-                        context.getString(R.string.common_account_billing_location_filled),
+                        screenStrings.get(R.string.common_account_billing_location_filled),
                         Toast.LENGTH_SHORT,
                     ).show()
                 }
@@ -250,7 +252,7 @@ fun CommonAccountTemplatesScreen(
             pendingLocationAddressConsumer = null
             Toast.makeText(
                 context,
-                context.getString(R.string.common_account_billing_location_permission_denied),
+                screenStrings.get(R.string.common_account_billing_location_permission_denied),
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -315,7 +317,7 @@ fun CommonAccountTemplatesScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { openCreateEditor() },
+                onClick = hapticClick { openCreateEditor() },
                 shape = RoundedCornerShape(20.dp),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -357,7 +359,7 @@ fun CommonAccountTemplatesScreen(
                             preferences.setBillingAddress(BillingAddress())
                             Toast.makeText(
                                 context,
-                                context.getString(R.string.billing_address_removed),
+                                screenStrings.get(R.string.billing_address_removed),
                                 Toast.LENGTH_SHORT,
                             ).show()
                         }
@@ -470,9 +472,9 @@ fun CommonAccountTemplatesScreen(
                     Toast.makeText(
                         context,
                         if (address.isEmpty()) {
-                            context.getString(R.string.billing_address_removed)
+                            screenStrings.get(R.string.billing_address_removed)
                         } else {
-                            context.getString(R.string.billing_address_saved)
+                            screenStrings.get(R.string.billing_address_saved)
                         },
                         Toast.LENGTH_SHORT,
                     ).show()

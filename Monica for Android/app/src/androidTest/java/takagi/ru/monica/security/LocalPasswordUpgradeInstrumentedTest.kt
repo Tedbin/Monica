@@ -214,8 +214,8 @@ class LocalPasswordUpgradeInstrumentedTest {
     }
 
     @Test fun unknownStoredProfileCannotFallBackToLegacyOrWriteReplacement() {
-        Fixture().use { f ->
-            assertTrue(f.originalPlain.edit().putString(PasswordKdf.METADATA_KEY, "1|argon2id|2147483647|3|1").commit())
+        for (metadata in listOf("1|argon2id|65536|3|1", "1|argon2id|2147483647|3|1", "future")) Fixture().use { f ->
+            assertTrue(f.originalPlain.edit().putString(PasswordKdf.METADATA_KEY, metadata).commit())
             val manager = f.manager()
             val before = f.bytesSnapshot()
             assertFalse(manager.unlockVaultWithPassword(f.password))
@@ -226,8 +226,8 @@ class LocalPasswordUpgradeInstrumentedTest {
         }
     }
 
-    @Test fun historicalProfilesMigrateTo600kAndResetRetainsMdkButRevokesOldPassword() {
-        for (profile in listOf(PasswordKdf.LEGACY, PasswordKdf.ARGON2ID)) Fixture(profile).use { f ->
+    @Test fun legacy100kMigratesTo600kAndResetRetainsMdkButRevokesOldPassword() {
+        Fixture(PasswordKdf.LEGACY).use { f ->
             val cipherBefore = f.record.readBytes()
             var manager = f.manager()
             assertTrue(manager.unlockVaultWithPassword(f.password))
@@ -255,8 +255,8 @@ class LocalPasswordUpgradeInstrumentedTest {
         }
     }
 
-    @Test fun argonWrongPasswordCancellationAndLockKeepOriginalBytes() {
-        for (mode in listOf("wrong", "cancel", "lock")) Fixture(PasswordKdf.ARGON2ID).use { f ->
+    @Test fun pbkdfWrongPasswordCancellationAndLockKeepOriginalBytes() {
+        for (mode in listOf("wrong", "cancel", "lock")) Fixture(PasswordKdf.LEGACY).use { f ->
             val manager = f.manager()
             val before = f.bytesSnapshot()
             val attempt = SecurityManager.PasswordVerificationAttempt()
@@ -274,11 +274,11 @@ class LocalPasswordUpgradeInstrumentedTest {
         }
     }
 
-    @Test fun argonPasswordResetAndAuthorizedResetAlwaysWrite600k() {
-        for (authorized in listOf(false, true)) Fixture(PasswordKdf.ARGON2ID).use { f ->
+    @Test fun legacyPasswordResetAndAuthorizedResetAlwaysWrite600k() {
+        for (authorized in listOf(false, true)) Fixture(PasswordKdf.LEGACY).use { f ->
             val manager = f.manager()
             if (authorized) {
-                // Independent old Argon credentials and COMPAT material do not authorize reset.
+                // Independent legacy PBKDF2 credentials and COMPAT material do not authorize reset.
                 val seedWrapper = SecurityManager::class.java.getDeclaredMethod(
                     "persistCompatKeystoreWrappedMdk", ByteArray::class.java, Boolean::class.javaPrimitiveType,
                 ).apply { isAccessible = true }
@@ -287,7 +287,7 @@ class LocalPasswordUpgradeInstrumentedTest {
                 assertTrue(manager.restoreSecurityQuestionsFromBackup(SecurityQuestionsBackupSnapshot(
                     1, null, legacyAnswer("first answer"), 2, null, legacyAnswer("second answer"),
                 )))
-                assertEquals(PasswordKdf.ARGON2ID, PasswordKdf.fromValues(f.originalPlain.all))
+                assertEquals(PasswordKdf.LEGACY, PasswordKdf.fromValues(f.originalPlain.all))
                 assertFalse(manager.setMasterPassword("Replacement synthetic password"))
                 val challenge = checkNotNull(manager.beginRecoveryWithAnswers("first answer", "second answer") {})
                 val permit = checkNotNull(manager.completeRecoveryDeviceCredential(challenge))
@@ -363,7 +363,7 @@ class LocalPasswordUpgradeInstrumentedTest {
         }
     }
 
-    @Test fun stagedPasswordAttemptsCannotCommitAcrossAlgorithmOrPasswordReplacement() {
+    @Test fun stagedPasswordAttemptsCannotCommitAcrossCredentialOrPasswordReplacement() {
         Fixture().use { f ->
             val manager = f.manager()
             assertTrue(manager.unlockVaultWithPassword(f.password))
@@ -394,6 +394,7 @@ class LocalPasswordUpgradeInstrumentedTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val vectors = JSONObject(instrumentation.context.assets.open("local-password-kdf-vectors.json")
             .bufferedReader().use { it.readText() }).getJSONArray("vectors")
+        assertEquals(22, vectors.length())
         val results = JSONArray()
         for (index in 0 until vectors.length()) {
             val v = vectors.getJSONObject(index)
@@ -406,9 +407,7 @@ class LocalPasswordUpgradeInstrumentedTest {
             val actual = PasswordKdf.derive(password, salt, profile)
             val helperMs = SystemClock.elapsedRealtime() - start
             val nativeStart = SystemClock.elapsedRealtime()
-            val native = if (profile.algorithm == LocalPasswordAlgorithm.ARGON2ID)
-                RustBitwardenKdfCore.deriveArgon2id(password.toByteArray(Charsets.UTF_8), salt, 3, 65_536, 1)
-            else RustBitwardenKdfCore.derivePbkdf2Sha256(password.toByteArray(Charsets.UTF_8), salt, profile.iterations)
+            val native = RustBitwardenKdfCore.derivePbkdf2Sha256(password.toByteArray(Charsets.UTF_8), salt, profile.iterations)
             val nativeMs = SystemClock.elapsedRealtime() - nativeStart
             try {
                 assertArrayEquals(v.getString("id"), expected, actual)
@@ -417,7 +416,7 @@ class LocalPasswordUpgradeInstrumentedTest {
                 results.put(JSONObject().put("id", v.getString("id")).put("helperMs", helperMs).put("nativeMs", nativeMs))
             } finally { actual.fill(0); native?.fill(0) }
         }
-        // Fixed 30 cases and fixed reviewed costs; timings are observations, not performance promises.
+        // Fixed reviewed PBKDF2 costs; timings are observations, not performance promises.
         val folder = File(instrumentation.targetContext.filesDir, "local-password-kdf-327").apply { mkdirs() }
         File(folder, "vector-timings.json").writeText(JSONObject().put("passed", results.length()).put("results", results).toString(2))
     }

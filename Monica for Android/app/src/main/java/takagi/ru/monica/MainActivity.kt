@@ -35,13 +35,10 @@ import takagi.ru.monica.ui.navigation.parallaxEnterFromLeft
 import takagi.ru.monica.ui.navigation.slideOutToRight
 import takagi.ru.monica.ui.navigation.easyNotesScreenEnter
 import takagi.ru.monica.ui.navigation.easyNotesScreenExit
+import takagi.ru.monica.ui.screens.passwordDetailWasSaved
 import androidx.compose.animation.AnimatedContentScope
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -163,6 +160,7 @@ import takagi.ru.monica.ui.screens.MdbxOneDriveOpenScreen
 import takagi.ru.monica.ui.screens.MdbxWebDavCreateScreen
 import takagi.ru.monica.ui.screens.MdbxWebDavOpenScreen
 import takagi.ru.monica.ui.screens.KeePassKdbxViewModel
+import takagi.ru.monica.ui.screens.rememberScreenStrings
 import takagi.ru.monica.ui.theme.MonicaTheme
 import takagi.ru.monica.ui.scale.ProvideMonicaInterfaceScale
 import takagi.ru.monica.steam.ui.SteamQrScannerScreen
@@ -1471,6 +1469,8 @@ fun MonicaContent(
     // "Placement happened before lookahead" crashes on affected devices/builds.
     @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
     androidx.compose.runtime.CompositionLocalProvider(
+        takagi.ru.monica.ui.screens.LocalPasswordEditorOpenings provides takagi.ru.monica.ui.screens.rememberPasswordEditorOpenings(),
+        takagi.ru.monica.attachments.ui.LocalRecentAttachmentThumbnails provides takagi.ru.monica.attachments.ui.rememberRecentAttachmentThumbnails(),
         takagi.ru.monica.ui.screens.LocalSettingsSearchNavigation provides settingsSearchNavigation,
         takagi.ru.monica.update.LocalAppUpdateController provides appUpdateController,
         takagi.ru.monica.ui.password.LocalNearbySyncMenu provides
@@ -1824,6 +1824,7 @@ fun MonicaContent(
                 onNavigateToPermissionManagement = {
                     navController.navigate(Screen.PermissionManagement.route)
                 },
+                onNavigateToSupportAuthor = { navController.navigate(Screen.SupportAuthor.route) },
                 onNavigateToMonicaPlus = {
                     android.util.Log.d("MainActivity", "Navigating to Monica Plus"); navController.navigate(Screen.MonicaPlus.route)
                 },
@@ -1949,6 +1950,7 @@ fun MonicaContent(
                         }
                     },
                     onSaveCompleted = { savedPasswordId ->
+                        navController.passwordDetailWasSaved()
                         replacementPasswordDetailId = savedPasswordId
                     },
                     onNavigateBack = navigateBackFromAddEditPassword
@@ -2760,17 +2762,6 @@ fun MonicaContent(
             val scope = rememberCoroutineScope()
 
             if (passwordId > 0) {
-                // Routing and display share one authorized read. Never prepare an editor just to inspect type.
-                // Keep this only in the live composition, never in saved state or a cross-navigation payload cache.
-                var initialDetailSnapshot by remember(passwordId) {
-                    mutableStateOf<takagi.ru.monica.repository.PasswordDetailSnapshot?>(null)
-                }
-                var redirectChecked by remember(passwordId) {
-                    androidx.compose.runtime.mutableStateOf(false)
-                }
-                var redirectedToSpecialized by remember(passwordId) {
-                    androidx.compose.runtime.mutableStateOf(false)
-                }
                 val navigateBackFromPasswordDetail = {
                     val popped = navController.popBackStack()
                     if (!popped) {
@@ -2780,53 +2771,25 @@ fun MonicaContent(
                         }
                     }
                 }
-                androidx.compose.runtime.LaunchedEffect(passwordId) {
-                    val snapshot = try {
-                        withContext(Dispatchers.IO) {
-                            requireNotNull(viewModel.readPasswordDetail(passwordId)).also { it.requireCurrent() }
-                        }.also { it.requireCurrent() }
-                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                        throw cancelled
-                    } catch (error: Exception) {
-                        android.util.Log.w("PasswordDetailRoute", "Detail unavailable: ${error::class.simpleName}")
+                takagi.ru.monica.ui.screens.PasswordDetailDestination(viewModel, passwordId,
+                    onUnavailable = {
                         android.widget.Toast.makeText(context, R.string.legacy_ui_view_load_failed, android.widget.Toast.LENGTH_SHORT).show()
                         navigateBackFromPasswordDetail()
-                        return@LaunchedEffect
+                    },
+                    redirect = { entry ->
+                        val target = when {
+                            entry.isWifiEntry() -> Screen.WifiDetail.createRoute(passwordId)
+                            entry.isSshKeyEntry() -> Screen.SshKeyDetail.createRoute(passwordId)
+                            entry.isBarcodeEntry() -> Screen.BarcodeDetail.createRoute(passwordId)
+                            else -> null
+                        }
+                        if (target != null) navController.navigate(target) {
+                            popUpTo(Screen.PasswordDetail.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                        target != null
                     }
-                    initialDetailSnapshot = snapshot
-                    val entry = snapshot.entry
-                    when {
-                        entry?.isWifiEntry() == true -> {
-                            redirectedToSpecialized = true
-                            navController.navigate(Screen.WifiDetail.createRoute(passwordId)) {
-                                popUpTo(Screen.PasswordDetail.route) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
-                        entry?.isSshKeyEntry() == true -> {
-                            redirectedToSpecialized = true
-                            navController.navigate(Screen.SshKeyDetail.createRoute(passwordId)) {
-                                popUpTo(Screen.PasswordDetail.route) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
-                        entry?.isBarcodeEntry() == true -> {
-                            redirectedToSpecialized = true
-                            navController.navigate(Screen.BarcodeDetail.createRoute(passwordId)) {
-                                popUpTo(Screen.PasswordDetail.route) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
-                    }
-                    redirectChecked = true
-                }
-                AnimatedVisibility(
-                    visible = redirectChecked && !redirectedToSpecialized,
-                    enter = slideInHorizontally(
-                        animationSpec = tween(durationMillis = 260),
-                        initialOffsetX = { fullWidth -> fullWidth / 8 }
-                    ) + fadeIn(animationSpec = tween(durationMillis = 220))
-                ) {
+                ) { initialDetailSnapshot ->
                     androidx.compose.runtime.CompositionLocalProvider(
                         takagi.ru.monica.ui.LocalAnimatedVisibilityScope provides this
                     ) {
@@ -2936,12 +2899,12 @@ fun MonicaContent(
         // 快速扫码添加验证器：单条直接保存，迁移二维码先预览再批量保存
         composable(Screen.QuickTotpScan.route) {
             val context = LocalContext.current
+            val screenStrings = rememberScreenStrings()
             val keepassDatabases by localKeePassViewModel.allDatabases.collectAsState(initial = localKeePassViewModel.allDatabases.value)
             val settingsManager = remember { SettingsManager(context) }
             val rememberedStorageTarget by settingsManager
                 .rememberedStorageTargetFlow(SettingsManager.StorageTargetScope.TOTP)
                 .collectAsState(initial = null as RememberedStorageTarget?)
-
             var pendingMigrationItems by remember {
                 mutableStateOf<List<takagi.ru.monica.util.TotpParseResult>?>(null)
             }
@@ -3008,7 +2971,7 @@ fun MonicaContent(
                                 if (existingItem != null) {
                                     Toast.makeText(
                                         context,
-                                        context.getString(R.string.qr_authenticator_duplicate, existingItem.title),
+                                        screenStrings.get(R.string.qr_authenticator_duplicate, existingItem.title),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                     navController.popBackStack()
@@ -3250,7 +3213,7 @@ fun MonicaContent(
                                 isMigrationSaving = false
                                 Toast.makeText(
                                     context,
-                                    context.getString(
+                                    screenStrings.get(
                                         R.string.qr_authenticator_migration_result,
                                         result.importedCount,
                                         result.duplicateCount,
@@ -3551,6 +3514,7 @@ fun MonicaContent(
                 onNavigateToPermissionManagement = {
                     navController.navigate(Screen.PermissionManagement.route)
                 },
+                onNavigateToSupportAuthor = { navController.navigate(Screen.SupportAuthor.route) },
                 onNavigateToMonicaPlus = {
                     android.util.Log.d("MainActivity", "Navigating to Monica Plus"); navController.navigate(Screen.MonicaPlus.route)
                 },

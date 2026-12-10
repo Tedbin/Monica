@@ -70,6 +70,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import takagi.ru.monica.R
 import takagi.ru.monica.ui.screens.key
+import takagi.ru.monica.ui.screens.rememberScreenStrings
 import takagi.ru.monica.ui.screens.toTrashScopeFilter
 import takagi.ru.monica.ui.cardwallet.WalletStackOverlayHost
 import takagi.ru.monica.data.BottomNavContentTab
@@ -618,6 +619,7 @@ fun SimpleMainScreen(
     onNavigateToDeveloperSettings: () -> Unit = {},
     onNavigateToPermissionManagement: () -> Unit = {},
     onNavigateToOpenSourceLicenses: () -> Unit = {},
+    onNavigateToSupportAuthor: () -> Unit = {},
     onNavigateToMonicaPlus: () -> Unit = {},
     onNavigateToExtensions: () -> Unit = {},
     onNavigateToCommonAccountTemplates: () -> Unit = {},
@@ -640,6 +642,7 @@ fun SimpleMainScreen(
     val trashSelectionMode = remember { mutableStateOf(false) }
     val onTrashSelectionModeChange: (Boolean) -> Unit = { trashSelectionMode.value = it }
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val scope = rememberCoroutineScope()
     val bitwardenRepository = remember { takagi.ru.monica.bitwarden.repository.BitwardenRepository.getInstance(context) }
     val appSettings by settingsViewModel.settings.collectAsState()
@@ -671,7 +674,7 @@ fun SimpleMainScreen(
             backPressedOnce = true
             Toast.makeText(
                 context,
-                context.getString(R.string.press_back_again_to_exit),
+                screenStrings.get(R.string.press_back_again_to_exit),
                 Toast.LENGTH_SHORT
             ).show()
 
@@ -1623,7 +1626,7 @@ fun SimpleMainScreen(
                             if (queueResult.isFailure) {
                                 Toast.makeText(
                                     context,
-                                    context.getString(R.string.bitwarden_message_delete_queue_failed),
+                                    screenStrings.get(R.string.bitwarden_message_delete_queue_failed),
                                     Toast.LENGTH_SHORT
                                 ).show()
                                 return@launch
@@ -2703,6 +2706,7 @@ fun SimpleMainScreen(
                         onNavigateToDeveloperSettings = onNavigateToDeveloperSettings,
                         onNavigateToPermissionManagement = onNavigateToPermissionManagement,
                         onNavigateToOpenSourceLicenses = onNavigateToOpenSourceLicenses,
+                        onNavigateToSupportAuthor = onNavigateToSupportAuthor,
                         onNavigateToMonicaPlus = onNavigateToMonicaPlus,
                         onNavigateToExtensions = onNavigateToExtensions,
                         onNavigateToPageCustomization = onNavigateToPageCustomization,

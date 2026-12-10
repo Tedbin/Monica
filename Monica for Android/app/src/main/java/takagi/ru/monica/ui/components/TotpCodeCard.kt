@@ -45,8 +45,10 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import takagi.ru.monica.ui.haptic.rememberHapticFeedback
 import takagi.ru.monica.R
 import takagi.ru.monica.data.AppSettings
 import takagi.ru.monica.data.ProgressBarStyle
@@ -63,6 +65,7 @@ import takagi.ru.monica.ui.icons.UnmatchedIconFallback
 import takagi.ru.monica.ui.icons.shouldShowFallbackSlot
 import takagi.ru.monica.ui.nextSmoothTotpProgressTarget
 import takagi.ru.monica.ui.rememberTotpTickerMillis
+import takagi.ru.monica.ui.screens.rememberScreenStrings
 import takagi.ru.monica.ui.shouldResetSmoothTotpProgress
 
 data class TotpCodeDisplayState(
@@ -160,6 +163,7 @@ fun TotpCodeCard(
     onLongClick: (() -> Unit)? = null,
     onCardClick: (() -> Unit)? = null,
     onActionMenu: (() -> Unit)? = null,
+    onActionMenuAt: ((IntOffset) -> Unit)? = null,
     leadingContent: (@Composable () -> Unit)? = null,
     isSelectionMode: Boolean = false,
     isSelected: Boolean = false,
@@ -185,6 +189,7 @@ fun TotpCodeCard(
     overrideProgress: Float? = null
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     
     // 使用传入的设置或默认值，避免创建多个 SettingsManager 实例
     val settings = appSettings ?: AppSettings()
@@ -201,7 +206,7 @@ fun TotpCodeCard(
     val hasReadableSecret = overrideCurrentCode?.isNotBlank() ?: totpData.secret.isNotBlank()
     fun withReadableTotp(action: () -> Unit) {
         if (hasReadableSecret) action() else android.widget.Toast.makeText(
-            context, context.getString(R.string.totp_temporarily_unavailable), android.widget.Toast.LENGTH_LONG
+            context, screenStrings.get(R.string.totp_temporarily_unavailable), android.widget.Toast.LENGTH_LONG
         ).show()
     }
     var showContentDetail by remember(item.id) { mutableStateOf(false) }
@@ -403,6 +408,8 @@ fun TotpCodeCard(
         )
     }
     
+    val cardPressLocation = rememberTouchPressLocation()
+    val haptic = rememberHapticFeedback()
     val cardInteractionModifier = if (isSelectionMode) {
         // In selection mode, keep long-press free for list-level drag reorder.
         modifier
@@ -413,20 +420,36 @@ fun TotpCodeCard(
         modifier
             .fillMaxWidth()
             .clip(cardShape)
+            .let { base ->
+                if (onActionMenuAt != null) base.observeWindowTouchPoint(cardPressLocation) else base
+            }
             .combinedClickable(
                 onClick = {
                     if (!hasReadableSecret) {
                         withReadableTotp {}
+                    } else if (onActionMenuAt != null) {
+                        val anchor = cardPressLocation.resolveAnchor()
+                        cardPressLocation.point = null
+                        haptic.performLightClick()
+                        if (anchor != null) onActionMenuAt(anchor) else onCardClick?.invoke()
                     } else if (onCardClick != null) {
                         onCardClick()
                     } else if (hideCodeByDefault) {
+                        haptic.performLightClick()
                         isCodeRevealed = !isCodeRevealed
                     } else {
+                        haptic.performLightClick()
                         onCopyCode(codeToCopy)
                     }
                 },
                 onLongClick = {
                     when {
+                        onActionMenuAt != null -> {
+                            val anchor = cardPressLocation.resolveAnchor()
+                            cardPressLocation.point = null
+                            haptic.performLightClick()
+                            if (anchor != null) onActionMenuAt(anchor) else onLongClick?.invoke()
+                        }
                         onCardClick != null && onLongClick != null -> onLongClick()
                         hideCodeByDefault -> withReadableTotp { onCopyCode(codeToCopy) }
                         else -> onLongClick?.invoke()
@@ -913,8 +936,26 @@ fun TotpCodeCard(
                         // 菜单按钮
                         var expanded by remember { mutableStateOf(false) }
                         
-                        Box {
-                            IconButton(onClick = { if (onActionMenu != null) onActionMenu() else expanded = true }) {
+                        val headerMenuPress = rememberTouchPressLocation()
+                        Box(
+                            modifier = if (onActionMenuAt != null) {
+                                Modifier.observeWindowTouchPoint(headerMenuPress)
+                            } else {
+                                Modifier
+                            }
+                        ) {
+                            IconButton(onClick = {
+                                if (onActionMenuAt != null) {
+                                    val anchor = headerMenuPress.resolveAnchor()
+                                    headerMenuPress.point = null
+                                    haptic.performLightClick()
+                                    if (anchor != null) onActionMenuAt(anchor) else onActionMenu?.invoke()
+                                } else if (onActionMenu != null) {
+                                    onActionMenu()
+                                } else {
+                                    expanded = true
+                                }
+                            }) {
                                 Icon(
                                     Icons.Default.MoreVert,
                                     contentDescription = stringResource(R.string.more_options)
@@ -1143,8 +1184,28 @@ fun TotpCodeCard(
                         }
                     }
                 } else if (showIdentity) {
+                    val copyMenuPress = rememberTouchPressLocation()
                     IconButton(
-                        onClick = { withReadableTotp { if (onActionMenu != null) onActionMenu() else onCopyCode(codeToCopy) } }
+                        modifier = if (onActionMenuAt != null) {
+                            Modifier.observeWindowTouchPoint(copyMenuPress)
+                        } else {
+                            Modifier
+                        },
+                        onClick = {
+                            withReadableTotp {
+                                if (onActionMenuAt != null) {
+                                    val anchor = copyMenuPress.resolveAnchor()
+                                    copyMenuPress.point = null
+                                    haptic.performLightClick()
+                                    if (anchor != null) onActionMenuAt(anchor) else onActionMenu?.invoke()
+                                } else if (onActionMenu != null) {
+                                    onActionMenu()
+                                } else {
+                                    haptic.performLightClick()
+                                    onCopyCode(codeToCopy)
+                                }
+                            }
+                        }
                     ) {
                         Icon(
                             Icons.Default.ContentCopy,
@@ -1152,8 +1213,25 @@ fun TotpCodeCard(
                         )
                     }
                 }
-                if (!showIdentity && onActionMenu != null) {
-                    IconButton(onClick = onActionMenu) {
+                if (!showIdentity && (onActionMenuAt != null || onActionMenu != null)) {
+                    val connectedMenuPress = rememberTouchPressLocation()
+                    IconButton(
+                        modifier = if (onActionMenuAt != null) {
+                            Modifier.observeWindowTouchPoint(connectedMenuPress)
+                        } else {
+                            Modifier
+                        },
+                        onClick = {
+                            if (onActionMenuAt != null) {
+                                val anchor = connectedMenuPress.resolveAnchor()
+                                connectedMenuPress.point = null
+                                haptic.performLightClick()
+                                if (anchor != null) onActionMenuAt(anchor) else onActionMenu?.invoke()
+                            } else {
+                                onActionMenu?.invoke()
+                            }
+                        }
+                    ) {
                         Icon(Icons.Default.MoreVert, stringResource(R.string.more_options))
                     }
                 }

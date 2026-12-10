@@ -54,6 +54,9 @@ internal object BitwardenPasswordCustomFieldAdapter {
         "country",
         "monica_passkey_bindings",
         "monica_login_type",
+        // U5 通道补齐：WIFI/SSO 系统键不作为用户自定义字段回导，避免与系统字段双写。
+        "monica_wifi_data",
+        "monica_sso_provider",
         "monica_ssh_algorithm",
         "monica_ssh_key_size",
         "monica_ssh_public_key",
@@ -117,11 +120,18 @@ internal object BitwardenPasswordCustomFieldAdapter {
         remote: List<BitwardenPlainCustomField>,
         local: List<MonicaPlainCustomField>,
         localSystemFieldNames: Set<String>,
-        initialized: Boolean
+        initialized: Boolean,
+        replaceEmoji: Boolean = false,
     ): Set<Int> {
         val remainingLocalOccurrences = local.groupingBy { it }.eachCount().toMutableMap()
         return buildSet {
             remote.forEachIndexed { index, field ->
+                // Replace/remove only our typed marker. A text/hidden/linked field with the
+                // very same name is independent user data and follows normal occurrence rules.
+                if (BitwardenEmojiIcon.fromField(field) != null) {
+                    if (!replaceEmoji) add(index)
+                    return@forEachIndexed
+                }
                 val name = field.name
                 if (!name.isNullOrBlank() && name in localSystemFieldNames) {
                     return@forEachIndexed

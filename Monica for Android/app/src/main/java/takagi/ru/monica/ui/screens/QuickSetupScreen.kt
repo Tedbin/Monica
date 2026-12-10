@@ -481,6 +481,7 @@ private fun SecurityStep(
     onOpenSecurityQuestions: () -> Unit
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val activity = context as? FragmentActivity
     val biometricHelper = remember(context) { BiometricAuthHelper(context) }
     val onBiometricChangeLatest by rememberUpdatedState(onBiometricChange)
@@ -541,10 +542,10 @@ private fun SecurityStep(
                 try {
                     biometricHelper.authenticate(
                         activity = activity,
-                        title = context.getString(R.string.biometric_unlock),
-                        subtitle = context.getString(R.string.biometric_login_subtitle),
-                        description = context.getString(R.string.qs_biometric_desc),
-                        negativeButtonText = context.getString(R.string.cancel),
+                        title = screenStrings.get(R.string.biometric_unlock),
+                        subtitle = screenStrings.get(R.string.biometric_login_subtitle),
+                        description = screenStrings.get(R.string.qs_biometric_desc),
+                        negativeButtonText = screenStrings.get(R.string.cancel),
                         onSuccess = {
                             if (biometricAuthPending) {
                                 biometricAuthPending = false
@@ -556,7 +557,7 @@ private fun SecurityStep(
                                 biometricAuthPending = false
                                 Toast.makeText(
                                     context,
-                                    context.getString(R.string.biometric_auth_error, message),
+                                    screenStrings.get(R.string.biometric_auth_error, message),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }

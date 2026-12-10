@@ -105,6 +105,7 @@ internal fun KeePassNativeDatabaseToolsScreen(
         return
     }
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val scope = rememberCoroutineScope()
     val conflictResolutionVersion by viewModel.conflictResolution.resolutionVersion.collectAsStateWithLifecycle()
     var browser by remember(database.id) { mutableStateOf<KeePassNativeBrowserSnapshot?>(null) }
@@ -154,7 +155,7 @@ internal fun KeePassNativeDatabaseToolsScreen(
             busyAction = "save-copy"
             error = null
             viewModel.saveNativeDatabaseCopy(database.id, uri)
-                .onSuccess { message = context.getString(R.string.keepass_database_copy_saved) }
+                .onSuccess { message = screenStrings.get(R.string.keepass_database_copy_saved) }
                 .onFailure { failure -> error = failure.message ?: failure.javaClass.simpleName }
             busyAction = null
         }
@@ -169,7 +170,7 @@ internal fun KeePassNativeDatabaseToolsScreen(
             busyAction = "recovery-export"
             error = null
             viewModel.exportRecoveryCopy(record, uri)
-                .onSuccess { message = context.getString(R.string.keepass_recovery_copy_exported) }
+                .onSuccess { message = screenStrings.get(R.string.keepass_recovery_copy_exported) }
                 .onFailure { failure -> error = failure.message ?: failure.javaClass.simpleName }
             busyAction = null
         }
@@ -439,7 +440,7 @@ internal fun KeePassNativeDatabaseToolsScreen(
                         error = null
                         viewModel.restoreRecoveryCopy(database.id, record)
                             .onSuccess {
-                                message = context.getString(R.string.keepass_recovery_copy_restored)
+                                message = screenStrings.get(R.string.keepass_recovery_copy_restored)
                                 refreshBrowser()
                                 onDatabaseChanged()
                             }
@@ -545,7 +546,7 @@ internal fun KeePassNativeDatabaseToolsScreen(
                                 expectedRevisionToken = snapshot?.sourceRevision?.sha256.orEmpty()
                             ).onSuccess {
                                 browser = it
-                                message = context.getString(R.string.keepass_database_merged)
+                                message = screenStrings.get(R.string.keepass_database_merged)
                                 refreshRecoveryCopies()
                                 onDatabaseChanged()
                             }.onFailure { failure -> error = failure.message ?: failure.javaClass.simpleName }

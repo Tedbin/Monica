@@ -365,8 +365,6 @@ class SecurityManager private constructor(
         return verifyMasterPassword(inputPassword, attempt, ensureActive)
     }
 
-    fun getLocalPasswordAlgorithm(): LocalPasswordAlgorithm = PasswordKdf.fromValues(sharedPreferences.all).algorithm
-
     internal fun recoveryProtectionStatus(): RecoveryProtectionStatus =
         localRecovery.protectionStatus(runtimeKeyGeneration.get())
 
@@ -1420,8 +1418,8 @@ class SecurityManager private constructor(
         val mdk = readPasswordAuthenticatedMdk(password, original)
         try {
             val oldProfile = PasswordKdf.fromValues(original)
-            // Historical Argon2id is read-only compatibility, like the legacy 100k profile.
-            val upgrading = oldProfile != PasswordKdf.PBKDF2_600K
+            // Upgrade the historical 100k PBKDF2 wrapper only after successful authentication.
+            val upgrading = oldProfile == PasswordKdf.LEGACY
             val values = if (upgrading) credentialUpdates(password, mdk)
                 else emptyMap()
             fun ensureCurrent() {

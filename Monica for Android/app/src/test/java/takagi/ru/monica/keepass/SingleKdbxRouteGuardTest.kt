@@ -50,11 +50,13 @@ class SingleKdbxRouteGuardTest {
     @Test
     fun settingsSearchCatalogDoesNotIndexObsoleteAppPasswordOrMultiVault() {
         val catalog = projectFile("app/src/main/java/takagi/ru/monica/ui/screens/SettingsSearchCatalog.kt").readSourceText()
+        val settings = projectFile("app/src/main/java/takagi/ru/monica/ui/screens/Setting.kt").readSourceText()
 
-        assertTrue(catalog.contains("R.string.local_keepass_database"))
-        assertFalse(catalog.contains("R.string.reset_master_password"))
-        assertFalse(catalog.contains("R.string.security_questions"))
-        assertTrue(catalog.contains("R.string.kdx07_unlock_and_security"))
+        assertTrue(settings.contains("R.string.local_keepass_database"))
+        assertTrue(settings.contains("R.string.kdx07_unlock_and_security"))
+        assertTrue(catalog.contains("Setting.RESET_MASTER_PASSWORD,"))
+        assertTrue(catalog.contains("Setting.SECURITY_QUESTIONS -> false"))
+        assertTrue(catalog.contains("Setting.BITWARDEN_VAULT_REMARK,"))
     }
 
     @Test

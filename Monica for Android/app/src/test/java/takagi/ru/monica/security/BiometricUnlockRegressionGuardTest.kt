@@ -179,7 +179,8 @@ class BiometricUnlockRegressionGuardTest {
         assertTrue(
             "MDK fallback and legacy-compat callers must write the compat Keystore format, not historical V1.",
             encryptDataBody.contains("return encryptDataCompat(data)") &&
-                legacyCompatBody.contains("return encryptDataCompat(data)")
+                encryptDataBody.contains("check(!isMasterPasswordSet())") &&
+                legacyCompatBody.contains("if (isMasterPasswordSet()) encryptData(data) else encryptDataCompat(data)")
         )
         assertTrue(
             "Compat encryption must use the real Android Keystore compat key.",
@@ -193,7 +194,7 @@ class BiometricUnlockRegressionGuardTest {
         )
         assertTrue(
             "Historical unprefixed V1 reading can keep MasterKey.toString only for old-data compatibility.",
-            legacyReadBody.contains("masterKey.toString()") &&
+            legacyReadBody.contains("masterKey?.toString()") &&
                 legacyReadBody.contains("Keep it read-only so old local data can be opened and migrated")
         )
     }
@@ -242,10 +243,14 @@ class BiometricUnlockRegressionGuardTest {
 
         assertTrue(
             "Field-level migration must only treat explicitly-prefixed Monica values as ciphertext, so legacy JSON/Base32/otpauth data stays readable.",
-            detectorBody.contains("trimmed.startsWith(DATA_PREFIX_MDK)") &&
-                detectorBody.contains("trimmed.startsWith(DATA_PREFIX_V2)") &&
-                detectorBody.contains("trimmed.startsWith(DATA_PREFIX_COMPAT)")
+            detectorBody.contains("return LocalCipherEnvelope.format(value) != null")
         )
+        for (format in LocalCipherEnvelope.Format.entries) {
+            org.junit.Assert.assertEquals(format, LocalCipherEnvelope.format("  " + format.prefix + "data"))
+        }
+        listOf("data==", "prefixMDK|value", "otpauth://totp/test", "{\"secret\":\"C2|\"}").forEach {
+            org.junit.Assert.assertNull(LocalCipherEnvelope.format(it))
+        }
         assertFalse(
             "Do not classify random Base64-looking legacy values as encrypted field data.",
             detectorBody.contains("Base64.decode") ||
@@ -728,10 +733,9 @@ class BiometricUnlockRegressionGuardTest {
 
         assertTrue(
             "Authenticated Compose recompositions must reuse an authenticated access state instead of re-running lock policy on every frame.",
-            monicaContentBody.contains("val authenticatedAccessState = remember") &&
-                monicaContentBody.contains("val mainAppAccessState = remember(") &&
-                monicaContentBody.contains("if (isAuthenticated)") &&
-                monicaContentBody.contains("authenticatedAccessState")
+            monicaContentBody.contains("val mainAppAccessState = remember(isAuthenticated, developerBypassEnabled, isFirstTime)") &&
+                monicaContentBody.contains("if (!isAuthenticated && developerBypassEnabled)") &&
+                monicaContentBody.contains("canRestoreSession = isAuthenticated")
         )
         assertFalse(
             "Main app access state must not be resolved directly as a top-level composable value; that causes hot SecurityManager checks during page switches.",
@@ -837,9 +841,11 @@ class BiometricUnlockRegressionGuardTest {
         )
         assertTrue(
             "Password detail must render the base entry before attachment reconcile, sibling grouping, password decrypt, and custom field loading finish.",
-            passwordDetailScreenSource.indexOf("passwordEntry = snapshot.entry") in 1 until
+            passwordDetailScreenSource.indexOf("publishDetailSnapshots(listOf(snapshot), allPasswords)") in 1 until
                 passwordDetailScreenSource.indexOf("AttachmentContainer.keepassReconciler") &&
-                passwordDetailScreenSource.contains("PasswordDetailSnapshotState")
+                passwordDetailScreenSource.contains("val passwordEntry = frame?.selected?.entry ?: initialSnapshot?.entry") &&
+                passwordDetailScreenSource.contains("frame = prepared") &&
+                passwordDetailScreenSource.contains("snapshots.forEach { it.requireCurrent() }")
         )
         val passwordAuthenticatorSource = projectFile(
             "app/src/main/java/takagi/ru/monica/ui/components/PasswordRelatedContent.kt"
@@ -862,7 +868,7 @@ class BiometricUnlockRegressionGuardTest {
         )
         assertTrue(
             "Password editor must not subscribe to the plaintext all-password stream just for SSO reference metadata.",
-            addEditPasswordScreenSource.contains("val allPasswordsForRef by viewModel.allPasswordsForUi.collectAsState") &&
+            addEditPasswordScreenSource.contains("val allPasswordsForRef by (if (needsReferenceEntries) viewModel.allPasswordsForUi") &&
                 !addEditPasswordScreenSource.contains("val allPasswordsForRef by viewModel.allPasswords.collectAsState")
         )
         assertTrue(
@@ -873,14 +879,12 @@ class BiometricUnlockRegressionGuardTest {
         )
         assertTrue(
             "Password editor load must move entry lookup, sibling scan, secret inspection, and custom fields off the main thread.",
-            addEditPasswordScreenSource.contains("withContext(Dispatchers.IO) {\n                    viewModel.getRawPasswordEntryById(actualId, forEdit = true)") &&
-                addEditPasswordScreenSource.contains("withContext(Dispatchers.Default) {\n                        viewModel.inspectSecretState(rawEntry)") &&
-                addEditPasswordScreenSource.contains("withContext(Dispatchers.IO) {\n                            viewModel.getRawActivePasswordEntries()") &&
-                addEditPasswordScreenSource.substringAfter("templateDraft = withContext(Dispatchers.IO) {")
-                    .substringBefore("} catch").let { block ->
-                        block.contains("TemplateCredentialDraft.load(entry,") &&
-                            block.contains("viewModel.getCustomFieldsByEntryIdSync(actualId).map(CustomFieldDraft::fromCustomField)")
-                    }
+            projectFile("app/src/main/java/takagi/ru/monica/ui/screens/PasswordEditorSource.kt").readSourceText()
+                .substringAfter("internal suspend fun readPasswordEditorSource(").substringAfter("= withContext(Dispatchers.IO) {")
+                .let { worker -> listOf("model.getRawPasswordEntryById(", "model.getRawActivePasswordEntries()",
+                    "model.inspectSecretState(", "model.getCustomFieldsByEntryIdSync(", "preparePasswordEditorSource(").all(worker::contains) } &&
+                addEditPasswordScreenSource.contains("val fresh = readPasswordEditorSource(") &&
+                !addEditPasswordScreenSource.contains("viewModel.inspectSecretState(")
         )
         assertTrue(
             "Card-wallet editors must parse encrypted itemData on a background dispatcher before filling form state.",

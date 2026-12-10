@@ -207,6 +207,7 @@ import takagi.ru.monica.ui.navigation.easyNotesScreenEnter
 import takagi.ru.monica.ui.navigation.easyNotesScreenExit
 import takagi.ru.monica.ui.password.PasswordTopActionsDropdownMenu
 import takagi.ru.monica.ui.rememberTotpTickerMillis
+import takagi.ru.monica.ui.screens.rememberScreenStrings
 import takagi.ru.monica.util.TotpDataResolver
 import takagi.ru.monica.util.TotpGenerator
 import takagi.ru.monica.utils.BiometricHelper
@@ -317,6 +318,7 @@ fun SteamScreen(
     onScanSteamQrCode: ((Long?) -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val focusManager = LocalFocusManager.current
     val activity = context as? FragmentActivity
     val securityManager = remember(context) { SecurityManager(context.applicationContext) }
@@ -691,7 +693,7 @@ fun SteamScreen(
     LaunchedEffect(uiState.message) {
         uiState.message?.let { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            if (message == context.getString(R.string.steam_account_rebind_done)) {
+            if (message == screenStrings.get(R.string.steam_account_rebind_done)) {
                 steamAccountRebindAccountId = null
             }
             viewModel.clearMessage()
@@ -711,13 +713,13 @@ fun SteamScreen(
             val cancellationMessage = if (
                 result.affectedCount + result.failedCount > 1 || result.failedCount > 0
             ) {
-                context.getString(
+                screenStrings.get(
                     R.string.steam_market_cancel_batch_result,
                     result.affectedCount,
                     result.failedCount
                 )
             } else {
-                context.getString(
+                screenStrings.get(
                     if (result.success) {
                         R.string.steam_market_cancel_success
                     } else {
@@ -738,16 +740,16 @@ fun SteamScreen(
         ) {
             val message = when {
                 !result.success -> result.message
-                    ?: context.getString(R.string.steam_market_list_failed)
-                result.autoConfirmed -> context.getString(
+                    ?: screenStrings.get(R.string.steam_market_list_failed)
+                result.autoConfirmed -> screenStrings.get(
                     R.string.steam_market_sell_auto_confirmed,
                     result.affectedCount
                 )
-                result.requiresConfirmation -> context.getString(
+                result.requiresConfirmation -> screenStrings.get(
                     R.string.steam_market_sell_needs_confirmation,
                     result.affectedCount
                 )
-                else -> context.getString(
+                else -> screenStrings.get(
                     R.string.steam_market_sell_success,
                     result.affectedCount
                 )
@@ -1133,14 +1135,14 @@ fun SteamScreen(
             {
                 biometricHelper.authenticate(
                     activity = activity,
-                    title = context.getString(R.string.verify_identity),
-                    subtitle = context.getString(
+                    title = screenStrings.get(R.string.verify_identity),
+                    subtitle = screenStrings.get(
                         when (removalMode) {
                             SteamAuthenticatorRemovalMode.REMOTE -> R.string.steam_remove_authenticator_remote_action
                             SteamAuthenticatorRemovalMode.LOCAL_ONLY -> R.string.steam_remove_authenticator_local_action
                         }
                     ),
-                    description = context.getString(R.string.biometric_login_description),
+                    description = screenStrings.get(R.string.biometric_login_description),
                     onSuccess = {
                         confirmRemoveAuthenticator(account, removalMode)
                     },
@@ -1286,7 +1288,7 @@ fun SteamScreen(
             {
                 biometricHelper.authenticate(
                     activity = activity,
-                    title = context.getString(R.string.verify_identity),
+                    title = screenStrings.get(R.string.verify_identity),
                     subtitle = confirmText,
                     description = message,
                     onSuccess = { executeProtectedMarketAction(action) },
@@ -2431,6 +2433,7 @@ private fun SteamCodeContent(
     onOpenDetail: (SteamAccount) -> Unit
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val clipboard = LocalClipboardManager.current
     val haptic = rememberHapticFeedback()
     val selectedIds = selectedAccountIds.toSet()
@@ -2469,7 +2472,7 @@ private fun SteamCodeContent(
             clipboard.setText(AnnotatedString(code))
             Toast.makeText(
                 context,
-                context.getString(R.string.verification_code_copied),
+                screenStrings.get(R.string.verification_code_copied),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -2671,6 +2674,7 @@ private fun SteamAccountDetailContent(
     onRespondQr: (String, Boolean) -> Unit
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val clipboard = LocalClipboardManager.current
     val totpItem = remember(account) { account.toSteamTotpUiItem() }
     val totpData = remember(account) { account.toSteamTotpUiData() }
@@ -2740,7 +2744,7 @@ private fun SteamAccountDetailContent(
                     copySteamText(
                         context = context,
                         clipboard = clipboard,
-                        label = context.getString(R.string.steam_code_copied),
+                        label = screenStrings.get(R.string.steam_code_copied),
                         value = code
                     )
                 }
@@ -3782,6 +3786,7 @@ private fun SteamAuthorizedDevicesSection(
     onRevokeDevice: (SteamAuthorizedDevice, String, String) -> Unit
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val pickerSecurityManager = remember(context) { SecurityManager(context) }
     val passwordDatabase = remember(context) { PasswordDatabase.getDatabase(context) }
     val passwordEntriesForPicker by passwordDatabase.passwordEntryDao()
@@ -3894,7 +3899,7 @@ private fun SteamAuthorizedDevicesSection(
                 showRevokePasswordPicker = false
                 Toast.makeText(
                     context,
-                    context.getString(R.string.steam_login_fill_from_password_applied),
+                    screenStrings.get(R.string.steam_login_fill_from_password_applied),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -5569,6 +5574,7 @@ private fun SteamLoginImportDialog(
     showRemarkField: Boolean = true
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val pickerSecurityManager = remember(context) { SecurityManager(context) }
     val passwordDatabase = remember(context) { PasswordDatabase.getDatabase(context) }
     val passwordEntriesForPicker by passwordDatabase.passwordEntryDao()
@@ -5796,7 +5802,7 @@ private fun SteamLoginImportDialog(
                 showSteamPasswordPicker = false
                 Toast.makeText(
                     context,
-                    context.getString(R.string.steam_login_fill_from_password_applied),
+                    screenStrings.get(R.string.steam_login_fill_from_password_applied),
                     Toast.LENGTH_SHORT
                 ).show()
             }

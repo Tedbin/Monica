@@ -1,0 +1,58 @@
+<resources>
+    <string name="entry_mapping_degradation_dialog_title">刪除原始條目之前請先確認</string>
+    <plurals name="entry_mapping_degradation_dialog_message">
+        <item quantity="other">%1$d 個條目攜帶目標庫沒有對應通道的語義。確認後才會刪除原始條目。</item>
+    </plurals>
+
+    <string name="entry_mapping_degradation_role_count">%1$d × %2$s</string>
+    <string name="entry_mapping_degradation_dialog_details">檢視受影響條目</string>
+    <string name="entry_mapping_degradation_entry_line">%1$s · %2$s</string>
+    <plurals name="entry_mapping_degradation_dialog_overflow">
+        <item quantity="other">另有 %1$d 個條目</item>
+    </plurals>
+
+    <string name="entry_mapping_degradation_dialog_confirm">仍要移動</string>
+    <string name="entry_mapping_degradation_dialog_cancel">取消並保留原始條目</string>
+    <plurals name="entry_mapping_copy_degradation_summary">
+        <item quantity="other">已複製。%1$d 個條目攜帶目標庫沒有對應通道的語義。</item>
+    </plurals>
+
+    <string name="entry_mapping_move_aborted_sources_preserved">已取消移動——原始條目已保留。</string>
+    <string name="entry_mapping_move_rollback_incomplete">已取消移動，但部分原始條目狀態無法還原。請重新載入並檢視條目後再重試。</string>
+    <string name="entry_mapping_move_source_delete_failed">移動已完成，但刪除原始條目失敗——原始條目與副本均已保留。</string>
+    <plurals name="entry_mapping_move_partial_source_outcome">
+        <item quantity="other">部分移動：已刪除 %2$d 個來源項目中的 %1$d 個；保留 %3$d 個。</item>
+    </plurals>
+    <string name="entry_mapping_role_title">標題</string>
+    <string name="entry_mapping_role_username">使用者名稱</string>
+    <string name="entry_mapping_role_password">密碼</string>
+    <string name="entry_mapping_role_url">網址</string>
+    <string name="entry_mapping_role_notes">備註</string>
+    <string name="entry_mapping_role_totp">驗證器（TOTP）</string>
+    <string name="entry_mapping_role_custom_field">自訂欄位</string>
+    <string name="entry_mapping_role_content_extensions">擴充內容</string>
+    <string name="entry_mapping_role_attachment">附件</string>
+    <string name="entry_mapping_role_password_history">密碼歷史</string>
+    <string name="entry_mapping_role_ssh_key">SSH 金鑰</string>
+    <string name="entry_mapping_role_wifi">Wi-Fi 設定</string>
+    <string name="entry_mapping_role_sso">SSO 提供方</string>
+    <string name="entry_mapping_role_passkey">Passkey 綁定</string>
+    <string name="entry_mapping_role_icon">自訂圖示</string>
+    <string name="entry_mapping_role_favorite">收藏</string>
+    <string name="entry_mapping_role_sort_order">排序值</string>
+    <string name="entry_mapping_role_archived">封存狀態</string>
+    <string name="entry_mapping_role_category">分類</string>
+    <string name="entry_mapping_role_entry_uuid">條目識別碼（UUID）</string>
+    <string name="entry_mapping_role_link_refs">條目連結</string>
+    <string name="entry_mapping_role_bound_relations">關聯條目</string>
+    <string name="transfer_note_include">附上綁定筆記</string>
+    <string name="transfer_note_snapshot">將筆記副本存入 Bitwarden 的加密欄位。原筆記留在 Monica，之後的編輯互不影響。</string>
+    <string name="transfer_note_unavailable">筆記無法完整存入欄位（可能包含檔案、內容過長或已有同名欄位）。原筆記會保留。</string>
+    <string name="transfer_note_omit">只轉移密碼，不附上綁定筆記的副本。</string>
+    <string name="transfer_sync_before_return">請同步此 Bitwarden 資料庫後重試。目前版本的項目尚未驗證。</string>
+    <string name="transfer_binding_changed">項目或綁定筆記已變更，請重新開始轉移。</string>
+    <string name="transfer_binding_unresolved">這些綁定關係無法一起轉移，請先在來源資料庫檢查綁定。</string>
+    <string name="transfer_between_bitwarden_accounts">若要移至另一個 Bitwarden 帳號，請先複製項目。確認副本已同步後，再刪除原件。</string>
+    <string name="attachment_copy_without_files">要複製 %1$d 個項目嗎？其中 %2$d 個項目將不含附件複製。所有原件及其附件都會留在原保管庫。</string>
+    <string name="transfer_note_files_blocked">此筆記含圖片或附件，無法從清單完整轉入 Bitwarden。原筆記和檔案都保留在來源保管庫。</string>
+</resources>

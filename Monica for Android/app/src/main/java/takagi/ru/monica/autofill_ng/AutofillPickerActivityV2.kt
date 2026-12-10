@@ -487,6 +487,23 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
     
     // attachBaseContext 已由 BaseMonicaActivity 统一处理
     
+    private var identityEnhancementEnabled by mutableStateOf(false)
+    private var identityResultDelivered = false
+    private val identityScope by lazy { IdentityAutofillContinuation.scope(intent, args) }
+    private val identityClientState by lazy { intent.getBundleExtra(AutofillManager.EXTRA_CLIENT_STATE) }
+
+    private fun isIdentityContinuation(item: SecureItem): Boolean = identityEnhancementEnabled &&
+        !liveNotificationMode && !isManualMode && canPublishCredentials() &&
+        IdentityAutofillContinuation.matches(identityClientState, identityScope, item)
+
+    private fun attachIdentityContinuation(result: Intent, item: SecureItem) {
+        if (identityEnhancementEnabled && !liveNotificationMode && !isManualMode && canPublishCredentials()) {
+            IdentityAutofillContinuation.remember(identityScope, item)?.let {
+                result.putExtra(AutofillManager.EXTRA_CLIENT_STATE, it)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState) // BaseMonicaActivity 已调用 enableEdgeToEdge()
         if (liveNotificationMode) {
@@ -575,6 +592,11 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
             )
         }
         
+        lifecycleScope.launch {
+            AutofillPreferences(applicationContext).isIdentityEnhancementEnabled.collect {
+                identityEnhancementEnabled = it
+            }
+        }
         val entryGeneration = SecurityManager.dataReadGeneration.value
         lifecycleScope.launch {
             if (!isManualMode && !args.isSaveMode &&
@@ -670,6 +692,7 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
                 ) {
                 AutofillPickerContent(
                     args = args,
+                    isIdentityContinuation = ::isIdentityContinuation,
                     repository = repository,
                     securityManager = securityManager,
                     keepassDatabases = keepassDatabases,
@@ -857,6 +880,7 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
     }
 
     override fun onDestroy() {
+        if (!isChangingConfigurations && !identityResultDelivered) IdentityAutofillContinuation.clear()
         if (!isChangingConfigurations && !fillContinuationIssued) LiveFillNotification.close(this, liveNotificationToken)
         if (!isChangingConfigurations && !activeVaultAuthInFlight) {
             activeVaultRequestToken?.let {
@@ -1623,6 +1647,7 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
         title: String,
         subtitle: String,
         filledValues: Map<AutofillId, String>,
+        identityCountry: String = "",
     ): Dataset? {
         val menuPresentation = AutofillDatasetBuilder.RemoteViewsFactory.createPasswordEntry(
             context = this,
@@ -1633,7 +1658,8 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
         val targetNodes = AutofillTypedValues.fromIntent(intent)
         val targetHints = args.autofillIds.orEmpty().zip(args.autofillHints.orEmpty()).toMap()
         filledValues.forEach { (autofillId, value) ->
-            val typedValue = AutofillTypedValues.resolve(targetNodes[autofillId], targetHints[autofillId], value)
+            val typedValue = AutofillTypedValues.resolve(targetNodes[autofillId], targetHints[autofillId], value,
+                identityEnhancement = identityEnhancementEnabled, country = identityCountry)
             if (typedValue != null) {
                 fields[autofillId] = AutofillDatasetBuilder.FieldData(
                     value = typedValue,
@@ -1787,6 +1813,7 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
             title = documentDisplayTitle(item, data),
             subtitle = documentDisplaySubtitle(data),
             filledValues = filledValues,
+            identityCountry = data.country,
         ) ?: run { setResult(Activity.RESULT_CANCELED); finish(); return }
         val authResult: Parcelable = if (args.responseAuthMode) {
             buildPickerResponse(dataset)
@@ -1800,7 +1827,11 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
             "PICKER",
             "Returning document autofill: itemId=${item.id}, filled=$filledCount, hints=${hints?.joinToString(",") ?: "none"}"
         )
-        if (deliverAutofillResult(resultIntent, filledValues, walletValidation = validation)) finish()
+        attachIdentityContinuation(resultIntent, item)
+        if (deliverAutofillResult(resultIntent, filledValues, walletValidation = validation)) {
+            identityResultDelivered = true
+            finish()
+        }
     }
 
     private fun handleBillingAddressAutofill(item: SecureItem, validation: LiveFillValidation?) {
@@ -1860,6 +1891,7 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
             title = billingAddressDisplayTitle(item, data),
             subtitle = billingAddressDisplaySubtitle(data),
             filledValues = filledValues,
+            identityCountry = data.country,
         ) ?: run { setResult(Activity.RESULT_CANCELED); finish(); return }
         val authResult: Parcelable = if (args.responseAuthMode) {
             buildPickerResponse(dataset)
@@ -1873,7 +1905,11 @@ class AutofillPickerActivityV2 : BaseMonicaActivity() {
             "PICKER",
             "Returning billing address autofill: itemId=${item.id}, filled=$filledCount, hints=${hints?.joinToString(",") ?: "none"}"
         )
-        if (deliverAutofillResult(resultIntent, filledValues, walletValidation = validation)) finish()
+        attachIdentityContinuation(resultIntent, item)
+        if (deliverAutofillResult(resultIntent, filledValues, walletValidation = validation)) {
+            identityResultDelivered = true
+            finish()
+        }
     }
 
     private fun isOtpHint(normalizedHint: String): Boolean {
@@ -2421,6 +2457,7 @@ internal fun ActiveVaultV2Picker(
 @Composable
 private fun AutofillPickerContent(
     args: AutofillPickerActivityV2.Args,
+    isIdentityContinuation: (SecureItem) -> Boolean,
     repository: PasswordRepository,
     securityManager: SecurityManager,
     keepassDatabases: List<LocalKeePassDatabase>,
@@ -2558,6 +2595,7 @@ private fun AutofillPickerContent(
         }
     }
     var selectedContentType by rememberSaveable { mutableStateOf(initialContentType) }
+    var identityTabChosen by rememberSaveable { mutableStateOf(false) }
     val loginHintCount = remember(args.autofillHints) {
         args.autofillHints.orEmpty().count(::isLoginAutofillHint)
     }
@@ -2614,9 +2652,9 @@ private fun AutofillPickerContent(
     val autofillCopyPasswordUnavailable = stringResource(R.string.autofill_copy_password_unavailable)
     val autofillCopyAccountUnavailable = stringResource(R.string.autofill_copy_account_unavailable)
     val detectedAutofillTypeLabel = when {
+        requestProfile.wantsBillingAddresses && !requestProfile.wantsPasswords -> stringResource(R.string.billing_address)
         requestProfile.wantsBankCards && !requestProfile.wantsPasswords -> stringResource(R.string.item_type_bank_card)
         requestProfile.wantsDocuments && !requestProfile.wantsPasswords -> stringResource(R.string.item_type_document)
-        requestProfile.wantsBillingAddresses && !requestProfile.wantsPasswords -> stringResource(R.string.billing_address)
         else -> stringResource(R.string.item_type_password)
     }
     val canDirectFillBankCard = !isManualMode &&
@@ -3219,6 +3257,18 @@ private fun AutofillPickerContent(
         }
     }
 
+    val continuedType = when {
+        canDirectFillDocument && filteredDocuments.any { isIdentityContinuation(it.first) } -> AutofillPickerContentType.DOCUMENT
+        canDirectFillBillingAddress && filteredBillingAddresses.any { isIdentityContinuation(it.first) } -> AutofillPickerContentType.BILLING_ADDRESS
+        else -> null
+    }
+    LaunchedEffect(continuedType) {
+        if (!identityTabChosen && continuedType != null && searchQuery.isBlank()) {
+            selectedContentType = continuedType
+            identityTabChosen = true
+        }
+    }
+
     val filteredPasswordIds = remember(filteredPasswords) { filteredPasswords.map { it.id }.toHashSet() }
     val suggestedHiddenByCurrentFilter by remember(suggestedPasswords, filteredPasswordIds) {
         derivedStateOf {
@@ -3504,9 +3554,30 @@ private fun AutofillPickerContent(
     }
 
     structuredCopyDialog?.let { dialogState ->
+        val compatibleType = when (dialogState) {
+            is StructuredAutofillCopyDialogState.BankCard -> requestProfile.wantsBankCards
+            is StructuredAutofillCopyDialogState.Document -> requestProfile.wantsDocuments
+            is StructuredAutofillCopyDialogState.BillingAddress -> requestProfile.wantsBillingAddresses
+        }
+        val needsAccessibility = compatibleType && notificationEntry &&
+            !MonicaAccessibilityService.isCredentialFillAvailable(context)
+        val unavailableMessage = when {
+            needsAccessibility -> stringResource(if (liveNotificationMode) R.string.live_notification_setup_message
+                else R.string.autofill_accessibility_setup_message)
+            compatibleType -> stringResource(R.string.autofill_active_fill_target_unavailable)
+            else -> null
+        }
         StructuredAutofillCopyDialog(
             state = dialogState,
             detectedTypeLabel = detectedAutofillTypeLabel,
+            unavailableMessage = unavailableMessage,
+            onEnableAccessibility = if (needsAccessibility) ({ showAccessibilitySetup = true }) else null,
+            // A notification is not a framework authentication callback. Return to the
+            // original form without retaining selected values or enabling another service.
+            onReturnToForm = if (liveNotificationMode && compatibleType) ({
+                structuredCopyDialog = null
+                onClose()
+            }) else null,
             onCopy = { action ->
                 structuredCopyDialog = null
                 val item = when (dialogState) {
@@ -3693,7 +3764,7 @@ private fun AutofillPickerContent(
                                 bankCardCount = filteredBankCards.size,
                                 documentCount = filteredDocuments.size,
                                 billingAddressCount = filteredBillingAddresses.size,
-                                onSelectType = { selectedContentType = it },
+                                onSelectType = { identityTabChosen = true; selectedContentType = it },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp)
@@ -3894,11 +3965,11 @@ private fun AutofillPickerContent(
                                             )
                                         }
                                         items(
-                                            items = filteredDocuments,
+                                            items = filteredDocuments.sortedByDescending { isIdentityContinuation(it.first) },
                                             key = { (item, _) -> "document_${item.id}" }
                                         ) { (item, data) ->
                                             AutofillStructuredItemCard(
-                                                title = documentDisplayTitle(item, data),
+                                                title = if (isIdentityContinuation(item)) stringResource(R.string.autofill_identity_continue, documentDisplayTitle(item, data)) else documentDisplayTitle(item, data),
                                                 icon = Icons.Default.Badge,
                                                 subtitle = documentDisplaySubtitle(data),
                                                 billingAddress = documentBillingAddressDisplay(data),
@@ -3928,11 +3999,11 @@ private fun AutofillPickerContent(
                                             )
                                         }
                                         items(
-                                            items = filteredBillingAddresses,
+                                            items = filteredBillingAddresses.sortedByDescending { isIdentityContinuation(it.first) },
                                             key = { (item, _) -> "billing_address_${item.id}" }
                                         ) { (item, data) ->
                                             AutofillStructuredItemCard(
-                                                title = billingAddressDisplayTitle(item, data),
+                                                title = if (isIdentityContinuation(item)) stringResource(R.string.autofill_identity_continue, billingAddressDisplayTitle(item, data)) else billingAddressDisplayTitle(item, data),
                                                 icon = Icons.Default.Home,
                                                 subtitle = billingAddressDisplaySubtitle(data),
                                                 billingAddress = data.toAutofillAddressForPicker(),
@@ -4451,6 +4522,9 @@ private data class StructuredCopyAction(
 private fun StructuredAutofillCopyDialog(
     state: StructuredAutofillCopyDialogState,
     detectedTypeLabel: String,
+    unavailableMessage: String?,
+    onEnableAccessibility: (() -> Unit)?,
+    onReturnToForm: (() -> Unit)?,
     onCopy: (StructuredCopyAction) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -4500,7 +4574,7 @@ private fun StructuredAutofillCopyDialog(
                     )
                 }
                 Text(
-                    text = stringResource(
+                    text = unavailableMessage ?: stringResource(
                         R.string.autofill_structured_copy_message,
                         detectedTypeLabel,
                         targetTypeLabel,
@@ -4508,13 +4582,27 @@ private fun StructuredAutofillCopyDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (onReturnToForm != null) {
+                    Text(
+                        text = stringResource(R.string.live_notification_system_fill_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FilledTonalButton(
+                        onClick = onReturnToForm,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.live_notification_return_to_form))
+                    }
+                }
                 OutlinedButton(
-                    enabled = false,
-                    onClick = {},
+                    enabled = onEnableAccessibility != null,
+                    onClick = { onEnableAccessibility?.invoke() },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp)
                 ) {
-                    Text(text = stringResource(R.string.autofill_structured_fill_unavailable))
+                    Text(text = stringResource(if (onEnableAccessibility != null) R.string.autofill_accessibility_open_settings
+                        else R.string.autofill_structured_fill_unavailable))
                 }
                 actions.forEach { action ->
                     StructuredCopyActionButton(

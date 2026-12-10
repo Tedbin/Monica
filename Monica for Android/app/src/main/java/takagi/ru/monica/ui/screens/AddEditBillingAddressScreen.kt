@@ -125,6 +125,7 @@ fun AddEditBillingAddressScreen(
 ) {
     BackHandler(enabled = embeddedDraft == null, onBack = onNavigateBack)
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     takagi.ru.monica.lansync.DeviceSyncEditorLease()
     val scope = rememberCoroutineScope()
     val database = remember { PasswordDatabase.getDatabase(context) }
@@ -365,7 +366,7 @@ fun AddEditBillingAddressScreen(
     val effectiveTitle = title.trim().ifBlank {
         fullName.trim().ifBlank {
             streetAddress.trim().ifBlank {
-                context.getString(R.string.billing_address)
+                screenStrings.get(R.string.billing_address)
             }
         }
     }

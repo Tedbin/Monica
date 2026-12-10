@@ -199,7 +199,9 @@ import takagi.ru.monica.keepass.KdbxWriteRequest
 import takagi.ru.monica.keepass.KdbxWriteSession
 import takagi.ru.monica.keepass.KdbxWriteSourcePort
 import takagi.ru.monica.keepass.KdbxWriteTransaction
+import takagi.ru.monica.keepass.KdbxWriteBoundary
 import takagi.ru.monica.keepass.KdbxWriteBoundaryHook
+import takagi.ru.monica.keepass.KdbxWriteBoundaryPhase
 import takagi.ru.monica.keepass.KdbxCredentialChangeGateway
 import takagi.ru.monica.keepass.KdbxCredentialChangeProtocol
 import takagi.ru.monica.keepass.KdbxCredentialChangeRequest
@@ -1809,6 +1811,39 @@ class KeePassKdbxService(
         }
     }
 
+    /** A system menu may describe only the encrypted revision already opened in this main session.
+     * It never opens a new vault or publishes data back into the main app's decoded cache. */
+    internal suspend fun readOpenAutofillMenu(databaseId: Long, checkActive: () -> Unit): KeePassAutofillSnapshot =
+        withContext(Dispatchers.IO) {
+            withDatabaseMutationLocks(listOf(databaseId)) {
+                checkActive()
+                val opened = requireNotNull(nativeRecordCountCache.current(databaseId))
+                val registration = requireNotNull(dao.getDatabaseById(databaseId))
+                val cached = synchronized(loadedDatabaseCache) { loadedDatabaseCache[databaseId]?.loaded }
+                openDatabaseStreamSource(registration).use { source ->
+                    check(source.revision == opened.revision) { "KeePass menu source changed" }
+                    checkActive()
+                    val session = if (cached != null) {
+                        check(cached.sourceRevision == source.revision && sameNativeSourceConfiguration(cached.database, registration))
+                        if (cached.nativeSession.isInitialized()) cached.nativeSession.value
+                        else KeePassNativeSessionBuilder.build(databaseId, source.revision, cached.keePassDatabase, ::buildKeePassPathKey)
+                    } else {
+                        // Decoded LRU eviction is not a lock. Read this exact revision for this request only.
+                        val decoded = decodeDatabaseWithFallback(source, buildCredentials(registration), "autofill menu",
+                            registration.resolvedActiveFilePath()).first
+                        checkActive()
+                        check(openDatabaseStreamSource(registration).use { it.revision } == opened.revision)
+                        KeePassNativeSessionBuilder.build(databaseId, source.revision, decoded, ::buildKeePassPathKey)
+                    }
+                    check(session.duplicateEntryIdentities.isEmpty())
+                    val menu = takagi.ru.monica.keepass.openAutofillMenu(session, checkActive)
+                    checkActive()
+                    check(nativeRecordCountCache.current(databaseId) == opened)
+                    menu
+                }
+            }
+        }
+
     internal suspend fun readAutofillSnapshot(
         databaseId: Long,
         expectedRevision: String? = null,
@@ -2065,7 +2100,8 @@ class KeePassKdbxService(
         entries: List<PasswordEntry>,
         resolvePassword: (PasswordEntry) -> String,
         forceSyncWrite: Boolean = false,
-        customFieldsByEntryId: Map<Long, List<KeePassCustomFieldData>> = emptyMap()
+        customFieldsByEntryId: Map<Long, List<KeePassCustomFieldData>> = emptyMap(),
+        customFieldsByPosition: List<List<KeePassCustomFieldData>>? = null
     ): Result<Int> = withContext(Dispatchers.IO) {
         try {
             val addedCount = mutateDatabase(
@@ -2075,9 +2111,11 @@ class KeePassKdbxService(
                 var updatedDatabase = loaded.keePassDatabase
                 var addedCount = 0
                 val pendingChangeSets = mutableListOf<KeePassChangeSet>()
-                entries.forEach { entry ->
+                entries.forEachIndexed { index, entry ->
                     val plainPassword = resolvePassword(entry)
+                    // id 键优先（保留 id 的移动/导入路径）；id 归零的复制副本按位置对齐取字段。
                     val customFields = customFieldsByEntryId[entry.id].orEmpty()
+                        .ifEmpty { customFieldsByPosition?.getOrNull(index).orEmpty() }
                     val updateResult = updateEntry(
                         keePassDatabase = updatedDatabase,
                         databaseId = loaded.database.id,
@@ -4729,6 +4767,10 @@ class KeePassKdbxService(
                     database = targetLoaded.keePassDatabase,
                     groupPath = targetGroupPath
                 )
+                if (sourceDatabaseId != targetDatabaseId) {
+                    takagi.ru.monica.keepass.KeePassTransferReferences.requireTransfer(
+                        sourceLoaded.keePassDatabase.content.group, setOf(sourceUuid), moveSource)
+                }
                 val payload = KeePassLosslessTransfer.captureEntry(
                     sourceDatabase = sourceLoaded.keePassDatabase,
                     sourceEntryUuid = sourceUuid,
@@ -4841,6 +4883,63 @@ class KeePassKdbxService(
             currentPathKey = null,
             targetPathKey = resolvedPath
         ) ?: throw IllegalArgumentException("KeePass target group not found: $resolvedPath")
+    }
+
+    /** A single write for the reviewed batch; verify the bytes reopened from the target, before
+     * the caller may remove a source. Never opens an unselected/locked target or uploads to a mirror. */
+    internal suspend fun writeReviewedLocalHistory(
+        databaseId: Long,
+        expectedRevision: String,
+        groupUuid: UUID,
+        entries: List<Pair<PasswordEntry, List<Pair<String, Long>>>>,
+        checkActive: () -> Unit,
+        finishVerified: suspend () -> Unit,
+    ) = withContext(Dispatchers.IO) {
+        withDatabaseMutationLocks(listOf(databaseId)) {
+            checkActive()
+            val loaded = checkNotNull(getCachedLoadedDatabase(databaseId)) { "Unlock the destination first" }
+            check(!loaded.database.isRemoteSource() &&
+                loaded.database.resolvedActiveStorageLocation() == KeePassStorageLocation.INTERNAL)
+            accessPolicy.requireWritable(databaseId)
+            check(loaded.sourceRevision.sha256 == expectedRevision)
+            val payloads = entries.map { (draft, rows) ->
+                // KeePass stores times to whole seconds. Normalize before comparing the full entry
+                // after reopen, and retain each original millisecond timestamp in its protected row.
+                val created = java.time.Instant.ofEpochSecond(Math.floorDiv(draft.createdAt.time, 1000L))
+                val changed = java.time.Instant.ofEpochSecond(Math.floorDiv(draft.updatedAt.time, 1000L))
+                val base = buildEntry(draft, draft.password, emptyList()).copy(
+                    times = app.keemobile.kotpass.models.TimeData(created, changed, changed, changed, null)
+                )
+                val entry = base.copy(history = rows.map { (password, millis) ->
+                    takagi.ru.monica.keepass.KeePassTransferredHistory.version(base, password, millis)
+                })
+                KeePassNativeEntryTransferPayload(entry, groupUuid, emptyMap(), emptyMap())
+            }
+            var updated = loaded.keePassDatabase
+            for (payload in payloads) {
+                check(findEntryByUuid(updated.content.group, payload.entry.uuid) == null)
+                updated = KeePassLosslessTransfer.insertEntry(updated, groupUuid, payload)
+            }
+            checkActive()
+            writeDatabase(loaded.database, loaded.credentials, updated, loaded.sourceEtag,
+                loaded.sourceLastModified, loaded.sourceRevision, checkWriteAuthorization = checkActive,
+                verifySourceBeforeWrite = true)
+            val reopened = openDatabaseStreamSource(loaded.database).use { source ->
+                decodeDatabase(source.openStream(), loaded.credentials, source.header,
+                    sourceName = loaded.database.resolvedActiveFilePath())
+            }
+            val persisted = collectEntryContexts(reopened).first.groupBy { it.entry.uuid }
+            for (payload in payloads) {
+                val target = persisted[payload.entry.uuid]?.singleOrNull()
+                check(target != null && target.groupUuid == groupUuid &&
+                    KeePassLosslessTransfer.entriesEquivalent(payload.entry, target.entry)) {
+                    "Destination password and history could not be verified; originals were retained"
+                }
+            }
+            checkActive()
+            dao.updateEntryCount(databaseId, countEntries(reopened.content.group))
+            finishVerified()
+        }
     }
 
     private suspend fun verifyNativeEntryPersisted(
@@ -10108,14 +10207,48 @@ class KeePassKdbxService(
         expectedSourceRevision: KeePassSourceRevision? = null,
         remoteChangeSets: List<KeePassChangeSet> = emptyList(),
         projectionKind: KeePassWriteProjectionKind = KeePassWriteProjectionKind.NONE,
+        checkWriteAuthorization: (() -> Unit)? = null,
+        verifySourceBeforeWrite: Boolean = false,
     ): KeePassSourceRevision {
-        val recordCountScope = nativeRecordCountCache.capture(database.id)
-        accessPolicy.requireWritable(database.id)
+        suspend fun verifyWritePreconditions() {
+            checkWriteAuthorization?.invoke()
+            accessPolicy.requireWritable(database.id)
+            if (verifySourceBeforeWrite) {
+                val current = dao.getDatabaseById(database.id)
+                    ?: throw KeePassSourceChangedException("KeePass database no longer exists")
+                if (!sameNativeSourceConfiguration(database, current)) {
+                    throw KeePassSourceChangedException(
+                        "KeePass source configuration changed before commit"
+                    )
+                }
+                if (expectedSourceRevision != null &&
+                    currentSourceRevision(current) != expectedSourceRevision
+                ) {
+                    throw KeePassSourceChangedException(
+                        "KeePass source changed before the write could commit"
+                    )
+                }
+            }
+        }
+        verifyWritePreconditions()
         val baseRevision = expectedSourceRevision ?: currentSourceRevision(database)
+        val boundaryHook: KdbxWriteBoundaryHook? =
+            if (checkWriteAuthorization != null || verifySourceBeforeWrite) {
+                KdbxWriteBoundaryHook { boundary, phase ->
+                    if (phase == KdbxWriteBoundaryPhase.BEFORE &&
+                        (boundary == KdbxWriteBoundary.INTENT || boundary == KdbxWriteBoundary.REPLACE)
+                    ) {
+                        verifyWritePreconditions()
+                    }
+                }
+            } else {
+                null
+            }
         val request = KdbxWriteRequest(
             databaseId = database.id,
             expectedBaseRevision = baseRevision,
             intentKind = WriteIntentKind.GENERAL_MUTATION,
+            boundaryHook = boundaryHook,
         )
         val commit = kdbxWriter.commitPreparedLocked(
             request = request,
@@ -11294,7 +11427,7 @@ class KeePassKdbxService(
             count += group.entries.size.toLong()
             pending.addAll(group.groups)
         }
-        nativeRecordCountCache.publish(scope, count)
+        nativeRecordCountCache.publish(scope, count, loaded.sourceRevision)
     }
 
     private fun cacheLoadedDatabase(loaded: LoadedDatabase, recordCountScope: KeePassRecordCountCache.Scope) {

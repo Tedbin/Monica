@@ -1,0 +1,66 @@
+<resources>
+    <string name="entry_mapping_degradation_dialog_title">Confirmar antes de eliminar os originais</string>
+    <plurals name="entry_mapping_degradation_dialog_message">
+        <item quantity="one">%1$d entrada contém semântica para a qual o cofre de destino não tem canal. A entrada original só será eliminada após a sua confirmação.</item>
+        <item quantity="other">%1$d entradas contêm semântica para a qual o cofre de destino não tem canal. As entradas originais só serão eliminadas após a sua confirmação.</item>
+        <item quantity="many">%1$d entradas contêm semântica para a qual o cofre de destino não tem canal. As entradas originais só serão eliminadas após a sua confirmação.</item>
+    </plurals>
+
+    <string name="entry_mapping_degradation_role_count">%1$d × %2$s</string>
+    <string name="entry_mapping_degradation_dialog_details">Ver entradas afetadas</string>
+    <string name="entry_mapping_degradation_entry_line">%1$s · %2$s</string>
+    <plurals name="entry_mapping_degradation_dialog_overflow">
+        <item quantity="one">Mais %1$d entrada</item>
+        <item quantity="other">Mais %1$d entradas</item>
+        <item quantity="many">Mais %1$d entradas</item>
+    </plurals>
+
+    <string name="entry_mapping_degradation_dialog_confirm">Mover de qualquer forma</string>
+    <string name="entry_mapping_degradation_dialog_cancel">Cancelar e manter os originais</string>
+    <plurals name="entry_mapping_copy_degradation_summary">
+        <item quantity="one">Copiado. %1$d entrada contém semântica para a qual o cofre de destino não tem canal.</item>
+        <item quantity="other">Copiado. %1$d entradas contêm semântica para a qual o cofre de destino não tem canal.</item>
+        <item quantity="many">Copiado. %1$d entradas contêm semântica para a qual o cofre de destino não tem canal.</item>
+    </plurals>
+
+    <string name="entry_mapping_move_aborted_sources_preserved">Movimento cancelado — as entradas originais foram mantidas.</string>
+    <string name="entry_mapping_move_rollback_incomplete">Movimento cancelado, mas não foi possível restaurar alguns estados originais das entradas. Volte a carregar e reveja as entradas antes de tentar novamente.</string>
+    <string name="entry_mapping_move_source_delete_failed">O movimento terminou, mas a eliminação das entradas originais falhou — os originais foram mantidos junto com as cópias.</string>
+    <plurals name="entry_mapping_move_partial_source_outcome">
+        <item quantity="one">Movimentação parcial: origens eliminadas: %1$d de %2$d; conservadas: %3$d.</item>
+        <item quantity="other">Movimentação parcial: origens eliminadas: %1$d de %2$d; conservadas: %3$d.</item>
+        <item quantity="many">Movimentação parcial: origens eliminadas: %1$d de %2$d; conservadas: %3$d.</item>
+    </plurals>
+    <string name="entry_mapping_role_title">Título</string>
+    <string name="entry_mapping_role_username">Nome de utilizador</string>
+    <string name="entry_mapping_role_password">Palavra-passe</string>
+    <string name="entry_mapping_role_url">Endereço web</string>
+    <string name="entry_mapping_role_notes">Notas</string>
+    <string name="entry_mapping_role_totp">Authenticator (TOTP)</string>
+    <string name="entry_mapping_role_custom_field">Campos personalizados</string>
+    <string name="entry_mapping_role_content_extensions">Conteúdo expandido</string>
+    <string name="entry_mapping_role_attachment">Anexos</string>
+    <string name="entry_mapping_role_password_history">Histórico de palavras-passe</string>
+    <string name="entry_mapping_role_ssh_key">Chave SSH</string>
+    <string name="entry_mapping_role_wifi">Definições de Wi-Fi</string>
+    <string name="entry_mapping_role_sso">Fornecedor de SSO</string>
+    <string name="entry_mapping_role_passkey">Ligações Passkey</string>
+    <string name="entry_mapping_role_icon">Ícone personalizado</string>
+    <string name="entry_mapping_role_favorite">Favorito</string>
+    <string name="entry_mapping_role_sort_order">Ordem de classificação</string>
+    <string name="entry_mapping_role_archived">Estado de arquivo</string>
+    <string name="entry_mapping_role_category">Categoria</string>
+    <string name="entry_mapping_role_entry_uuid">Identificador de entrada (UUID)</string>
+    <string name="entry_mapping_role_link_refs">Ligações de entrada</string>
+    <string name="entry_mapping_role_bound_relations">Itens ligados</string>
+    <string name="transfer_note_include">Incluir a nota vinculada</string>
+    <string name="transfer_note_snapshot">O Bitwarden recebe uma cópia criptografada. A nota original fica no Monica; as alterações futuras são independentes.</string>
+    <string name="transfer_note_unavailable">A nota não cabe em um campo, contém arquivos ou está indisponível. A original será mantida.</string>
+    <string name="transfer_note_omit">Transferir apenas a senha, sem copiar a nota vinculada.</string>
+    <string name="transfer_sync_before_return">Sincronize este cofre Bitwarden e tente novamente. A versão atual não foi verificada.</string>
+    <string name="transfer_binding_changed">O item ou a nota mudou. Inicie a transferência novamente.</string>
+    <string name="transfer_binding_unresolved">Estes vínculos não podem ser transferidos juntos. Verifique o cofre de origem.</string>
+    <string name="transfer_between_bitwarden_accounts">Para transferir um item entre contas Bitwarden, copie-o primeiro. Confirme que a cópia foi sincronizada antes de remover o original.</string>
+    <string name="attachment_copy_without_files">Copiar %1$d itens? Os %2$d itens com anexos serão copiados sem eles. Todos os originais e os respetivos anexos permanecerão no cofre de origem.</string>
+    <string name="transfer_note_files_blocked">Esta lista não permite transferir para o Bitwarden as imagens ou os anexos desta nota. A nota original e os ficheiros ficam no cofre de origem.</string>
+</resources>

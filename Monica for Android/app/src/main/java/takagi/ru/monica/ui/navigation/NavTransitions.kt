@@ -62,7 +62,7 @@ fun parallaxEnterFromLeft(direction: Int = 1): EnterTransition =
         initialOffsetX = { fullWidth -> -fullWidth / 12 * direction },
     ) + fadeIn(animationSpec = tweenBack())
 
-/** EasyNotes 风格页面进入：从 0.9 缩放到 1，同时淡入。 */
+/** EasyNotes 风格页面进入：从 0.98 缩放到 1，同时淡入。 */
 fun easyNotesScreenEnter(): EnterTransition =
     fadeIn(animationSpec = tween(EASY_NOTES_FADE_DURATION)) +
         scaleIn(
@@ -70,7 +70,7 @@ fun easyNotesScreenEnter(): EnterTransition =
             animationSpec = tween(EASY_NOTES_SCALE_DURATION)
         )
 
-/** EasyNotes 风格页面退出：从 1 缩到 0.9，同时淡出。 */
+/** EasyNotes 风格页面退出：从 1 缩到 0.98，同时淡出。 */
 fun easyNotesScreenExit(): ExitTransition =
     fadeOut(animationSpec = tween(EASY_NOTES_FADE_DURATION)) +
         scaleOut(

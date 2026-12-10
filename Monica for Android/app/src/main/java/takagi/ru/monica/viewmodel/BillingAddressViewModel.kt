@@ -56,6 +56,7 @@ class BillingAddressViewModel(
         val groupUuid: String?
     )
 
+    private val transferContext = context?.applicationContext
     private val attachmentFacade = context?.applicationContext?.let(AttachmentContainer::facade)
     private val cardFaceAttachmentManager = CardFaceAttachmentManager(repository, attachmentFacade, null)
 
@@ -279,6 +280,7 @@ class BillingAddressViewModel(
                     "Reload the MDBX editor before saving"
                 }
                 val existingItem = if (latest.mdbxDatabaseId != null) latest.copy(mdbxNativeRef = expectedMdbxRef) else latest
+                takagi.ru.monica.bitwarden.service.BitwardenTransferGuard.requirePortable(transferContext, existingItem)
                 val oldData = parseAddressData(existingItem.itemData)
                 val backendChanged = existingItem.mdbxDatabaseId != mdbxDatabaseId ||
                     existingItem.keepassDatabaseId != keepassDatabaseId
@@ -391,6 +393,7 @@ class BillingAddressViewModel(
     ): Long? {
         if (!FeatureFlags.ENABLE_MONICA_LOCAL_STORAGE) return null
         if (item.itemType != ItemType.BILLING_ADDRESS || item.hasOwnershipConflict()) return null
+        takagi.ru.monica.bitwarden.service.BitwardenTransferGuard.requirePortable(transferContext, item)
         val localCopy = item.asMonicaLocalCopy(categoryId).copy(
             createdAt = Date(),
             updatedAt = Date()
@@ -407,6 +410,7 @@ class BillingAddressViewModel(
         mdbxFolderId: String? = null
     ): Long? {
         if (item.itemType != ItemType.BILLING_ADDRESS) return null
+        takagi.ru.monica.bitwarden.service.BitwardenTransferGuard.requirePortable(transferContext, item)
         val addressData = parseAddressData(item.itemData) ?: return null
         val isLocal = keepassDatabaseId == null && mdbxDatabaseId == null
         if (isLocal && !FeatureFlags.ENABLE_MONICA_LOCAL_STORAGE) return null

@@ -305,7 +305,7 @@ internal fun PasswordDetailContentSurface(
                         onCreateSend = null,
                         onEdit = { onEdit() },
                         onDelete = {},
-                        resolvedTotp = totpData,
+                        resolvedTotp = totpData?.let { passwordEntry to it },
                         onResyncUnreadable = {},
                         isResyncingUnreadable = false,
                     )

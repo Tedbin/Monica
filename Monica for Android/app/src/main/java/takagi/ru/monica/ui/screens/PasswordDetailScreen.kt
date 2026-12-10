@@ -11,6 +11,7 @@ import takagi.ru.monica.ui.components.DetailGroupItem
 import takagi.ru.monica.ui.components.entryGroupShape
 
 import takagi.ru.monica.data.passwordProjectKey
+import takagi.ru.monica.data.explicitPasswordGroupId
 import takagi.ru.monica.data.model.ProjectCredentialGroup
 import takagi.ru.monica.data.model.PasswordContentBlocks
 import takagi.ru.monica.ui.components.PasswordContentBlockCard
@@ -66,6 +67,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.text.input.ImeAction
 import androidx.fragment.app.FragmentActivity
+import takagi.ru.monica.ui.haptic.hapticClick
 import takagi.ru.monica.utils.BiometricHelper
 import takagi.ru.monica.utils.ClipboardUtils
 import takagi.ru.monica.utils.PasskeySupportCatalog
@@ -110,6 +112,7 @@ import takagi.ru.monica.ui.model.SecretValueState
 import takagi.ru.monica.ui.model.PasswordReadFailure
 import takagi.ru.monica.ui.components.UnreadablePasswordField
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import takagi.ru.monica.ui.components.InfoField
@@ -197,6 +200,7 @@ fun PasswordDetailScreen(
 ) {
     val vaultRemarks = rememberBitwardenVaultRemarks()
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val securityManager = takagi.ru.monica.ui.rememberUiSecurityManager()
     DisposableEffect(passwordId) {
         val nativeRead = viewModel.holdNativeKeePassEntryRead(passwordId)
@@ -206,7 +210,11 @@ fun PasswordDetailScreen(
     var showPasskeyPicker by remember { mutableStateOf(false) }
     val allPasskeys by (passkeyViewModel?.allPasskeys?.collectAsState(initial = emptyList()) ?: remember { mutableStateOf(emptyList()) })
     val settingsManager = remember { SettingsManager(context) }
-    val settings by settingsManager.settingsFlow.collectAsState(initial = AppSettings())
+    val returned = LocalReturnedPasswordDetail.current
+    val entryState = LocalPasswordDetailEntry.current
+    val hostLifecycle = (androidx.activity.compose.LocalActivity.current as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+    val loadedSettings by settingsManager.settingsFlow.collectAsState(initial = returned?.frame?.settings)
+    val settings = loadedSettings ?: AppSettings()
     val database = remember { PasswordDatabase.getDatabase(context.applicationContext) }
     val attachmentFacade = remember(context.applicationContext) {
         AttachmentContainer.facade(context.applicationContext)
@@ -221,7 +229,7 @@ fun PasswordDetailScreen(
     }
     val mdbxDatabases = mdbxDatabaseState.orEmpty()
     val bitwardenVaults by database.bitwardenVaultDao().getAllVaultsFlow().collectAsState(initial = emptyList())
-    var isLeavingDetail by remember { mutableStateOf(false) }
+    var isLeavingDetail by remember(passwordId) { mutableStateOf(false) }
     val nativeDatabaseId = viewModel.nativeKeePassDatabaseId(passwordId)
     val nativeLockVersions by takagi.ru.monica.utils.KeePassKdbxService.nativeLockVersions.collectAsState()
     val originalNativeLockVersion = remember(passwordId) { nativeLockVersions[nativeDatabaseId] ?: 0L }
@@ -238,35 +246,31 @@ fun PasswordDetailScreen(
     }
     BackHandler(onBack = ::requestNavigateBack)
 
-    val detailSnapshotFlow = remember(viewModel, passwordId) {
-        viewModel.observePasswordDetailSnapshot(passwordId)
-    }
-    val detailSnapshotState by detailSnapshotFlow.collectAsState(
-        initial = PasswordDetailSnapshotState.Loading
-    )
-    val initialDetailDataLoaded = detailSnapshotState is PasswordDetailSnapshotState.Ready
+    // Detail snapshot state is driven by frame below.
 
     
     // 密码条目状态
-    var passwordEntry by remember { mutableStateOf<PasswordEntry?>(null) }
-    var groupPasswords by remember { mutableStateOf<List<PasswordEntry>>(emptyList()) }
+    var frame by remember(viewModel, passwordId) { mutableStateOf(returned?.frame) }
+    val passwordEntry = frame?.selected?.entry ?: initialSnapshot?.entry?.takeUnless { isLeavingDetail || it.isMdbxEntry() || it.isKeePassEntry() }
+    val groupPasswords = frame?.rows.orEmpty()
+    fun showEntryChange(updated: PasswordEntry) {
+        val current = frame ?: return
+        val snap = current.snapshots[updated.id]?.copy(entry = updated) ?: return
+        frame = current.copy(selected = if (current.selected.entry.id == updated.id) snap else current.selected,
+            snapshots = current.snapshots + (updated.id to snap), openings = emptyMap())
+    }
     var nativeGroupLoading by remember(passwordId) { mutableStateOf(false) }
     var nativeGroupIncomplete by remember(passwordId) { mutableStateOf(false) }
     var nativeGroupRequest by remember(passwordId) { mutableIntStateOf(0) }
     var nativeGroupRefresh by remember(passwordId) { mutableIntStateOf(0) }
     var observedNativeRows by remember(passwordId) { mutableStateOf<List<Pair<Long, String?>>?>(null) }
-    var detailSnapshots by remember(passwordId) { mutableStateOf<Map<Long, takagi.ru.monica.repository.PasswordDetailSnapshot>>(emptyMap()) }
-    var credentialMetadata by remember { mutableStateOf<Map<Long, ProjectCredentialGroup.Metadata>>(emptyMap()) }
-    LaunchedEffect(groupPasswords) {
-        credentialMetadata = withContext(Dispatchers.IO) {
-            val nativeFields = detailSnapshots.filterValues { it.entry.isMdbxEntry() }.mapValues { it.value.fields }
-            (viewModel.getCustomFieldsByEntryIds(groupPasswords.map { it.id }.filterNot { it in nativeFields }) + nativeFields).mapNotNull { (id, fields) ->
-                ProjectCredentialGroup.read(fields.map(takagi.ru.monica.data.CustomFieldDraft::fromCustomField))?.let { id to it }
-            }.toMap()
-        }
-    }
-
-    var displayPasswords by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+    val detailSnapshots = frame?.snapshots.orEmpty()
+    val credentialMetadata = frame?.metadata.orEmpty()
+    val credentialPlacementKnown = frame?.placementKnown == true
+    val editorOpenings = LocalPasswordEditorOpenings.current
+    val displayPasswords = frame?.passwords.orEmpty()
+    val initialDetailDataLoaded = frame != null
+    var fieldRefresh by remember(passwordId) { mutableIntStateOf(0) }
     var bitwardenFoldersByVault by remember {
         mutableStateOf<Map<Long, List<BitwardenFolder>>>(emptyMap())
     }
@@ -294,17 +298,17 @@ fun PasswordDetailScreen(
     )
     
     // 自定义字段状态
-    var customFields by remember { mutableStateOf<List<CustomField>>(emptyList()) }
+    val customFields = frame?.fields.orEmpty()
     val projectContentOwnerId = credentialMetadata.entries.filter { it.value.primary }
         .minByOrNull { it.value.passwordOrder }?.key ?: passwordId
-    LaunchedEffect(initialDetailDataLoaded, projectContentOwnerId, credentialMetadata) {
-        if (initialDetailDataLoaded && projectContentOwnerId != passwordId) {
-            customFields = detailSnapshots[projectContentOwnerId]?.fields ?: withContext(Dispatchers.IO) { viewModel.getCustomFieldsByEntryIdSync(projectContentOwnerId) }
-        }
-    }
     val historyFlow = remember(viewModel, passwordId) { viewModel.getPasswordHistoryFlow(passwordId) }
     val passwordHistory by historyFlow.collectAsState(initial = emptyList())
     val passwordHistoryVisibility = remember { mutableStateMapOf<Long, Boolean>() }
+    takagi.ru.monica.ui.components.SecretLifecycleLockGuard(
+        active = passwordHistoryVisibility.values.any { it },
+        sessionKey = passwordId,
+        onClear = { passwordHistoryVisibility.clear() },
+    )
     LaunchedEffect(passwordHistory.map { it.id }) {
         val retained = passwordHistory.map { it.id }.toSet()
         passwordHistoryVisibility.keys.toList().filterNot { it in retained }.forEach { passwordHistoryVisibility.remove(it) }
@@ -396,7 +400,9 @@ fun PasswordDetailScreen(
     }
     
     // 获取关联的TOTP数据
-    val linkedTotp by viewModel.getLinkedTotpFlow(passwordId).collectAsState(initial = null)
+    val linkedTotp by key(viewModel, passwordId) {
+        remember { viewModel.getLinkedTotpFlow(passwordId) }.collectAsState(initial = returned?.linked)
+    }
     val boundPasskeys by (passkeyViewModel?.getPasskeysByBoundPasswordId(passwordId)
         ?: kotlinx.coroutines.flow.flowOf(emptyList()))
         .collectAsState(initial = emptyList())
@@ -425,15 +431,19 @@ fun PasswordDetailScreen(
     }
     val boundNote by boundNoteFlow.collectAsState(initial = null)
     var showBoundNotePicker by remember { mutableStateOf(false) }
-    val detailTotp = remember(passwordEntry?.id, passwordEntry?.authenticatorKey, linkedTotp) {
-        linkedTotp ?: passwordEntry?.let(viewModel::resolvePasswordDetailAuthenticator)
+    val detailTotp = linkedTotp ?: frame?.authenticators?.get(passwordId)
+    val editFromDetail: (Long) -> Unit = { id ->
+        val opening = frame?.openings?.get(id)
+        editorOpenings?.offer(viewModel, opening)
+        if (opening != null) entryState?.editing(frame, linkedTotp, viewModel, hostLifecycle)
+        onEditPassword(id)
     }
 
     
     
     // 折叠面板状态
-    var personalInfoExpanded by remember { mutableStateOf(true) }
-    var addressInfoExpanded by remember { mutableStateOf(true) }
+    var personalInfoExpanded by remember(passwordId) { mutableStateOf(passwordEntry?.let(::hasPersonalInfo) ?: true) }
+    var addressInfoExpanded by remember(passwordId) { mutableStateOf(passwordEntry?.let(::hasAddressInfo) ?: true) }
     
     var isResyncingUnreadablePassword by remember { mutableStateOf(false) }
     val resyncUnreadable: (PasswordEntry) -> Unit = resync@{ targetEntry ->
@@ -443,30 +453,30 @@ fun PasswordDetailScreen(
                                     val result = viewModel.recoverUnreadableBitwardenEntry(targetEntry.id)
                                     val message = when (result) {
                                         BitwardenRecoveryResult.Success ->
-                                            context.getString(R.string.bitwarden_password_resync_success)
+                                            screenStrings.get(R.string.bitwarden_password_resync_success)
                                         is BitwardenRecoveryResult.Error ->
-                                            context.getString(R.string.bitwarden_password_resync_failed, result.message)
+                                            screenStrings.get(R.string.bitwarden_password_resync_failed, result.message)
                                         is BitwardenRecoveryResult.EmptyVaultBlocked ->
-                                            context.getString(R.string.bitwarden_password_resync_blocked, result.reason)
+                                            screenStrings.get(R.string.bitwarden_password_resync_blocked, result.reason)
                                     }
                                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                                     isResyncingUnreadablePassword = false
                                 }
                             }
 
-    var unavailablePasswordSources by remember { mutableStateOf<Map<Long, PasswordSource>>(emptyMap()) }
-    var passwordReadFailures by remember { mutableStateOf<Map<Long, PasswordReadFailure>>(emptyMap()) }
-
-    // One snapshot supplies account, secret and custom fields. A Room emission is not a native read request.
-    val allPasswords by viewModel.allPasswordsForUi.collectAsState(initial = emptyList())
+    val unavailablePasswordSources = frame?.unavailable.orEmpty()
+    val passwordReadFailures = frame?.failures.orEmpty()
+    val allPasswords by (if (passwordEntry?.isArchived == true) viewModel.archivedPasswordsForUi
+        else viewModel.allPasswordsForUi).collectAsState()
     val currentBack by rememberUpdatedState(onNavigateBack)
+    val currentEntry by rememberUpdatedState(passwordEntry)
     DisposableEffect(passwordId) {
         val listener = takagi.ru.monica.repository.Mdbx2NativeReadSessions.onRevoke {
             coroutineScope.launch {
-                if (passwordEntry?.isMdbxEntry() == true) {
+                if (currentEntry?.isMdbxEntry() == true) {
                     isLeavingDetail = true
-                    passwordEntry = null; groupPasswords = emptyList(); detailSnapshots = emptyMap()
-                    displayPasswords = emptyMap(); customFields = emptyList(); credentialMetadata = emptyMap()
+                    frame = null
+                    entryState?.clear()
                     currentBack()
                 }
             }
@@ -486,16 +496,16 @@ fun PasswordDetailScreen(
             (source == null || snapshot.sourceIdentity != withContext(Dispatchers.IO) {
                 runCatching { takagi.ru.monica.repository.MdbxOperationJournal.source(source) }.getOrNull()
             })) {
-            passwordEntry = null; groupPasswords = emptyList(); detailSnapshots = emptyMap()
-            displayPasswords = emptyMap(); customFields = emptyList(); credentialMetadata = emptyMap()
+            frame = null
+            entryState?.clear()
             requestNavigateBack()
         }
     }
 
     fun detailUnavailable(error: Exception) {
         android.util.Log.w("PasswordDetailScreen", "Detail unavailable: ${error::class.simpleName}")
-        passwordEntry = null; groupPasswords = emptyList(); detailSnapshots = emptyMap()
-        displayPasswords = emptyMap(); customFields = emptyList(); credentialMetadata = emptyMap()
+        frame = null
+        entryState?.clear()
         Toast.makeText(context, R.string.legacy_ui_view_load_failed, Toast.LENGTH_SHORT).show()
         requestNavigateBack()
     }
@@ -519,112 +529,142 @@ fun PasswordDetailScreen(
         }
     }
 
-    suspend fun publishDetailSnapshots(snapshots: List<takagi.ru.monica.repository.PasswordDetailSnapshot>) {
+    suspend fun publishDetailSnapshots(
+        snapshots: List<takagi.ru.monica.repository.PasswordDetailSnapshot>,
+        projectIndex: List<PasswordEntry> = emptyList(),
+        groupResolved: Boolean = false,
+    ) {
         val selected = snapshots.firstOrNull { it.entry.id == passwordId } ?: return
         snapshots.forEach { it.requireCurrent() }
-        val states = withContext(Dispatchers.IO) {
-            snapshots.associate { it.entry.id to viewModel.inspectDetailSecretState(it.entry) }
+        val generation = takagi.ru.monica.security.SessionManager.lockGeneration.value
+        val presentation = loadedSettings
+        val prepared = withContext(Dispatchers.IO) {
+            val access = if (editorOpenings == null || presentation == null || selected.entry.isArchived) null
+                else editorReadAccess(selected.entry, context, generation)
+            val states = snapshots.associate { it.entry.id to viewModel.inspectDetailSecretState(it.entry) }
+            val fields = snapshots.associate { it.entry.id to it.fields }
+            val metadata = fields.mapNotNull { (id, values) ->
+                ProjectCredentialGroup.read(values.map(takagi.ru.monica.data.CustomFieldDraft::fromCustomField))?.let { id to it }
+            }.toMap()
+            val opening = if (access != null && presentation != null)
+                prepareDetailEditorOpenings(selected.entry, snapshots.map { it.entry }, fields, states, projectIndex,
+                    presentation, securityManager, access)
+                else emptyMap()
+            val authenticators = snapshots.mapNotNull { row -> viewModel.resolvePasswordDetailAuthenticator(row.entry)?.let { row.entry.id to it } }.toMap()
+            val known = groupResolved || selected.entry.explicitPasswordGroupId() == null ||
+                (selected.entry.isMdbxEntry() && metadata.size == snapshots.size && metadata.values.any { it.primary })
+            PasswordDetailFrame(selected, snapshots.associateBy { it.entry.id }, metadata, states, authenticators, opening,
+                presentation, known, groupResolved)
         }
         if (isLeavingDetail) return
         snapshots.forEach { it.requireCurrent() }
-        detailSnapshots = snapshots.associateBy { it.entry.id }
-        passwordEntry = selected.entry
-        groupPasswords = snapshots.map { it.entry }
-        customFields = selected.fields
-        displayPasswords = states.mapNotNull { (id, state) -> when (state) {
-            is SecretValueState.Available -> id to state.value
-            SecretValueState.Empty, SecretValueState.Hidden -> id to ""
-            is SecretValueState.Unreadable -> null
-        } }.toMap()
-        unavailablePasswordSources = states.mapNotNull { (id, state) ->
-            (state as? SecretValueState.Unreadable)?.let { id to it.source }
-        }.toMap()
-        passwordReadFailures = states.mapNotNull { (id, state) ->
-            (state as? SecretValueState.Unreadable)?.let { id to it.reason }
-        }.toMap()
+        frame = prepared
         personalInfoExpanded = hasPersonalInfo(selected.entry)
         addressInfoExpanded = hasAddressInfo(selected.entry)
     }
 
-    LaunchedEffect(detailSnapshotState) {
+    LaunchedEffect(passwordId) {
         if (isLeavingDetail) return@LaunchedEffect
-        when (val state = detailSnapshotState) {
-            PasswordDetailSnapshotState.Loading -> {
-                passwordEntry = null
-                groupPasswords = emptyList()
-                displayPasswords = emptyMap()
-                unavailablePasswordSources = emptyMap()
-                passwordReadFailures = emptyMap()
-                customFields = emptyList()
-            }
-
-            is PasswordDetailSnapshotState.Ready -> {
-                val snapshot = state.snapshot
-                passwordEntry = snapshot.entry
-                groupPasswords = snapshot.groupPasswords
-                displayPasswords = snapshot.displayPasswords
-                unavailablePasswordSources = snapshot.unavailablePasswordSources
-                passwordReadFailures = snapshot.secretStates.mapNotNull { (id, secretState) ->
-                    (secretState as? SecretValueState.Unreadable)?.let { id to it.reason }
-                }.toMap()
-                customFields = snapshot.customFields
-                personalInfoExpanded = hasPersonalInfo(snapshot.entry)
-                addressInfoExpanded = hasAddressInfo(snapshot.entry)
-                snapshot.customFieldsError?.let { error ->
-                    android.util.Log.w(
-                        "PasswordDetailScreen",
-                        "Password detail custom fields unavailable: ${error::class.simpleName}"
-                    )
+        // Back remounts this destination with its complete group. The observer below rechecks the
+        // source without clearing it or publishing just the selected row.
+        if (returned != null) return@LaunchedEffect
+        val snapshot = try {
+            initialSnapshot?.also {
+                require(it.entry.id == passwordId) { "Detail snapshot belongs to another entry" }
+                it.requireCurrent()
+            } ?: withContext(Dispatchers.IO) { viewModel.readPasswordDetail(passwordId) }
+                ?: throw IllegalStateException("Entry unavailable")
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { detailUnavailable(error); return@LaunchedEffect }
+        if (isLeavingDetail) return@LaunchedEffect
+        val entry = snapshot.entry
+        if (!takagi.ru.monica.data.BusinessStoragePolicy.isAllowedBusinessEntry(entry)) {
+            detailUnavailable(IllegalStateException("Entry unavailable"))
+            return@LaunchedEffect
+        }
+        // Native selected content is usable before resolving other group members.
+        nativeGroupLoading = entry.isMdbxEntry() && !entry.passwordGroupId.isNullOrBlank()
+        try { publishDetailSnapshots(listOf(snapshot), allPasswords) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { detailUnavailable(error); return@LaunchedEffect }
+        if (entry.keepassDatabaseId != null && !entry.keepassEntryUuid.isNullOrBlank()) {
+            launch(Dispatchers.IO) {
+                runCatching {
+                    AttachmentContainer.keepassReconciler(context).reconcile(
+                        passwordId = entry.id, databaseId = entry.keepassDatabaseId, entryUuid = entry.keepassEntryUuid)
+                }.onFailure { error ->
+                    android.util.Log.w("PasswordDetailScreen", "KeePass attachment metadata reconcile failed: ${error::class.simpleName}")
                 }
             }
 
-            PasswordDetailSnapshotState.NotFound -> {
-                passwordEntry = null
-                groupPasswords = emptyList()
-                displayPasswords = emptyMap()
-                unavailablePasswordSources = emptyMap()
-                passwordReadFailures = emptyMap()
-                customFields = emptyList()
-            }
-
-            is PasswordDetailSnapshotState.Failed -> {
-                passwordEntry = null
-                groupPasswords = emptyList()
-                displayPasswords = emptyMap()
-                unavailablePasswordSources = emptyMap()
-                passwordReadFailures = emptyMap()
-                customFields = emptyList()
-                android.util.Log.e(
-                    "PasswordDetailScreen",
-                    "Password detail snapshot failed",
-                    state.error
-                )
-            }
         }
     }
 
-    LaunchedEffect(
-        passwordEntry?.id,
-        passwordEntry?.keepassDatabaseId,
-        passwordEntry?.keepassEntryUuid,
-    ) {
-        val entry = passwordEntry ?: return@LaunchedEffect
-        val databaseId = entry.keepassDatabaseId ?: return@LaunchedEffect
-        val entryUuid = entry.keepassEntryUuid?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
-        withContext(Dispatchers.IO) {
-            runCatching {
-                AttachmentContainer.keepassReconciler(context).reconcile(
-                    passwordId = entry.id,
-                    databaseId = databaseId,
-                    entryUuid = entryUuid,
-                )
-            }.onFailure { error ->
-                android.util.Log.w(
-                    "PasswordDetailScreen",
-                    "KeePass attachment metadata reconcile failed: ${error::class.simpleName}"
-                )
+    LaunchedEffect(passwordEntry?.mdbxNativeRef, nativeGroupRefresh) {
+        val request = ++nativeGroupRequest
+        val primary = detailSnapshots[passwordId]?.takeIf { it.entry.isMdbxEntry() } ?: return@LaunchedEffect
+        nativeGroupIncomplete = false
+        nativeGroupLoading = !primary.entry.passwordGroupId.isNullOrBlank()
+        try {
+            val group = withContext(Dispatchers.IO) { viewModel.readMdbxPasswordDetailGroup(primary) }
+            primary.requireCurrent()
+            if (!isLeavingDetail) {
+                val otherSources = resolvePasswordDetailGroupPasswords(primary.entry, allPasswords)
+                    .filter { !it.isMdbxEntry() || it.mdbxDatabaseId != primary.entry.mdbxDatabaseId }
+                publishDetailSnapshots(group.members + resolveDetailSnapshots(otherSources), groupResolved = group.complete)
+                nativeGroupIncomplete = !group.complete
             }
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) {
+            nativeGroupIncomplete = true
+            android.util.Log.w("PasswordDetailScreen", "MDBX group unavailable: ${error::class.simpleName}")
+        } finally { if (request == nativeGroupRequest) nativeGroupLoading = false }
+    }
+
+    LaunchedEffect(allPasswords, initialDetailDataLoaded, loadedSettings != null, fieldRefresh) {
+        if (!initialDetailDataLoaded || isLeavingDetail) return@LaunchedEffect
+        val current = passwordEntry ?: return@LaunchedEffect
+        val projection = allPasswords.find { it.id == passwordId } ?: current
+        if (current.isMdbxEntry()) {
+            // Compare the incoming identity/revision, before replacing it with the displayed native snapshot.
+            val related = allPasswords.filter { it.id == passwordId || it.passwordProjectKey() == current.passwordProjectKey() }
+            val version = related.map { it.id to (it.mdbxNativeRef ?: if (it.isMdbxEntry()) null else it.hashCode().toString()) }
+            // An initial empty StateFlow value is not a source revision.
+            if (related.none { it.id == passwordId }) return@LaunchedEffect
+            val previous = observedNativeRows
+            observedNativeRows = version
+            if (previous == null) {
+                if (related.any { it.id != passwordId && it.mdbxDatabaseId != current.mdbxDatabaseId }) nativeGroupRefresh++
+                return@LaunchedEffect
+            }
+            if (previous == version) return@LaunchedEffect
+            try {
+                val snapshot = withContext(Dispatchers.IO) { viewModel.readPasswordDetail(passwordId) } ?: return@LaunchedEffect
+                nativeGroupLoading = !snapshot.entry.passwordGroupId.isNullOrBlank()
+                publishDetailSnapshots(listOf(snapshot))
+                nativeGroupRefresh++
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { detailUnavailable(error) }
+            return@LaunchedEffect
         }
+        val indexed = allPasswords.any { it.id == passwordId }
+        // The empty initial list is not a one-account project. On a real deletion, leave detail.
+        if (!indexed && frame?.complete == true) {
+            val exists = try { withContext(Dispatchers.IO) { viewModel.getRawPasswordEntryById(passwordId)?.isDeleted == false } }
+                catch (e: CancellationException) { throw e }
+                catch (e: Exception) { detailUnavailable(e); return@LaunchedEffect }
+            if (!exists) detailUnavailable(IllegalStateException("Detail removed"))
+            return@LaunchedEffect
+        }
+        val rows = resolvePasswordDetailGroupPasswords(projection, allPasswords).ifEmpty { listOf(projection) }
+        try {
+            val snapshots = resolveDetailSnapshots(rows)
+            check(snapshots.any { it.entry.id == passwordId && !it.entry.isDeleted }) { "Detail removed" }
+            if (snapshots.size != rows.size && frame?.complete == true) return@LaunchedEffect
+            publishDetailSnapshots(snapshots, allPasswords, indexed && snapshots.size == rows.size)
+        }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { detailUnavailable(error) }
     }
 
     LaunchedEffect(groupPasswords) {
@@ -649,7 +689,7 @@ fun PasswordDetailScreen(
         read = { viewModel.readQrTemplateValues(id) },
         save = { block ->
             viewModel.appendPasswordQrTemplate(id, block)
-            if (id == passwordId) customFields = viewModel.getCustomFieldsByEntryIdSync(id)
+            if (id == passwordId) fieldRefresh++
         }, forEntry = ::qrActions)
     CompositionLocalProvider(takagi.ru.monica.ui.components.LocalQrTemplateActions provides qrActions(passwordId)) {
     val bottomClearance = takagi.ru.monica.ui.main.layout.floatingBottomNavClearance()
@@ -695,7 +735,7 @@ fun PasswordDetailScreen(
                         onClick = {
                             passwordEntry?.let { entry ->
                                 viewModel.toggleFavorite(entry.id, !entry.isFavorite)
-                                passwordEntry = entry.copy(isFavorite = !entry.isFavorite)
+                                showEntryChange(entry.copy(isFavorite = !entry.isFavorite))
                             }
                         },
                         tint = if (passwordEntry?.isFavorite == true) MaterialTheme.colorScheme.primary else null
@@ -703,7 +743,7 @@ fun PasswordDetailScreen(
                     ActionStripItem(
                         icon = MonicaIcons.Action.edit,
                         contentDescription = stringResource(R.string.edit),
-                        onClick = { onEditPassword(passwordId) }
+                        onClick = { editFromDetail(passwordId) }
                     ),
                     ActionStripItem(
                         icon = if (passwordEntry?.isArchived == true) Icons.Default.Unarchive else Icons.Default.Archive,
@@ -716,7 +756,7 @@ fun PasswordDetailScreen(
                             passwordEntry?.let { entry ->
                                 if (entry.isArchived) {
                                     viewModel.unarchivePassword(entry.id)
-                                    passwordEntry = entry.copy(isArchived = false, archivedAt = null)
+                                    showEntryChange(entry.copy(isArchived = false, archivedAt = null))
                                 } else {
                                     showArchiveDialog = true
                                 }
@@ -753,7 +793,7 @@ fun PasswordDetailScreen(
                 bitwardenFoldersByVault,
                 featureAvailability,
                 settings,
-                context
+                screenStrings
             ) {
                 val entries = groupPasswords.ifEmpty { listOf(entry) }
                 val infos = entries.map { candidate ->
@@ -766,14 +806,14 @@ fun PasswordDetailScreen(
                         bitwardenVaults = bitwardenVaults,
                         bitwardenFoldersByVault = bitwardenFoldersByVault,
                         featureAvailability = featureAvailability,
-                        localSourceLabel = context.getString(R.string.database_source_local),
-                        keepassSourceLabel = context.getString(R.string.database_source_keepass),
+                        localSourceLabel = screenStrings.get(R.string.database_source_local),
+                        keepassSourceLabel = screenStrings.get(R.string.database_source_keepass),
                         mdbxSourceLabel = "MDBX",
-                        bitwardenSourceLabel = context.getString(R.string.filter_bitwarden),
-                        passwordOwnerConflictShortLabel = context.getString(R.string.password_owner_conflict_short),
-                        passwordOwnerConflictDatabaseLabel = context.getString(R.string.password_owner_conflict_database),
-                        passwordOwnerConflictDisplayLabel = context.getString(R.string.password_owner_conflict_display),
-                        rootLabel = context.getString(R.string.folder_no_folder_root)
+                        bitwardenSourceLabel = screenStrings.get(R.string.filter_bitwarden),
+                        passwordOwnerConflictShortLabel = screenStrings.get(R.string.password_owner_conflict_short),
+                        passwordOwnerConflictDatabaseLabel = screenStrings.get(R.string.password_owner_conflict_database),
+                        passwordOwnerConflictDisplayLabel = screenStrings.get(R.string.password_owner_conflict_display),
+                        rootLabel = screenStrings.get(R.string.folder_no_folder_root)
                     )
                 }
                 val currentInfo = infos.firstOrNull { it.entryId == entry.id }
@@ -786,14 +826,14 @@ fun PasswordDetailScreen(
                         bitwardenVaults = bitwardenVaults,
                         bitwardenFoldersByVault = bitwardenFoldersByVault,
                         featureAvailability = featureAvailability,
-                        localSourceLabel = context.getString(R.string.database_source_local),
-                        keepassSourceLabel = context.getString(R.string.database_source_keepass),
+                        localSourceLabel = screenStrings.get(R.string.database_source_local),
+                        keepassSourceLabel = screenStrings.get(R.string.database_source_keepass),
                         mdbxSourceLabel = "MDBX",
-                        bitwardenSourceLabel = context.getString(R.string.filter_bitwarden),
-                        passwordOwnerConflictShortLabel = context.getString(R.string.password_owner_conflict_short),
-                        passwordOwnerConflictDatabaseLabel = context.getString(R.string.password_owner_conflict_database),
-                        passwordOwnerConflictDisplayLabel = context.getString(R.string.password_owner_conflict_display),
-                        rootLabel = context.getString(R.string.folder_no_folder_root)
+                        bitwardenSourceLabel = screenStrings.get(R.string.filter_bitwarden),
+                        passwordOwnerConflictShortLabel = screenStrings.get(R.string.password_owner_conflict_short),
+                        passwordOwnerConflictDatabaseLabel = screenStrings.get(R.string.password_owner_conflict_database),
+                        passwordOwnerConflictDisplayLabel = screenStrings.get(R.string.password_owner_conflict_display),
+                        rootLabel = screenStrings.get(R.string.folder_no_folder_root)
                     )
                 listOf(currentInfo) + infos
                     .filterNot { it.entryId == entry.id }
@@ -948,24 +988,31 @@ fun PasswordDetailScreen(
                     )
                 }
 
-                val credentialGroups = if (credentialMetadata.isNotEmpty() ||
+                // Other sections must not occupy the account cards' positions while an explicit
+                // group is unresolved. The real item header is already visible on a cold open.
+                if (!entry.isMdbxEntry() && (frame == null || !credentialPlacementKnown)) return@LazyColumn
+                val credentialGroups = if (credentialPlacementKnown && (credentialMetadata.isNotEmpty() ||
                     (!entry.isSsoLogin() && !isGpgTemplate && !isApiTemplate &&
-                    (shouldShowBasicInfo || shouldShowPasswordCard || detailTotp != null)))
+                    (shouldShowBasicInfo || shouldShowPasswordCard || detailTotp != null))))
                     ProjectCredentialGroup.rowGroups(detailPasswords, credentialMetadata)
                 else emptyList()
-                if (credentialGroups.isNotEmpty()) {
-                    val primaryRows = credentialGroups.first()
+                val primaryRows = if (credentialMetadata.isEmpty()) credentialGroups.firstOrNull()
+                    else credentialGroups.firstOrNull { credentialMetadata[it.first().id]?.primary == true }
+                val secondaryGroups = credentialGroups.filterNot { it === primaryRows }
+                val selectedAuthenticator = detailTotp?.let { selectedEntry to it }
+                if (primaryRows != null) {
                     item("primary_project_credential") {
                         ProjectCredentialDetailCard(primaryRows, credentialMetadata, displayPasswords, unavailablePasswordSources,
-                            context, settings, onCreateSend, onEditPassword,
+                            context, settings, onCreateSend, editFromDetail,
+                            parsedAuthenticators = frame?.authenticators.orEmpty(),
                             onResyncUnreadable = resyncUnreadable, isResyncingUnreadable = isResyncingUnreadablePassword,
                             passwordReadFailures = passwordReadFailures,
                             onDelete = { pendingDeleteEntry = it },
-                            resolvedTotp = if (credentialMetadata.isEmpty() && credentialGroups.size == 1) detailTotp else null,
+                            resolvedTotp = selectedAuthenticator?.takeIf { primaryRows.any { row -> row.id == passwordId } },
                             separatedUsername = if (credentialMetadata.isEmpty() && credentialGroups.size == 1 && settings.separateUsernameAccountEnabled) separatedUsername else "")
                     }
                 }
-                if (shouldShowBasicInfo && credentialGroups.isEmpty()) {
+                if (credentialPlacementKnown && shouldShowBasicInfo && credentialGroups.isEmpty()) {
                     item("basic_info") {
                         BasicInfoCard(
                             entry = entry,
@@ -987,7 +1034,7 @@ fun PasswordDetailScreen(
                     }
                 }
 
-                if (shouldShowPasswordCard && !isGpgTemplate && !isApiTemplate && credentialGroups.isEmpty()) {
+                if (credentialPlacementKnown && shouldShowPasswordCard && !isGpgTemplate && !isApiTemplate && credentialGroups.isEmpty()) {
                     item("passwords") {
                         PasswordListCard(
                             passwords = detailPasswords,
@@ -1015,7 +1062,7 @@ fun PasswordDetailScreen(
                     }
                 }
 
-                val orderedContent = takagi.ru.monica.data.model.PasswordWalletProjection.walletOrder(savedContentOrder + credentialGroups.drop(1).map { ProjectCredentialGroup.token(ProjectCredentialGroup.rowGroupId(it, credentialMetadata)) } + detailBlocks.map { it.token } + listOf("AUTHENTICATOR", "PAYMENT", "DOCUMENT", "CUSTOM_FIELDS", "ATTACHMENTS", "NOTES", "CONTACT", "ADDRESS"))
+                val orderedContent = takagi.ru.monica.data.model.PasswordWalletProjection.walletOrder(savedContentOrder + secondaryGroups.map { ProjectCredentialGroup.token(ProjectCredentialGroup.rowGroupId(it, credentialMetadata)) } + detailBlocks.map { it.token } + listOf("AUTHENTICATOR", "PAYMENT", "DOCUMENT", "CUSTOM_FIELDS", "ATTACHMENTS", "NOTES", "CONTACT", "ADDRESS"))
                 val walletSections = orderedContent.filter { section ->
                     val supplemental = displayCustomFields.any { field ->
                         takagi.ru.monica.ui.components.EntrySupplementalSpecs.forSection(section).any {
@@ -1037,13 +1084,15 @@ fun PasswordDetailScreen(
                     }
                 }
                 orderedContent.forEach { section ->
-                    credentialGroups.drop(1).firstOrNull { ProjectCredentialGroup.token(ProjectCredentialGroup.rowGroupId(it, credentialMetadata)) == section }?.let { rows ->
+                    secondaryGroups.firstOrNull { ProjectCredentialGroup.token(ProjectCredentialGroup.rowGroupId(it, credentialMetadata)) == section }?.let { rows ->
                         item(key = section) {
                             ProjectCredentialDetailCard(rows, credentialMetadata, displayPasswords, unavailablePasswordSources,
-                                context, settings, onCreateSend, onEditPassword,
+                                context, settings, onCreateSend, editFromDetail,
                             onResyncUnreadable = resyncUnreadable, isResyncingUnreadable = isResyncingUnreadablePassword,
                                 passwordReadFailures = passwordReadFailures,
-                                onDelete = { pendingDeleteEntry = it })
+                                onDelete = { pendingDeleteEntry = it },
+                                parsedAuthenticators = frame?.authenticators.orEmpty(),
+                                resolvedTotp = selectedAuthenticator?.takeIf { rows.any { row -> row.id == passwordId } })
                         }
                     }
                     detailBlocks.firstOrNull { it.token == section }?.let { stored ->
@@ -1055,10 +1104,10 @@ fun PasswordDetailScreen(
                     }
                     when (section) {
                         "AUTHENTICATOR" -> {
-                if (credentialGroups.isEmpty()) detailTotp?.let { data ->
+                if (credentialPlacementKnown && credentialGroups.isEmpty()) detailTotp?.let { data ->
                     item("totp") {
                         takagi.ru.monica.ui.components.PasswordAuthenticatorCard(
-                            entry, data, settings, onEdit = { onEditPassword(entry.id) })
+                            entry, data, settings, onEdit = { editFromDetail(entry.id) })
                     }
                 }
                         }
@@ -1106,6 +1155,8 @@ fun PasswordDetailScreen(
                     } else null
                     takagi.ru.monica.attachments.ui.AttachmentsDetailSection(
                         owner = takagi.ru.monica.attachments.model.AttachmentOwner.password(entry.id),
+                        reuseLocalThumbnails = takagi.ru.monica.data.isLocalPasswordOwnership(
+                            entry.keepassDatabaseId, entry.bitwardenVaultId, entry.mdbxDatabaseId),
                         excludedFileNames = excludedAttachmentNames,
                         bitwardenContext = bwContext,
                         keepassContext = kpContext
@@ -1132,7 +1183,7 @@ fun PasswordDetailScreen(
                             onChangeBoundNote = { showBoundNotePicker = true },
                             onClearBoundNote = {
                                 viewModel.updateBoundNoteId(entry.id, null)
-                                passwordEntry = entry.copy(boundNoteId = null)
+                                showEntryChange(entry.copy(boundNoteId = null))
                             }
                         )
                     }
@@ -1168,7 +1219,7 @@ fun PasswordDetailScreen(
                         currentInfo = storageInfoEntries.first(),
                         otherInfos = storageInfoEntries.drop(1),
                         onOpenPassword = onOpenPassword,
-                        onEditPassword = onEditPassword
+                        onEditPassword = editFromDetail
                     )
                 }
 
@@ -1405,7 +1456,7 @@ fun PasswordDetailScreen(
             selectedNoteId = boundNoteId,
             onSelect = { note ->
                 viewModel.updateBoundNoteId(passwordId, note.id)
-                passwordEntry = passwordEntry?.copy(boundNoteId = note.id)
+                passwordEntry?.let { showEntryChange(it.copy(boundNoteId = note.id)) }
                 showBoundNotePicker = false
             },
             onDismiss = { showBoundNotePicker = false }
@@ -1582,6 +1633,7 @@ internal fun PasswordHistorySection(
                         }
 
                         HistoryPasswordValue(
+                            stateKey = item.id,
                             value = item.password,
                             visible = visibilityState[item.id] == true,
                             onToggleVisibility = {
@@ -1599,12 +1651,18 @@ internal fun PasswordHistorySection(
 
 @Composable
 private fun HistoryPasswordValue(
+    stateKey: Any,
     value: String,
     visible: Boolean,
     onToggleVisibility: () -> Unit,
     context: Context
 ) {
     val hasReadableValue = value.isNotEmpty()
+    val revealMotion = if (hasReadableValue) {
+        takagi.ru.monica.ui.components.rememberSecretRevealMotion(expanded = visible, stateKey = stateKey)
+    } else {
+        null
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -1618,22 +1676,29 @@ private fun HistoryPasswordValue(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
-            if (hasReadableValue) {
-                Text(
-                    text = if (visible) value else "••••••••",
-                    maxLines = if (visible) Int.MAX_VALUE else 1,
-                    style = if (visible) {
-                        MaterialTheme.typography.bodyLarge.copy(
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                        )
-                    } else {
-                        MaterialTheme.typography.bodyLarge.copy(
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                            letterSpacing = 3.sp
+            if (hasReadableValue && revealMotion != null) {
+                takagi.ru.monica.ui.components.ExpandableSecretSlot(
+                    revealed = visible,
+                    motion = revealMotion,
+                    stateKey = stateKey,
+                    modifier = Modifier.weight(1f).padding(top = 12.dp),
+                    collapsedContent = {
+                        takagi.ru.monica.ui.components.SingleLineSecretMaskText(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyLarge,
                         )
                     },
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
+                    expandedContent = {
+                        Text(
+                            text = value,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    },
                 )
             } else {
                 Text(
@@ -1646,7 +1711,7 @@ private fun HistoryPasswordValue(
 
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (hasReadableValue) {
-                    IconButton(onClick = onToggleVisibility) {
+                    IconButton(onClick = hapticClick(onToggleVisibility)) {
                         Icon(
                             imageVector = if (visible) MonicaIcons.Security.visibilityOff else MonicaIcons.Security.visibility,
                             contentDescription = if (visible) stringResource(R.string.hide) else stringResource(R.string.show),
@@ -1654,7 +1719,7 @@ private fun HistoryPasswordValue(
                         )
                     }
                     IconButton(
-                        onClick = {
+                        onClick = hapticClick {
                             ClipboardUtils.copyToClipboard(
                                 context = context,
                                 text = value,
@@ -3203,20 +3268,16 @@ internal fun ProjectCredentialDetailCard(
     values: Map<Long, String>, unavailable: Map<Long, PasswordSource>, context: Context,
     settings: AppSettings, onCreateSend: ((String, String) -> Unit)?, onEdit: (Long) -> Unit,
     onDelete: (PasswordEntry) -> Unit,
-    resolvedTotp: TotpData? = null, separatedUsername: String = "",
+    resolvedTotp: Pair<PasswordEntry, TotpData>? = null, separatedUsername: String = "",
     onResyncUnreadable: (PasswordEntry) -> Unit, isResyncingUnreadable: Boolean,
     passwordReadFailures: Map<Long, PasswordReadFailure> = emptyMap(),
+    parsedAuthenticators: Map<Long, TotpData> = emptyMap(),
 ) {
     val ordered = rows.sortedBy { metadata[it.id]?.passwordOrder ?: 0 }
     val first = ordered.first()
     val info = metadata[first.id]
-    val parsedTotp by produceState<TotpData?>(null, first.id, first.authenticatorKey) {
-        value = withContext(Dispatchers.Default) {
-            runCatching { takagi.ru.monica.util.TotpDataResolver.fromAuthenticatorKey(
-                takagi.ru.monica.security.SecurityManager(context).decryptDataIfMonicaCiphertext(first.authenticatorKey)) }.getOrNull()
-        }
-    }
-    val totp = resolvedTotp ?: parsedTotp
+    val totp = resolvedTotp?.second ?: parsedAuthenticators[first.id]
+    val totpOwner = resolvedTotp?.first ?: first
     val accounts = buildList {
         if (first.username.isNotEmpty()) add(stringResource(R.string.username) to first.username)
         if (separatedUsername.isNotEmpty()) add(stringResource(R.string.autofill_username) to separatedUsername)
@@ -3228,7 +3289,7 @@ internal fun ProjectCredentialDetailCard(
     val count = accounts.size + passwordRows.size + (if (totp != null) 1 else 0) + (if (hasNote) 1 else 0)
     CompositionLocalProvider(takagi.ru.monica.ui.components.LocalCompactCredentialFields provides true) {
     DetailSectionLayout(info?.label?.ifBlank { stringResource(R.string.project_credential) }
-        ?: stringResource(R.string.project_credential)) {
+        ?: stringResource(R.string.project_credential), Modifier.testTag("detail_account_${first.id}")) {
         accounts.forEachIndexed { index, (label, value) ->
             DetailGroupItem(index, count) {
                 InfoFieldWithCopy(label, value, context = context, onCreateSend = onCreateSend)
@@ -3245,8 +3306,8 @@ internal fun ProjectCredentialDetailCard(
             }
         } }
         totp?.let {
-            takagi.ru.monica.ui.components.PasswordAuthenticatorCard(first, it, settings,
-                onEdit = { onEdit(first.id) }, connected = accounts.isNotEmpty() || passwordRows.isNotEmpty(),
+            takagi.ru.monica.ui.components.PasswordAuthenticatorCard(totpOwner, it, settings,
+                onEdit = { onEdit(totpOwner.id) }, connected = accounts.isNotEmpty() || passwordRows.isNotEmpty(),
                 hasFollowingContent = hasNote)
         }
         if (hasNote) DetailGroupItem(count - 1, count) {
@@ -3264,7 +3325,7 @@ internal fun CredentialDetailNoteContent(note: String, context: Context, modifie
                 Spacer(Modifier.width(12.dp))
                 Text(stringResource(R.string.credential_note), Modifier.weight(1f),
                     style = MaterialTheme.typography.titleSmall)
-                if (note.isNotBlank()) IconButton(onClick = {
+                if (note.isNotBlank()) IconButton(onClick = hapticClick {
                     ClipboardUtils.copyToClipboard(context, note, context.getString(R.string.credential_note), sensitive = true)
                 }, modifier = Modifier.testTag("credential_note_copy")) {
                     Icon(MonicaIcons.Action.copy, stringResource(R.string.copy), Modifier.size(20.dp))
@@ -3344,6 +3405,11 @@ internal fun PasswordItemRow(
     readFailure: PasswordReadFailure = PasswordReadFailure.UNKNOWN,
 ) {
     var visible by remember(entry.id, displayPassword, unavailableSource) { mutableStateOf(false) }
+    takagi.ru.monica.ui.components.SecretLifecycleLockGuard(
+        active = visible,
+        sessionKey = entry.id,
+        onClear = { visible = false },
+    )
     val actionMenuState = rememberPasswordFieldActionMenuState()
     val isUnavailable = unavailableSource != null
     val recoverableBitwardenSource = (unavailableSource as? PasswordSource.Bitwarden)
@@ -3384,7 +3450,7 @@ internal fun PasswordItemRow(
             PasswordField(
                 label = if (showIndex) stringResource(R.string.password) + " $index" else stringResource(R.string.password),
                 value = displayPassword, visible = visible, onToggleVisibility = { visible = !visible },
-                context = context, onCreateSend = onCreateSend,
+                context = context, onCreateSend = onCreateSend, stateKey = entry.id,
             )
             }
         } else if (unavailableSource != null) {
@@ -3419,7 +3485,7 @@ internal fun PasswordItemRow(
             
             Row {
                 if (hasPasswordValue) {
-                    IconButton(onClick = { visible = !visible }) {
+                    IconButton(onClick = hapticClick { visible = !visible }) {
                         Icon(
                             if (visible) MonicaIcons.Security.visibilityOff else MonicaIcons.Security.visibility,
                             contentDescription = stringResource(if (visible) R.string.hide else R.string.show),
@@ -3428,14 +3494,14 @@ internal fun PasswordItemRow(
                     }
                 }
                 
-                IconButton(onClick = {
+                IconButton(onClick = hapticClick {
                     if (isUnavailable || !hasPasswordValue) {
                         Toast.makeText(
                             context,
                             if (isUnavailable) unavailableCopyMessage else context.getString(R.string.permission_status_unavailable),
                             Toast.LENGTH_SHORT
                         ).show()
-                        return@IconButton
+                        return@hapticClick
                     }
                     ClipboardUtils.copyToClipboard(
                         context = context,

@@ -23,7 +23,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -160,6 +159,7 @@ fun ImportDataScreen(
     initialBackupUri: Uri? = null,
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val activity = context.findImportActivity()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -213,14 +213,14 @@ fun ImportDataScreen(
                 CredentialExchangeErrors.record(context, CredentialExchangeErrors.Operation.IMPORT, error)
             } finally { localImporting = false }
             // A Snackbar suspends until dismissed; release the busy state before waiting for it.
-            errorMessage?.let { snackbarHostState.showSnackbar(context.getString(it)) }
+            errorMessage?.let { snackbarHostState.showSnackbar(screenStrings.get(it)) }
         }
     }
     LaunchedEffect(initialBackupUri) {
         initialBackupUri?.let { uri ->
             selectedFileUri = uri
             selectedFileName = withContext(Dispatchers.IO) {
-                resolveImportFileDisplayName(context, uri, context.getString(R.string.import_data_file_selected))
+                resolveImportFileDisplayName(context, uri, screenStrings.get(R.string.import_data_file_selected))
             }
         }
     }
@@ -310,7 +310,7 @@ fun ImportDataScreen(
                                 resolveImportFileDisplayName(
                                     context = context,
                                     uri = safeUri,
-                                    fallback = context.getString(R.string.import_data_file_selected)
+                                    fallback = screenStrings.get(R.string.import_data_file_selected)
                                 )
                             }
                         } catch (e: Exception) {
@@ -320,9 +320,9 @@ fun ImportDataScreen(
                             android.util.Log.e("ImportDataScreen", "文件选择异常", e)
                             localImporting = false
                             snackbarHostState.showSnackbar(
-                                context.getString(
+                                screenStrings.get(
                                     R.string.import_data_file_select_failed,
-                                    e.message ?: context.getString(R.string.import_data_unknown_error)
+                                    e.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                 )
                             )
                         }
@@ -382,7 +382,7 @@ fun ImportDataScreen(
                                 try {
                                     backgroundImporter.run(onImportExchange, draft).onSuccess { sourceDraft = null }.onFailure {
                                         localImporting = false
-                                        snackbarHostState.showSnackbar(context.getString(R.string.exchange_failed))
+                                        snackbarHostState.showSnackbar(screenStrings.get(R.string.exchange_failed))
                                     }
                                 } finally { localImporting = false }
                             }
@@ -452,7 +452,7 @@ fun ImportDataScreen(
                                                 localImporting = false
                                                 snackbarHostState.showSnackbar(
                                                     loginState.message
-                                                        ?: context.getString(R.string.import_type_steam_login_challenge_required)
+                                                        ?: screenStrings.get(R.string.import_type_steam_login_challenge_required)
                                                 )
                                             }
 
@@ -483,9 +483,9 @@ fun ImportDataScreen(
                                         android.util.Log.e("ImportDataScreen", "导入异常", e)
                                         localImporting = false
                                         snackbarHostState.showSnackbar(
-                                            context.getString(
+                                            screenStrings.get(
                                                 R.string.import_data_error_exception,
-                                                e.message ?: context.getString(R.string.import_data_unknown_error)
+                                                e.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                             )
                                         )
                                     } finally {
@@ -556,7 +556,7 @@ fun ImportDataScreen(
                                                     if (isLikelyLegacyKdbFile(selectedFileName, uri)) {
                                                         localImporting = false
                                                         snackbarHostState.showSnackbar(
-                                                            context.getString(R.string.import_data_keepass_legacy_kdb_unsupported)
+                                                            screenStrings.get(R.string.import_data_keepass_legacy_kdb_unsupported)
                                                         )
                                                         return@launch
                                                     }
@@ -626,9 +626,9 @@ fun ImportDataScreen(
                                             android.util.Log.e("ImportDataScreen", "导入异常", e)
                                             localImporting = false
                                             snackbarHostState.showSnackbar(
-                                                context.getString(
+                                                screenStrings.get(
                                                     R.string.import_data_error_exception,
-                                                    e.message ?: context.getString(R.string.import_data_unknown_error)
+                                                    e.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                                 )
                                             )
                                         } finally {
@@ -883,16 +883,6 @@ fun ImportDataScreen(
                         morphOnPolygonChange = true,
                         onClick = { choosingCsvFormat = false; showFormatChooser = true },
                     )
-                    if (effectiveImportType == "monica_zip" || effectiveImportType == "kdbx") {
-                        TransferTonalNoticeCard(
-                            text = stringResource(
-                                if (effectiveImportType == "kdbx") R.string.exchange_native_kdbx_notice
-                                else R.string.exchange_zip_target_notice
-                            ),
-                            icon = if (effectiveImportType == "kdbx") Icons.Default.Key else Icons.Default.Info,
-                            iconPolygon = if (effectiveImportType == "kdbx") MaterialShapes.Gem else MaterialShapes.Circle,
-                        )
-                    }
                 }
 
                 if (effectiveImportType == "steam") {
@@ -1087,9 +1077,9 @@ fun ImportDataScreen(
                                     scope.launch {
                                         localImporting = false
                                         snackbarHostState.showSnackbar(
-                                            context.getString(
+                                            screenStrings.get(
                                                 R.string.error_launch_export,
-                                                context.getString(R.string.import_data_operation_unavailable),
+                                                screenStrings.get(R.string.import_data_operation_unavailable),
                                             )
                                         )
                                     }
@@ -1098,11 +1088,6 @@ fun ImportDataScreen(
                             enabled = !isImporting,
                             shape = RoundedCornerShape(28.dp),
                             color = dropzoneColor,
-                            border = if (hasFile) {
-                                null
-                            } else {
-                                BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
-                            },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(
@@ -1168,11 +1153,6 @@ fun ImportDataScreen(
                             }
                         }
 
-                        TransferTonalNoticeCard(
-                            text = stringResource(R.string.import_data_notice),
-                            icon = Icons.Default.Info,
-                            iconPolygon = MaterialShapes.Circle,
-                        )
                     }
                 }
             } // Files
@@ -1308,7 +1288,7 @@ fun ImportDataScreen(
                 showSteamPasswordPicker = false
                 Toast.makeText(
                     context,
-                    context.getString(R.string.steam_login_fill_from_password_applied),
+                    screenStrings.get(R.string.steam_login_fill_from_password_applied),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -1346,9 +1326,9 @@ fun ImportDataScreen(
                             android.util.Log.e("ImportDataScreen", "密码键盘 CSV 导入异常", e)
                             localImporting = false
                             snackbarHostState.showSnackbar(
-                                context.getString(
+                                screenStrings.get(
                                     R.string.import_data_error_exception,
-                                    e.message ?: context.getString(R.string.import_data_unknown_error)
+                                    e.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                 )
                             )
                         } finally {
@@ -1385,9 +1365,9 @@ fun ImportDataScreen(
                             android.util.Log.e("ImportDataScreen", "密码键盘 CSV 导入异常", e)
                             localImporting = false
                             snackbarHostState.showSnackbar(
-                                context.getString(
+                                screenStrings.get(
                                     R.string.import_data_error_exception,
-                                    e.message ?: context.getString(R.string.import_data_unknown_error)
+                                    e.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                 )
                             )
                         } finally {
@@ -1448,9 +1428,9 @@ fun ImportDataScreen(
                             android.util.Log.e("ImportDataScreen", "ZIP导入异常", e)
                             localImporting = false
                             snackbarHostState.showSnackbar(
-                                context.getString(
+                                screenStrings.get(
                                     R.string.import_data_error_exception,
-                                    e.message ?: context.getString(R.string.import_data_unknown_error)
+                                    e.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                 )
                             )
                         } finally {
@@ -1489,7 +1469,7 @@ fun ImportDataScreen(
             },
             onConfirm = {
                 if (aegisPassword.isEmpty()) {
-                    passwordError = context.getString(R.string.import_data_password_cannot_be_empty)
+                    passwordError = screenStrings.get(R.string.import_data_password_cannot_be_empty)
                 } else {
                     scope.launch {
                         localImporting = true
@@ -1506,23 +1486,23 @@ fun ImportDataScreen(
                                 localImporting = false
                                 result.onSuccess { count ->
                                     val message = if (importType == "monica_zip") {
-                                        context.getString(R.string.import_data_zip_restore_success_count, count)
+                                        screenStrings.get(R.string.import_data_zip_restore_success_count, count)
                                     } else if (importType == "stratum") {
-                                        context.getString(R.string.import_data_stratum_import_success_count, count)
+                                        screenStrings.get(R.string.import_data_stratum_import_success_count, count)
                                     } else {
-                                        context.getString(R.string.import_data_aegis_import_success_count, count)
+                                        screenStrings.get(R.string.import_data_aegis_import_success_count, count)
                                     }
                                     localImporting = false
                                     snackbarHostState.showSnackbar(message)
                                 }.onFailure { error ->
-                                    val errorMsg = error.message ?: context.getString(R.string.import_data_unknown_error)
+                                    val errorMsg = error.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                     if ((error.cause is javax.crypto.AEADBadTagException || isPasswordDecryptError(errorMsg, AppLocaleStringResolver(context)))) {
-                                        passwordError = context.getString(R.string.import_data_password_incorrect_retry)
+                                        passwordError = screenStrings.get(R.string.import_data_password_incorrect_retry)
                                         showPasswordDialog = true
                                     } else {
                                         localImporting = false
                                         snackbarHostState.showSnackbar(
-                                            context.getString(R.string.import_data_failed_with_reason, errorMsg)
+                                            screenStrings.get(R.string.import_data_failed_with_reason, errorMsg)
                                         )
                                     }
                                 }
@@ -1534,9 +1514,9 @@ fun ImportDataScreen(
                             android.util.Log.e("ImportDataScreen", "加密导入异常", e)
                             localImporting = false
                             snackbarHostState.showSnackbar(
-                                context.getString(
+                                screenStrings.get(
                                     R.string.import_data_failed_with_reason,
-                                    e.message ?: context.getString(R.string.import_data_unknown_error)
+                                    e.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                 )
                             )
                         } finally {
@@ -1575,7 +1555,7 @@ fun ImportDataScreen(
                             result.onSuccess { count ->
                                 localImporting = false
                                 snackbarHostState.showSnackbar(
-                                    context.getString(R.string.import_data_kdbx_import_success_count, count)
+                                    screenStrings.get(R.string.import_data_kdbx_import_success_count, count)
                                 )
                             }.onFailure { error ->
                                 if (error is KeePassOperationException) {
@@ -1586,7 +1566,7 @@ fun ImportDataScreen(
                                     snackbarHostState.showSnackbar(
                                         formatImportErrorMessage(
                                             error,
-                                            context.getString(R.string.import_data_error)
+                                            screenStrings.get(R.string.import_data_error)
                                         )
                                     )
                                 }
@@ -1603,9 +1583,9 @@ fun ImportDataScreen(
                                 snackbarHostState.showSnackbar(
                                     formatImportErrorMessage(
                                         e,
-                                        context.getString(
+                                        screenStrings.get(
                                             R.string.import_data_error_exception,
-                                            e.message ?: context.getString(R.string.import_data_unknown_error)
+                                            e.message ?: screenStrings.get(R.string.import_data_unknown_error)
                                         )
                                     )
                                 )

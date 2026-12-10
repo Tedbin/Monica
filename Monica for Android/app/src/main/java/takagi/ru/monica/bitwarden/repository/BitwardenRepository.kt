@@ -61,6 +61,7 @@ import takagi.ru.monica.bitwarden.api.FolderUpdateRequest
 import takagi.ru.monica.bitwarden.BitwardenRestoreQueueOutcome
 import takagi.ru.monica.bitwarden.BitwardenVaultIdentity
 import takagi.ru.monica.bitwarden.crypto.BitwardenCrypto
+import takagi.ru.monica.bitwarden.crypto.BitwardenKeyCodec
 import takagi.ru.monica.bitwarden.crypto.BitwardenCrypto.SymmetricCryptoKey
 import takagi.ru.monica.bitwarden.crypto.BitwardenKdfMemoryException
 import takagi.ru.monica.bitwarden.mapper.BitwardenSendMapper
@@ -91,6 +92,8 @@ import takagi.ru.monica.bitwarden.api.BitwardenAccountDevice
 import takagi.ru.monica.bitwarden.service.BitwardenDiagLogger
 import takagi.ru.monica.bitwarden.service.BitwardenHistoricalTotpRepairResult
 import takagi.ru.monica.bitwarden.service.BitwardenHistoricalTotpRepairService
+import takagi.ru.monica.bitwarden.service.BitwardenMappingDegradationSink
+import takagi.ru.monica.bitwarden.service.BitwardenSyncIssues
 import takagi.ru.monica.bitwarden.service.BitwardenAttachmentMetadataDecoder
 import takagi.ru.monica.bitwarden.service.BitwardenCipherKeyResolver
 import takagi.ru.monica.bitwarden.service.BitwardenSendDraft
@@ -125,7 +128,10 @@ import takagi.ru.monica.utils.StartupLanguageCache
  * 3. 提供统一的数据访问接口
  * 4. 管理加密密钥的安全存储
  */
-class BitwardenRepository(private val context: Context) {
+class BitwardenRepository(
+    private val context: Context,
+    degradationSink: BitwardenMappingDegradationSink? = null,
+) {
     internal val strings: StringResolver = AppLocaleStringResolver(context)
 
     data class AttachmentCipherSnapshot(
@@ -237,6 +243,11 @@ class BitwardenRepository(private val context: Context) {
     private val categoryDao = database.categoryDao()
     
     // Services
+    private val syncIssues = BitwardenSyncIssues()
+    private val mappingDegradationSink = degradationSink ?: BitwardenMappingDegradationSink { vaultId, phase, record ->
+        // Existing issue reports are memory-only and unlocked-UI scoped; no values are persisted.
+        syncIssues.recordDegradation(vaultId, phase, record)
+    }
     private val transportSecurityManager by lazy { takagi.ru.monica.security.SecurityManager(context) }
     private val transportSecrets by lazy {
         BitwardenTransportSecretStore(
@@ -283,6 +294,7 @@ class BitwardenRepository(private val context: Context) {
     private val syncService by lazy { BitwardenSyncService(context, apiManager, sessionProfileValidator = ::validateBitwardenSessionProfile,
         sessionIsActive = { vaultId, key -> isVaultUnlocked(vaultId) && symmetricKeyCache[vaultId] === key },
         transportIsActive = ::isTransportCurrent,
+        degradationSink = mappingDegradationSink,
         publication = { vault, key, action ->
             val token = requireNotNull(accessTokenCache[vault.id])
             publishAttachment(vault, attachmentGuard(vault, key, token), action)
@@ -586,7 +598,6 @@ class BitwardenRepository(private val context: Context) {
             }
         }
 
-    private val syncIssues = takagi.ru.monica.bitwarden.service.BitwardenSyncIssues()
     val syncIssueReports = syncIssues.reports
     private val vaultSessionGenerations = ConcurrentHashMap<Long, kotlinx.coroutines.flow.MutableStateFlow<Long>>()
     private val vaultAppGenerations = ConcurrentHashMap<Long, Long>()
@@ -670,7 +681,9 @@ class BitwardenRepository(private val context: Context) {
         val decision = BitwardenAuthSessionGate.inspect(scope) {
             val current = vaultDao.getVaultById(vaultId) ?: return@inspect null
             if (!requestIsCurrent() || !isAccessTokenCurrent(vaultId, expectedAccessToken) || !isVaultUnlocked(vaultId)) return@inspect null
-            if (!current.userId.isNullOrBlank() && current.userId != profile.id) {
+            if (runCatching {
+                takagi.ru.monica.bitwarden.service.BitwardenCipherUploadProtocol.profileUserId(current, profile)
+            }.isFailure) {
                 return@inspect BitwardenStampDecision.CHANGED
             }
             val comparison = BitwardenSecurityStampPolicy.compare(current.revisionDate, profile.securityStamp)
@@ -1039,13 +1052,11 @@ class BitwardenRepository(private val context: Context) {
 
     private fun verifyPreservedAccountKey(original: BitwardenVault, received: SymmetricCryptoKey) {
         if (original.encryptedEncKey == null && original.encryptedMacKey == null) return
-        val enc = Base64.decode(decryptFromStorage(requireNotNull(original.encryptedEncKey)), Base64.NO_WRAP)
-        val mac = Base64.decode(decryptFromStorage(requireNotNull(original.encryptedMacKey)), Base64.NO_WRAP)
-        try {
-            check(java.security.MessageDigest.isEqual(enc, received.encKey) && java.security.MessageDigest.isEqual(mac, received.macKey)) {
-                "Account key changed; preserve the existing local account"
-            }
-        } finally { enc.fill(0); mac.fill(0) }
+        val preserved = BitwardenKeyCodec.fromStorageBase64(
+            decryptFromStorage(requireNotNull(original.encryptedEncKey)),
+            decryptFromStorage(requireNotNull(original.encryptedMacKey)))
+        try { check(preserved == received) { "Account key changed; preserve the existing local account" } }
+        finally { preserved.clear() }
     }
 
     private fun verifyAccountMutationRecovery(original: BitwardenVault, environment: BitwardenEnvironment,
@@ -1056,9 +1067,9 @@ class BitwardenRepository(private val context: Context) {
         }
         checkCandidateIdentity(original, profile)
         check(profile.id == record.binding.userId && !profile.securityStamp.isNullOrBlank())
-        val preserved = SymmetricCryptoKey(
-            Base64.decode(decryptFromStorage(requireNotNull(original.encryptedEncKey)), Base64.NO_WRAP),
-            Base64.decode(decryptFromStorage(requireNotNull(original.encryptedMacKey)), Base64.NO_WRAP))
+        val preserved = BitwardenKeyCodec.fromStorageBase64(
+            decryptFromStorage(requireNotNull(original.encryptedEncKey)),
+            decryptFromStorage(requireNotNull(original.encryptedMacKey)))
         try {
             check(BitwardenAccountMutationProtocol().recoveryKeyMatches(record,
                 accountMutationBinding(original.copy(userId = profile.id), environment), result.symmetricKey, preserved))
@@ -1073,10 +1084,8 @@ class BitwardenRepository(private val context: Context) {
             }
             check(BitwardenAccountMutationKdf(result.kdfType, result.kdfIterations,
                 result.kdfMemory, result.kdfParallelism) == expectedKdf)
-            val bytes = BitwardenCrypto.decrypt(wrapper, result.stretchedKey)
-            val expected = preserved.encKey + preserved.macKey
-            try { check(java.security.MessageDigest.isEqual(bytes, expected)) }
-            finally { bytes.fill(0); expected.fill(0) }
+            val recovered = BitwardenCrypto.decryptSymmetricKey(wrapper, result.stretchedKey)
+            try { check(recovered == preserved) } finally { recovered.clear() }
             return record
         } finally { preserved.clear() }
     }
@@ -1138,10 +1147,7 @@ class BitwardenRepository(private val context: Context) {
     fun getCachedSymmetricKey(vaultId: Long): SymmetricCryptoKey? {
         if (!isVaultUnlocked(vaultId)) return null
         val key = symmetricKeyCache[vaultId] ?: return null
-        return SymmetricCryptoKey(
-            encKey = key.encKey.copyOf(),
-            macKey = key.macKey.copyOf()
-        )
+        return key.copyOwned()
     }
 
     /**
@@ -1175,10 +1181,7 @@ class BitwardenRepository(private val context: Context) {
                     httpClient = httpClient,
                     accessToken = accessToken,
                     cipherId = cipherId,
-                    wrappingKey = SymmetricCryptoKey(
-                        encKey = wrappingKey.encKey.copyOf(),
-                        macKey = wrappingKey.macKey.copyOf()
-                    ),
+                    wrappingKey = wrappingKey.copyOwned(),
                     isOnline = isOnline,
                     wrappingKeyProvider = {
                         withContext(Dispatchers.IO) {
@@ -1245,10 +1248,7 @@ class BitwardenRepository(private val context: Context) {
                     httpClient = apiManager.getOkHttpClient(vault),
                     accessToken = accessToken,
                     cipherId = cipherId,
-                    wrappingKey = SymmetricCryptoKey(
-                        encKey = effectiveKey.encKey.copyOf(),
-                        macKey = effectiveKey.macKey.copyOf()
-                    ),
+                    wrappingKey = effectiveKey.copyOwned(),
                     isOnline = true,
                     clientForUrl = { raw -> requireCurrent(); apiManager.getTransferClient(vault, raw) },
                     requireCurrent = requireCurrent,
@@ -1646,7 +1646,7 @@ class BitwardenRepository(private val context: Context) {
             encryptedAccessToken = encryptForStorage(result.accessToken),
             encryptedRefreshToken = result.refreshToken?.let(::encryptForStorage), accessTokenExpiresAt = expiresAt,
             encryptedMasterKey = encryptForStorage(Base64.encodeToString(result.masterKey, Base64.NO_WRAP)),
-            encryptedEncKey = encryptForStorage(Base64.encodeToString(result.symmetricKey.encKey, Base64.NO_WRAP)),
+            encryptedEncKey = encryptForStorage(BitwardenKeyCodec.storageEncryptionBase64(result.symmetricKey)),
             encryptedMacKey = encryptForStorage(Base64.encodeToString(result.symmetricKey.macKey, Base64.NO_WRAP)),
             kdfType = result.kdfType, kdfIterations = result.kdfIterations, kdfMemory = result.kdfMemory, kdfParallelism = result.kdfParallelism,
             revisionDate = null, isLocked = false, isConnected = true,
@@ -1750,9 +1750,7 @@ class BitwardenRepository(private val context: Context) {
                 if (storedEncKey != null && storedMacKey != null) {
                     try {
                         val resumeCreates = shouldResumeLocalCreates(vault)
-                        val encKeyBytes = Base64.decode(storedEncKey, Base64.NO_WRAP)
-                        val macKeyBytes = Base64.decode(storedMacKey, Base64.NO_WRAP)
-                        val symmetricKey = SymmetricCryptoKey(encKeyBytes, macKeyBytes)
+                        val symmetricKey = BitwardenKeyCodec.fromStorageBase64(storedEncKey, storedMacKey)
                         
                         val token = vault.encryptedAccessToken?.let(::decryptFromStorage)
                         if (!publishRecoveredVault(vault, symmetricKey, token, unlockAppGeneration, unlockEpoch)) {
@@ -1984,42 +1982,52 @@ class BitwardenRepository(private val context: Context) {
                     return@withLock SyncResult.Error("Cannot verify the account session; local changes retained")
                 }
                 if (!validateBitwardenSessionProfile(vaultId, accessToken, profile) {
-                    currentIssueSession() && syncAppGeneration == takagi.ru.monica.security.SessionManager.lockGeneration.value
+                    currentIssueSession() && isTransportCurrent(vault) &&
+                        syncAppGeneration == takagi.ru.monica.security.SessionManager.lockGeneration.value
                 }) {
                     issueFailure = takagi.ru.monica.bitwarden.service.SyncIssueReason.AUTHENTICATION
                     return@withLock SyncResult.Error("The account session changed; sign in again")
                 }
 
+                val identifiedVault = syncService.rememberValidatedIdentity(vault, profile, symmetricKey) {
+                    check(currentIssueSession() && isAccessTokenCurrent(vaultId, accessToken) &&
+                        syncAppGeneration == takagi.ru.monica.security.SessionManager.lockGeneration.value &&
+                        isTransportCurrent(vault)) { "Account session changed; local data retained" }
+                }
+
                 // 1. 先处理本地待删除操作（delete）
-                val processedDeleteCount = syncService.processPendingOperations(vault, accessToken, symmetricKey, issueSession)
+                val queuedWrites = syncService.processPendingOperations(identifiedVault, accessToken, symmetricKey, issueSession)
 
                 // 2. 再上传本地创建的条目到服务器（create）
-                val uploadResult = syncService.uploadLocalEntries(vault, accessToken, symmetricKey, issueSession)
+                val uploadResult = syncService.uploadLocalEntries(identifiedVault, accessToken, symmetricKey, issueSession, queuedWrites.attemptedCreates)
                 val uploadedCount = when (uploadResult) {
                     is takagi.ru.monica.bitwarden.service.UploadResult.Success -> uploadResult.uploaded
                     else -> 0
                 }
                 val uploadFailedCount = when (uploadResult) {
                     is takagi.ru.monica.bitwarden.service.UploadResult.Success -> uploadResult.failed
-                    else -> 0
+                    else -> 1
                 }
 
                 // 3. 上传本地已修改的条目到服务器（update）
-                val modifiedUploadResult = syncService.uploadModifiedEntries(vault, accessToken, symmetricKey, issueSession)
+                val modifiedUploadResult = syncService.uploadModifiedEntries(identifiedVault, accessToken, symmetricKey, issueSession)
                 val modifiedUploadedCount = when (modifiedUploadResult) {
                     is takagi.ru.monica.bitwarden.service.UploadResult.Success -> modifiedUploadResult.uploaded
                     else -> 0
                 }
                 val modifiedUploadFailedCount = when (modifiedUploadResult) {
                     is takagi.ru.monica.bitwarden.service.UploadResult.Success -> modifiedUploadResult.failed
-                    else -> 0
+                    else -> 1
                 }
 
                 // 4. 执行同步（pull）
-                val result = syncService.fullSync(vault, accessToken, symmetricKey, issueSession)
+                val result = syncService.fullSync(identifiedVault, accessToken, symmetricKey, issueSession,
+                    precedingWriteFailures = queuedWrites.failed + uploadFailedCount + modifiedUploadFailedCount)
 
-                // 更新最后同步时间
-                securePrefs?.edit()?.putLong(KEY_LAST_SYNC_TIME, System.currentTimeMillis())?.apply()
+                // Incomplete pulls must not advance the last successful sync timestamp.
+                if (result is ServiceSyncResult.Success) {
+                    securePrefs?.edit()?.putLong(KEY_LAST_SYNC_TIME, System.currentTimeMillis())?.apply()
+                }
 
                 when (result) {
                     is ServiceSyncResult.Success -> {
@@ -2029,7 +2037,7 @@ class BitwardenRepository(private val context: Context) {
                             result.ciphersAdded +
                                 result.ciphersUpdated +
                                 totalUploadedCount +
-                                processedDeleteCount
+                                queuedWrites.completed
                         val availableOfflineCount = getAvailableOfflineSecretCount(vaultId)
                         val overallResult = if (totalUploadFailedCount > 0) {
                             "PARTIAL_SUCCESS"
@@ -2039,7 +2047,7 @@ class BitwardenRepository(private val context: Context) {
                         BitwardenDiagLogger.append(
                             "BitwardenRepository overallSyncResult: vaultId=$vaultId, result=$overallResult, " +
                                 "uploaded=$uploadedCount, modifiedUploaded=$modifiedUploadedCount, " +
-                                "uploadFailed=$totalUploadFailedCount, deletes=$processedDeleteCount, " +
+                                "uploadFailed=$totalUploadFailedCount, deletes=${queuedWrites.completed}, " +
                                 "ciphersAdded=${result.ciphersAdded}, ciphersUpdated=${result.ciphersUpdated}, " +
                                 "conflicts=${result.conflictsDetected}, skippedLocalDirty=${result.skippedDueToLocalDirty}, " +
                                 "appliedChanges=$appliedChangeCount, availableOffline=$availableOfflineCount"
@@ -2049,7 +2057,7 @@ class BitwardenRepository(private val context: Context) {
                             remoteAddedCount = result.ciphersAdded,
                             remoteUpdatedCount = result.ciphersUpdated,
                             uploadedCount = totalUploadedCount,
-                            deletedCount = processedDeleteCount,
+                            deletedCount = queuedWrites.completed,
                             availableOfflineCount = availableOfflineCount,
                             conflictCount = result.conflictsDetected,
                             uploadFailedCount = totalUploadFailedCount,
@@ -3476,7 +3484,7 @@ class BitwardenRepository(private val context: Context) {
         val storedEncKey = vault.encryptedEncKey?.let(::decryptFromStorage) ?: return false
         val storedMacKey = vault.encryptedMacKey?.let(::decryptFromStorage) ?: return false
         val resumeCreates = shouldResumeLocalCreates(vault)
-        val symmetricKey = SymmetricCryptoKey(Base64.decode(storedEncKey, Base64.NO_WRAP), Base64.decode(storedMacKey, Base64.NO_WRAP))
+        val symmetricKey = BitwardenKeyCodec.fromStorageBase64(storedEncKey, storedMacKey)
         return publishRecoveredVault(vault, symmetricKey, vault.encryptedAccessToken?.let(::decryptFromStorage), appGeneration, epoch)
             .also { restored -> if (restored && resumeCreates) requestLocalMutationSync(vault.id) }
     }

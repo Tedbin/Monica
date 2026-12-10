@@ -1,0 +1,62 @@
+<resources>
+    <string name="entry_mapping_degradation_dialog_title">Vor dem Löschen der Originale bestätigen</string>
+    <plurals name="entry_mapping_degradation_dialog_message">
+        <item quantity="one">%1$d Eintrag enthält Semantiken, für die der Ziel-Tresor keinen Kanal bereitstellt. Das Original wird erst nach Ihrer Bestätigung gelöscht.</item>
+        <item quantity="other">%1$d Einträge enthalten Semantiken, für die der Ziel-Tresor keinen Kanal bereitstellt. Die Originale werden erst nach Ihrer Bestätigung gelöscht.</item>
+    </plurals>
+
+    <string name="entry_mapping_degradation_role_count">%1$d × %2$s</string>
+    <string name="entry_mapping_degradation_dialog_details">Betroffene Einträge anzeigen</string>
+    <string name="entry_mapping_degradation_entry_line">%1$s · %2$s</string>
+    <plurals name="entry_mapping_degradation_dialog_overflow">
+        <item quantity="one">%1$d weiterer Eintrag</item>
+        <item quantity="other">%1$d weitere Einträge</item>
+    </plurals>
+
+    <string name="entry_mapping_degradation_dialog_confirm">Trotzdem verschieben</string>
+    <string name="entry_mapping_degradation_dialog_cancel">Abbrechen und Originale behalten</string>
+    <plurals name="entry_mapping_copy_degradation_summary">
+        <item quantity="one">Kopiert. %1$d Eintrag enthält Semantiken, für die der Ziel-Tresor keinen Kanal bereitstellt.</item>
+        <item quantity="other">Kopiert. %1$d Einträge enthalten Semantiken, für die der Ziel-Tresor keinen Kanal bereitstellt.</item>
+    </plurals>
+
+    <string name="entry_mapping_move_aborted_sources_preserved">Verschieben abgebrochen — die ursprünglichen Einträge wurden beibehalten.</string>
+    <string name="entry_mapping_move_rollback_incomplete">Verschieben abgebrochen, aber einige ursprüngliche Eintragszustände konnten nicht wiederhergestellt werden. Laden Sie die Einträge neu und prüfen Sie sie, bevor Sie es erneut versuchen.</string>
+    <string name="entry_mapping_move_source_delete_failed">Verschieben abgeschlossen, aber das Löschen der Originale schlug fehl — Originale bleiben neben den Kopien erhalten.</string>
+    <plurals name="entry_mapping_move_partial_source_outcome">
+        <item quantity="one">Teilweise verschoben: gelöschte Quellobjekte: %1$d von %2$d; behalten: %3$d.</item>
+        <item quantity="other">Teilweise verschoben: gelöschte Quellobjekte: %1$d von %2$d; behalten: %3$d.</item>
+    </plurals>
+    <string name="entry_mapping_role_title">Titel</string>
+    <string name="entry_mapping_role_username">Benutzername</string>
+    <string name="entry_mapping_role_password">Passwort</string>
+    <string name="entry_mapping_role_url">Webadresse</string>
+    <string name="entry_mapping_role_notes">Notizen</string>
+    <string name="entry_mapping_role_totp">Authenticator (TOTP)</string>
+    <string name="entry_mapping_role_custom_field">Benutzerdefinierte Felder</string>
+    <string name="entry_mapping_role_content_extensions">Erweiterte Inhalte</string>
+    <string name="entry_mapping_role_attachment">Anhänge</string>
+    <string name="entry_mapping_role_password_history">Passwort-Verlauf</string>
+    <string name="entry_mapping_role_ssh_key">SSH-Schlüssel</string>
+    <string name="entry_mapping_role_wifi">WLAN-Einstellungen</string>
+    <string name="entry_mapping_role_sso">SSO-Anbieter</string>
+    <string name="entry_mapping_role_passkey">Passkey-Bindungen</string>
+    <string name="entry_mapping_role_icon">Eigenes Symbol</string>
+    <string name="entry_mapping_role_favorite">Favorit</string>
+    <string name="entry_mapping_role_sort_order">Sortierung</string>
+    <string name="entry_mapping_role_archived">Archivierungsstatus</string>
+    <string name="entry_mapping_role_category">Kategorie</string>
+    <string name="entry_mapping_role_entry_uuid">Eintrags-ID (UUID)</string>
+    <string name="entry_mapping_role_link_refs">Eintrags-Links</string>
+    <string name="entry_mapping_role_bound_relations">Verknüpfte Elemente</string>
+    <string name="transfer_note_include">Verknüpfte Notiz einschließen</string>
+    <string name="transfer_note_snapshot">Bitwarden erhält eine verschlüsselte Kopie. Das Original bleibt in Monica. Spätere Änderungen sind unabhängig.</string>
+    <string name="transfer_note_unavailable">Diese Notiz passt nicht in ein Feld, enthält Dateien oder ist nicht verfügbar. Das Original bleibt erhalten.</string>
+    <string name="transfer_note_omit">Nur das Passwort übertragen, ohne Kopie der verknüpften Notiz.</string>
+    <string name="transfer_sync_before_return">Diesen Bitwarden-Tresor synchronisieren und erneut versuchen. Die aktuelle Version ist noch nicht bestätigt.</string>
+    <string name="transfer_binding_changed">Der Eintrag oder die Notiz wurde geändert. Die Übertragung erneut starten.</string>
+    <string name="transfer_binding_unresolved">Diese Verknüpfungen lassen sich nicht zusammen übertragen. Im Quelltresor prüfen.</string>
+    <string name="transfer_between_bitwarden_accounts">Kopiere den Eintrag zuerst in das andere Bitwarden-Konto. Prüfe vor dem Entfernen des Originals, ob die Kopie synchronisiert wurde.</string>
+    <string name="attachment_copy_without_files">%1$d Einträge kopieren? Die %2$d Einträge mit Anhängen werden ohne Anhänge kopiert. Alle Originale und Anhänge bleiben im Quelltresor.</string>
+    <string name="transfer_note_files_blocked">Die Bilder oder Anhänge dieser Notiz lassen sich aus dieser Liste nicht zu Bitwarden übertragen. Die ursprüngliche Notiz und ihre Dateien bleiben im Quelltresor.</string>
+</resources>

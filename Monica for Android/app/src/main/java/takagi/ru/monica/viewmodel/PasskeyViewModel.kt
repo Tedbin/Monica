@@ -54,6 +54,7 @@ class PasskeyViewModel internal constructor(
     securityManager: SecurityManager? = null,
     private val strings: StringResolver
 ) : ViewModel() {
+    private val transferContext = context?.applicationContext
     private val keepassBridge = if (context != null && localKeePassDatabaseDao != null && securityManager != null) {
         KeePassCompatibilityBridge(
             KeePassWorkspaceRepository(
@@ -285,6 +286,8 @@ class PasskeyViewModel internal constructor(
      */
     /** All list transfers preserve COPY semantics; MDBX uses native snapshots, never a Room rebuild. */
     suspend fun transferPasskey(passkey: PasskeyEntry, copy: Boolean, transferId: String? = null): Result<PasskeyEntry> = try {
+        val original = requireNotNull(repository.getPasskeyByRecordId(passkey.id))
+        takagi.ru.monica.bitwarden.service.BitwardenTransferGuard.requirePortable(transferContext, original, passkey.bitwardenVaultId, copy)
         if (passkey.mdbxDatabaseId != null) {
             val transferred = repository.transferToMdbx(passkey.id, passkey.mdbxDatabaseId, passkey.mdbxFolderId, copy, transferId, acknowledgeResult = true)
             Result.success(transferred)
@@ -305,6 +308,8 @@ class PasskeyViewModel internal constructor(
         val copy = passkey.copy(id = 0, boundPasswordId = null, bitwardenCipherId = null,
             syncStatus = if (passkey.bitwardenVaultId == null) "NONE" else "PENDING")
         return try {
+            val original = requireNotNull(repository.getPasskeyByRecordId(passkey.id))
+            takagi.ru.monica.bitwarden.service.BitwardenTransferGuard.requirePortable(transferContext, original)
             // Treat the destination as new, so the KeePass executor performs conflict checks
             // and cannot enter its source-deletion branch.
             keepassPasskeyUpdateExecutor.update(
@@ -325,6 +330,7 @@ class PasskeyViewModel internal constructor(
         }
             ?: return Result.failure(IllegalArgumentException(strings.get(R.string.entry_message_passkey_missing)))
         return try {
+            takagi.ru.monica.bitwarden.service.BitwardenTransferGuard.requirePortable(transferContext, existing, passkey.bitwardenVaultId, copy = false)
             val result = keepassPasskeyUpdateExecutor.update(
                 existing = existing,
                 updated = passkey,

@@ -67,6 +67,7 @@ fun MasterPasswordLockingSettingsScreen(
     onBackup: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val activity = context as? FragmentActivity
     val settings by viewModel.settings.collectAsState()
     val biometricHelper = remember(context) { BiometricAuthHelper(context) }
@@ -183,7 +184,7 @@ fun MasterPasswordLockingSettingsScreen(
                             viewModel.updateBiometricEnabled(false)
                             Toast.makeText(
                                 context,
-                                context.getString(R.string.biometric_unlock_disabled),
+                                screenStrings.get(R.string.biometric_unlock_disabled),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }

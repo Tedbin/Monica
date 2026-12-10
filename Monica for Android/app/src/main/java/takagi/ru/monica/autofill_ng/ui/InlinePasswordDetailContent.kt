@@ -22,6 +22,8 @@ import takagi.ru.monica.R
 import takagi.ru.monica.data.PasswordEntry
 import takagi.ru.monica.security.SecurityManager
 import takagi.ru.monica.security.BoundedSecureDataRead
+import takagi.ru.monica.ui.haptic.hapticClick
+import takagi.ru.monica.ui.screens.rememberScreenStrings
 import takagi.ru.monica.utils.ClipboardUtils
 import kotlinx.coroutines.launch
 
@@ -46,6 +48,7 @@ fun InlinePasswordDetailContent(
     showFrameworkFillActions: Boolean = true,
 ) {
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val scope = rememberCoroutineScope()
     var passwordVisible by remember(password, authorizationGeneration) { mutableStateOf(false) }
     val currentGeneration by SecurityManager.dataReadGeneration.collectAsState()
@@ -170,7 +173,7 @@ fun InlinePasswordDetailContent(
             label = stringResource(R.string.autofill_username),
             value = decryptedUsername,
             icon = Icons.Outlined.Person,
-            onCopy = if (readable) ({ useCurrentSecrets { copyToClipboard(context, context.getString(R.string.autofill_username), it.first) } }) else null
+            onCopy = if (readable) ({ useCurrentSecrets { copyToClipboard(context, screenStrings.get(R.string.autofill_username), it.first) } }) else null
         )
         
         // 密码字段
@@ -181,7 +184,7 @@ fun InlinePasswordDetailContent(
             isPassword = true,
             passwordVisible = passwordVisible,
             onToggleVisibility = if (readable) ({ useCurrentSecrets { passwordVisible = !passwordVisible } }) else null,
-            onCopy = if (readable) ({ useCurrentSecrets { copyToClipboard(context, context.getString(R.string.autofill_password), it.second) } }) else null
+            onCopy = if (readable) ({ useCurrentSecrets { copyToClipboard(context, screenStrings.get(R.string.autofill_password), it.second) } }) else null
         )
         if (!readable) {
             Text(stringResource(if (loading) R.string.loading else R.string.bitwarden_sync_issue_reason_decryption))
@@ -193,7 +196,7 @@ fun InlinePasswordDetailContent(
                 label = stringResource(R.string.autofill_website_app),
                 value = password.website,
                 icon = Icons.Outlined.Language,
-                onCopy = if (readable) ({ useCurrentSecrets { copyToClipboard(context, context.getString(R.string.autofill_website_app), password.website) } }) else null
+                onCopy = if (readable) ({ useCurrentSecrets { copyToClipboard(context, screenStrings.get(R.string.autofill_website_app), password.website) } }) else null
             )
         }
         
@@ -214,7 +217,7 @@ fun InlinePasswordDetailContent(
                 value = password.notes,
                 icon = Icons.Outlined.Notes,
                 allowMultilineValue = true,
-                onCopy = if (readable) ({ useCurrentSecrets { copyToClipboard(context, context.getString(R.string.notes), password.notes) } }) else null
+                onCopy = if (readable) ({ useCurrentSecrets { copyToClipboard(context, screenStrings.get(R.string.notes), password.notes) } }) else null
             )
         }
         
@@ -312,7 +315,7 @@ private fun DetailField(
             
             // 密码可见性切换
             if (isPassword && onToggleVisibility != null) {
-                IconButton(onClick = onToggleVisibility) {
+                IconButton(onClick = hapticClick(onToggleVisibility)) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (passwordVisible) {
@@ -326,7 +329,7 @@ private fun DetailField(
             
             // 复制按钮
             if (onCopy != null) {
-                IconButton(onClick = onCopy) {
+                IconButton(onClick = hapticClick(onCopy)) {
                     Icon(
                         imageVector = Icons.Outlined.ContentCopy,
                         contentDescription = stringResource(R.string.copy)

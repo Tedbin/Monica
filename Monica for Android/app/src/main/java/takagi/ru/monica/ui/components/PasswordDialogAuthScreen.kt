@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.Flow
 import takagi.ru.monica.data.AppSettings
 import takagi.ru.monica.data.ThemeMode
 import takagi.ru.monica.security.MasterPasswordPolicy
+import takagi.ru.monica.ui.screens.rememberScreenStrings
 import takagi.ru.monica.ui.theme.MonicaTheme
 
 @Composable
@@ -141,6 +142,7 @@ private fun MonicaPasswordDialogAuthCard(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val context = LocalContext.current
+    val screenStrings = rememberScreenStrings()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val verify = rememberUpdatedState(verifyPassword)
@@ -290,8 +292,10 @@ private fun MonicaPasswordDialogAuthCard(
                                         ended = true
                                         success.value(pending.generation)
                                     } else {
-                                        errorMessage = if (verified == false && pending.isCurrent()) incorrectError
-                                            else context.getString(R.string.secure_startup_title)
+                                        errorMessage = when {
+                                            verified == false && pending.isCurrent() -> incorrectError
+                                            else -> screenStrings.get(R.string.secure_startup_title)
+                                        }
                                     }
                                 } finally {
                                     pending.cancel()
